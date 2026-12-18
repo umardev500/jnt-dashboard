@@ -3,10 +3,12 @@ import type { OverviewResponse } from '../types/overview'
 
 export const getOverview = createServerFn({ method: 'GET' }).handler(
   async (): Promise<OverviewResponse> => {
-    // Example:
-    // const res = await fetch(`${process.env.API_URL}/overview`)
-    // if (!res.ok) throw new Error('Failed to fetch overview')
-    // return res.json()
+    const endpoint = process.env.OVERVIEW_API_URL
+    if (endpoint) {
+      const response = await fetch(endpoint)
+      if (!response.ok) throw new Error('Failed to fetch overview')
+      return (await response.json()) as OverviewResponse
+    }
 
     return {
       users: { total: 1 },
@@ -73,5 +75,5 @@ export const getOverview = createServerFn({ method: 'GET' }).handler(
         },
       ],
     }
-  }
+  },
 )
