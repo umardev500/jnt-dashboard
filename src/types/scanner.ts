@@ -1,0 +1,29 @@
+export const scannerStatuses = [
+  'available',
+  'in_use',
+  'maintenance',
+  'broken',
+] as const
+export type ScannerStatus = (typeof scannerStatuses)[number]
+
+export interface Scanner {
+  id: number
+  asset_tag: string
+  name: string
+  model: string
+  serial_number: string
+  android_id: string | null
+  manufacturer: string
+  brand: string
+  device: string
+  product: string
+  android_version: string
+  sdk_int: number
+  status: ScannerStatus
+  last_used_by?: { id: number; name: string; username: string } | null
+}
+
+export interface ScannerResponse {
+  items: Scanner[]
+  pagination: { limit: number; has_more: boolean }
+}

@@ -1,0 +1,299 @@
+import {
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  useReactTable,
+  type SortingState,
+} from '@tanstack/react-table'
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronUpDownIcon,
+  MagnifyingGlassIcon,
+  XMarkIcon,
+} from '@heroicons/react/24/outline'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Scanner, ScannerResponse } from '../types/scanner'
+import { scannerStatuses } from '../types/scanner'
+import { TableIdentity } from './table-identity'
+
+function statusLabel(status: string) {
+  return status
+    .replaceAll('_', ' ')
+    .replace(/^./, (letter) => letter.toUpperCase())
+}
+
+function ScannerStatus({ status }: { status: string }) {
+  const tone =
+    status === 'available'
+      ? 'returned'
+      : status === 'in_use'
+        ? 'active'
+        : status === 'broken'
+          ? 'broken'
+          : 'maintenance'
+  return (
+    <span className={`status ${tone}`}>
+      <i />
+      {statusLabel(status)}
+    </span>
+  )
+}
+
+function ScannerDetails({
+  scanner,
+  onClose,
+}: {
+  scanner: Scanner
+  onClose: () => void
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    dialog.current?.showModal()
+  }, [])
+  const details = [
+    ['Asset tag', scanner.asset_tag],
+    ['Model', scanner.model],
+    ['Serial number', scanner.serial_number],
+    ['Android ID', scanner.android_id],
+    ['Manufacturer', scanner.manufacturer],
+    ['Brand', scanner.brand],
+    ['Device', scanner.device],
+    ['Product', scanner.product],
+    ['Android version', scanner.android_version],
+    ['SDK version', scanner.sdk_int || null],
+    ['Last used by', scanner.last_used_by?.name],
+  ]
+  return (
+    <dialog
+      ref={dialog}
+      className="scanner-dialog"
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) dialog.current?.close()
+      }}
+      aria-labelledby="scanner-detail-title"
+    >
+      <div className="scanner-dialog-header">
+        <div>
+          <h2 id="scanner-detail-title">{scanner.name}</h2>
+          <ScannerStatus status={scanner.status} />
+        </div>
+        <button
+          aria-label="Close details"
+          onClick={() => dialog.current?.close()}
+        >
+          <XMarkIcon />
+        </button>
+      </div>
+      <dl className="scanner-detail-list">
+        {details.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value || '—'}</dd>
+          </div>
+        ))}
+      </dl>
+    </dialog>
+  )
+}
+
+const column = createColumnHelper<Scanner>()
+
+export function ScannerInventory({ data }: { data: ScannerResponse }) {
+  const [query, setQuery] = useState('')
+  const [status, setStatus] = useState('all')
+  const [sorting, setSorting] = useState<SortingState>([])
+  const [selected, setSelected] = useState<Scanner | null>(null)
+  const items = useMemo(
+    () =>
+      status === 'all'
+        ? data.items
+        : data.items.filter((item) => item.status === status),
+    [data.items, status],
+  )
+  const columns = useMemo(
+    () => [
+      column.accessor('name', {
+        header: 'Scanner',
+        cell: ({ row }) => (
+          <TableIdentity
+            kind="scanner"
+            title={row.original.name}
+            subtitle={row.original.asset_tag}
+          />
+        ),
+      }),
+      column.accessor('model', { header: 'Model' }),
+      column.accessor('status', {
+        header: 'Status',
+        cell: ({ getValue }) => <ScannerStatus status={getValue()} />,
+      }),
+      column.accessor((item) => item.last_used_by?.name ?? '', {
+        id: 'last_used_by',
+        header: 'Last used by',
+        cell: ({ row }) =>
+          row.original.last_used_by ? (
+            <>
+              <strong>{row.original.last_used_by.name}</strong>
+              <small>@{row.original.last_used_by.username}</small>
+            </>
+          ) : (
+            <small>—</small>
+          ),
+      }),
+      column.display({
+        id: 'details',
+        header: 'Details',
+        cell: ({ row }) => (
+          <button
+            className="details-button"
+            onClick={() => setSelected(row.original)}
+          >
+            View
+          </button>
+        ),
+      }),
+    ],
+    [],
+  )
+  const table = useReactTable({
+    data: items,
+    columns,
+    state: { sorting, globalFilter: query },
+    onSortingChange: setSorting,
+    onGlobalFilterChange: setQuery,
+    globalFilterFn: (row, _columnId, value: string) =>
+      [
+        row.original.name,
+        row.original.asset_tag,
+        row.original.model,
+        row.original.serial_number,
+        row.original.last_used_by?.name ?? '',
+      ].some((field) =>
+        field.toLowerCase().includes(value.toLowerCase().trim()),
+      ),
+    getRowId: (item) => String(item.id),
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+  })
+  const { pageIndex } = table.getState().pagination
+  return (
+    <section className="panel activity-panel">
+      <div className="activity-toolbar">
+        <label className="search-input">
+          <MagnifyingGlassIcon />
+          <input
+            placeholder="Search scanners"
+            aria-label="Search scanners"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+        <select
+          className="inventory-filter"
+          aria-label="Filter scanner status"
+          value={status}
+          onChange={(event) => setStatus(event.target.value)}
+        >
+          <option value="all">All statuses</option>
+          {scannerStatuses.map((value) => (
+            <option key={value} value={value}>
+              {statusLabel(value)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="table-scroll">
+        <table>
+          <thead>
+            {table.getHeaderGroups().map((group) => (
+              <tr key={group.id}>
+                {group.headers.map((header) => (
+                  <th
+                    key={header.id}
+                    scope="col"
+                    aria-sort={
+                      header.column.getCanSort()
+                        ? header.column.getIsSorted() === 'asc'
+                          ? 'ascending'
+                          : header.column.getIsSorted() === 'desc'
+                            ? 'descending'
+                            : 'none'
+                        : undefined
+                    }
+                  >
+                    {header.column.getCanSort() ? (
+                      <button
+                        className="table-sort"
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
+                        {flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
+                        <ChevronUpDownIcon />
+                      </button>
+                    ) : (
+                      flexRender(
+                        header.column.columnDef.header,
+                        header.getContext(),
+                      )
+                    )}
+                  </th>
+                ))}
+              </tr>
+            ))}
+          </thead>
+          <tbody>
+            {table.getRowModel().rows.map((row) => (
+              <tr key={row.id}>
+                {row.getVisibleCells().map((cell) => (
+                  <td key={cell.id}>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {table.getRowModel().rows.length === 0 && (
+          <p className="empty">No scanners found.</p>
+        )}
+      </div>
+      <div className="pagination">
+        <span>
+          {table.getFilteredRowModel().rows.length} scanners loaded
+          {data.pagination.has_more ? ' · More available from API' : ''}
+        </span>
+        <div className="pagination-controls">
+          <span className="page-number">
+            Page {pageIndex + 1} of {Math.max(1, table.getPageCount())}
+          </span>
+          <button
+            aria-label="Previous page"
+            disabled={!table.getCanPreviousPage()}
+            onClick={() => table.previousPage()}
+          >
+            <ChevronLeftIcon />
+          </button>
+          <button
+            aria-label="Next page"
+            disabled={!table.getCanNextPage()}
+            onClick={() => table.nextPage()}
+          >
+            <ChevronRightIcon />
+          </button>
+        </div>
+      </div>
+      {selected && (
+        <ScannerDetails scanner={selected} onClose={() => setSelected(null)} />
+      )}
+    </section>
+  )
+}

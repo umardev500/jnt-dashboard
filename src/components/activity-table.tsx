@@ -17,6 +17,7 @@ import {
 } from '@heroicons/react/24/outline'
 import { useState } from 'react'
 import type { RecentActivityItem } from '../types/overview'
+import { TableIdentity } from './table-identity'
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
@@ -37,10 +38,11 @@ const columns = [
   column.accessor('asset_tag', {
     header: 'Scanner',
     cell: ({ row }) => (
-      <>
-        <strong>{row.original.asset_tag}</strong>
-        <small>{formatDate(row.original.checked_out_at)}</small>
-      </>
+      <TableIdentity
+        kind="scanner"
+        title={row.original.asset_tag}
+        subtitle={formatDate(row.original.checked_out_at)}
+      />
     ),
   }),
   column.accessor('user_name', {

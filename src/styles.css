@@ -511,6 +511,104 @@ svg {
 .activity-view .page-heading {
   margin-top: 18px;
 }
+.inventory-view .page-heading {
+  margin-top: 18px;
+}
+.inventory-filter,
+.details-button {
+  border: 1px solid #dfe2eb;
+  border-radius: 8px;
+  background: white;
+  color: #50596d;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.details-button:hover {
+  background: #f0edff;
+  color: #5144ad;
+}
+.user-handle {
+  color: #687185;
+  font-size: 13px;
+}
+.user-roles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+}
+.role-badge {
+  display: inline-flex;
+  border-radius: 100px;
+  padding: 4px 9px;
+  background: #eeebff;
+  color: #5542af;
+  font-size: 11px;
+  font-weight: 600;
+}
+.status.broken {
+  background: #fce8eb;
+  color: #aa4051;
+}
+.status.maintenance {
+  background: #fff1d9;
+  color: #97621d;
+}
+.scanner-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  border: 1px solid #e4e7ef;
+  border-radius: 16px;
+  background: white;
+  color: #252938;
+  box-shadow: 0 20px 60px #25293830;
+  padding: 20px;
+}
+.scanner-dialog::backdrop {
+  background: #171a2b80;
+}
+.scanner-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.scanner-dialog-header h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+.scanner-dialog-header button {
+  padding: 5px;
+  border-radius: 8px;
+  color: #687185;
+}
+.scanner-dialog-header button svg {
+  width: 20px;
+  height: 20px;
+}
+.scanner-detail-list {
+  margin-top: 18px;
+}
+.scanner-detail-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid #edf0f5;
+  font-size: 13px;
+}
+.scanner-detail-list dt {
+  color: #687185;
+}
+.scanner-detail-list dd {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
 .activity-toolbar {
   padding: 16px 20px;
   flex-wrap: wrap;
@@ -1111,4 +1209,117 @@ tbody tr:hover {
 }
 [data-theme='dark'] .recharts-tooltip-label {
   color: #e6e8f1;
+}
+[data-theme='dark'] :is(.scanner-dialog, .inventory-filter, .details-button) {
+  background: #1e202c;
+  border-color: #343746;
+  color: #e6e8f1;
+}
+[data-theme='dark'] :is(.scanner-detail-list > div) {
+  border-color: #303341;
+}
+[data-theme='dark'] .scanner-detail-list dt {
+  color: #a4acc0;
+}
+[data-theme='dark'] .status.broken {
+  background: #422a34;
+  color: #f29aa5;
+}
+[data-theme='dark'] .status.maintenance {
+  background: #443521;
+  color: #edc17e;
+}
+[data-theme='dark'] .details-button:hover {
+  background: #302b49;
+}
+[data-theme='dark'] .role-badge {
+  background: #30294c;
+  color: #c7b8ff;
+}
+[data-theme='dark'] .user-handle {
+  color: #a4acc0;
+}
+.table-scroll {
+  margin: 0 16px 14px;
+  border: 1px solid #e3e6ef;
+  border-radius: 10px;
+}
+.table-scroll th {
+  border: 0;
+}
+.table-scroll td {
+  border: 0;
+  border-top: 1px solid #edf0f5;
+}
+[data-theme='dark'] .table-scroll {
+  border-color: #383b4b;
+}
+[data-theme='dark'] .table-scroll td {
+  border-top-color: #303341;
+}
+.table-scroll th {
+  padding: 11px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f6f7fb;
+}
+.table-scroll td {
+  padding: 11px 16px;
+}
+.table-identity {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.identity-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #efedff;
+  color: #6252c0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.identity-mark svg {
+  width: 19px;
+  height: 19px;
+}
+.identity-mark.user {
+  border-radius: 50%;
+  background: #e7f2ff;
+  color: #426ab0;
+}
+.identity-copy {
+  min-width: 0;
+}
+.table-scroll .user-roles {
+  justify-content: flex-start;
+}
+.table-sort svg {
+  opacity: 0.45;
+}
+.table-sort:hover svg,
+th[aria-sort='ascending'] .table-sort svg,
+th[aria-sort='descending'] .table-sort svg {
+  opacity: 1;
+}
+.table-scroll tbody tr:hover {
+  background: #f8f7ff;
+}
+[data-theme='dark'] .table-scroll th {
+  background: #252735;
+}
+[data-theme='dark'] .identity-mark {
+  background: #30294c;
+  color: #c7b8ff;
+}
+[data-theme='dark'] .identity-mark.user {
+  background: #233653;
+  color: #9bc2ff;
+}
+[data-theme='dark'] .table-scroll tbody tr:hover {
+  background: #292b3b;
 }
