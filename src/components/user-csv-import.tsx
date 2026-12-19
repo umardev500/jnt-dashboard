@@ -40,9 +40,10 @@ function parseCsv(text: string): string[][] {
 type CsvUser = Omit<DirectoryUser, 'id' | 'roles'> & { roleNames: string[] }
 
 function readUsers(text: string): CsvUser[] {
-  const [headers, ...rows] = parseCsv(text)
-  if (!headers || !rows.length)
+  const parsed = parseCsv(text)
+  if (parsed.length < 2)
     throw new Error('The CSV needs a header and at least one user.')
+  const [headers, ...rows] = parsed
   const keys = headers.map((header) =>
     header.trim().toLowerCase().replace(/\s+/g, '_'),
   )

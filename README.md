@@ -1,209 +1,38 @@
-Welcome to your new TanStack Start app!
+# JNT Console
 
-# Getting Started
+A TanStack Start dashboard for scanner inventory, checkout history, and user management.
 
-To run this application:
+## Run locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-# Building For Production
+The development server runs on port 3000. Use `npm run build` for a production build, `npm run lint -- src` for linting, `npm test` for cursor tests, and `npx tsc --noEmit` for type checking. The tests use Node's built-in TypeScript support.
 
-To build this application for production:
+## Project structure
 
-```bash
-npm run build
-```
+- `src/routes` contains file-based routes, URL validation, and loaders. TanStack generates `src/routeTree.gen.ts` automatically.
+- `src/server` contains server functions that call the upstream APIs.
+- `src/types` defines API response shapes and shared domain types.
+- `src/components` contains views, dialogs, shared table controls, and React hooks.
+- `src/lib` contains reusable functions without React dependencies.
 
-## Styling
+## Scanner requests
 
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
+Set `BASE_URL` and `API_TOKEN` in the server environment. The scanner list requests `/api/scanners` with optional `q`, `status`, `limit`, and `cursor` parameters.
 
-### Removing Tailwind CSS
+The API returns scanners in descending ID order. The next cursor is the last returned ID encoded as unpadded Base64. For example, ID 5 becomes `NQ`. The response's `pagination.has_more` determines whether Next is available.
 
-If you prefer not to use Tailwind CSS:
+The scanner route keeps earlier cursors in the URL's `trail` parameter for Previous navigation. Changing search, status, or limit clears the cursor history. Sorting currently applies to the loaded page.
 
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Remove `@tailwindcss/vite` and `tailwindcss` from `package.json`
+## Other data sources
 
-## Linting & Formatting
+`OVERVIEW_API_URL`, `ACTIVITY_API_URL`, and `USERS_API_URL` can provide data for their respective views. Those functions currently return sample data when their URLs are unset. Scanner history uses `SCANNER_HISTORY_API_BASE_URL`, which defaults to `http://localhost:3001`.
 
+Scanner edits and user imports in the interface are local previews. They are not persisted to the upstream API.
 
-This project uses [eslint](https://eslint.org/) and [prettier](https://prettier.io/) for linting and formatting. Eslint is configured using [tanstack/eslint-config](https://tanstack.com/config/latest/docs/eslint). The following scripts are available:
+## Deployment
 
-```bash
-npm run lint
-npm run format
-npm run check
-```
-
-
-## Deploy to Vercel
-
-1. Push this repo to GitHub, GitLab, or Bitbucket
-2. In Vercel, choose **Add New > Project** and import the repo
-3. Keep the detected TanStack Start framework settings
-4. Add production values from `.env.example` under **Settings > Environment Variables**
-5. Deploy
-
-Vercel runs the build script and deploys Nitro's output as Vercel Functions and
-static assets. The included `vercel.json` makes framework detection explicit.
-
-Variables prefixed with `VITE_` are included in the browser bundle. Keep secrets
-unprefixed so they remain server-only.
-
-
-
-## Routing
-
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from "@tanstack/react-router";
-```
-
-Then anywhere in your JSX you can use it like so:
-
-```tsx
-<Link to="/about">About</Link>
-```
-
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'My App' },
-    ],
-  }),
-  shellComponent: ({ children }) => (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <header>
-          <nav>
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-          </nav>
-        </header>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  ),
-})
-```
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Server Functions
-
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from '@tanstack/react-start'
-
-const getServerTime = createServerFn({
-  method: 'GET',
-}).handler(async () => {
-  return new Date().toISOString()
-})
-
-// Use in a component
-function MyComponent() {
-  const [time, setTime] = useState('')
-  
-  useEffect(() => {
-    getServerTime().then(setTime)
-  }, [])
-  
-  return <div>Server time: {time}</div>
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-import { json } from '@tanstack/react-start'
-
-export const Route = createFileRoute('/api/hello')({
-  server: {
-    handlers: {
-      GET: () => json({ message: 'Hello, World!' }),
-    },
-  },
-})
-```
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/people')({
-  loader: async () => {
-    const response = await fetch('https://swapi.dev/api/people')
-    return response.json()
-  },
-  component: PeopleComponent,
-})
-
-function PeopleComponent() {
-  const data = Route.useLoaderData()
-  return (
-    <ul>
-      {data.results.map((person) => (
-        <li key={person.name}>{person.name}</li>
-      ))}
-    </ul>
-  )
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+The project includes Vercel configuration. Set the required server environment variables in the deployment settings and run the production build. Keep server credentials out of `VITE_` variables, which are exposed to browser code.

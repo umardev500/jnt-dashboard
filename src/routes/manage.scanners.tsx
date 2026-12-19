@@ -3,17 +3,31 @@ import { ArrowLeftIcon } from '@heroicons/react/24/outline'
 import { useCallback } from 'react'
 import { z } from 'zod'
 import { ScannerInventory } from '../components/scanner-inventory'
-import { getScanners, scannerQuerySchema } from '../server/scanners'
+import { getScanners } from '../server/scanners'
+import {
+  DEFAULT_SCANNER_LIMIT,
+  scannerCursorSchema,
+  scannerQuerySchema,
+} from '../lib/scanner-query'
+import {
+  encodeScannerCursor,
+  nextScannerCursor,
+  previousScannerCursor,
+} from '../lib/scanner-cursor'
 import type { ScannerStatus } from '../types/scanner'
 
 export const Route = createFileRoute('/manage/scanners')({
   validateSearch: scannerQuerySchema.extend({
-    trail: z.array(z.string().regex(/^[A-Za-z0-9_-]+$/)).optional(),
+    trail: z.array(scannerCursorSchema).optional(),
   }),
-  loaderDeps: ({ search }) => search,
-  loader: ({ deps }) => getScanners({ data: {
-    q: deps.q, status: deps.status, cursor: deps.cursor, limit: deps.limit ?? 10,
-  } }),
+  // Cursor history is for navigation only and does not affect the API request.
+  loaderDeps: ({ search: { q, status, cursor, limit } }) => ({
+    q,
+    status,
+    cursor,
+    limit: limit ?? DEFAULT_SCANNER_LIMIT,
+  }),
+  loader: ({ deps }) => getScanners({ data: deps }),
   component: Page,
 })
 
@@ -31,7 +45,12 @@ function Page() {
   const updateQuery = useCallback(
     (value: string) => {
       void navigate({
-        search: (prev) => ({ ...prev, q: value.trim() || undefined, cursor: undefined, trail: undefined }),
+        search: (prev) => ({
+          ...prev,
+          q: value.trim() || undefined,
+          cursor: undefined,
+          trail: undefined,
+        }),
         replace: true,
       })
     },
@@ -40,7 +59,12 @@ function Page() {
   const updateStatus = useCallback(
     (value: ScannerStatus | undefined) => {
       void navigate({
-        search: (prev) => ({ ...prev, status: value, cursor: undefined, trail: undefined }),
+        search: (prev) => ({
+          ...prev,
+          status: value,
+          cursor: undefined,
+          trail: undefined,
+        }),
       })
     },
     [navigate],
@@ -48,7 +72,12 @@ function Page() {
   const updateLimit = useCallback(
     (value: number) => {
       void navigate({
-        search: (prev) => ({ ...prev, limit: value, cursor: undefined, trail: undefined }),
+        search: (prev) => ({
+          ...prev,
+          limit: value,
+          cursor: undefined,
+          trail: undefined,
+        }),
       })
     },
     [navigate],
@@ -56,23 +85,20 @@ function Page() {
   const nextPage = () => {
     const lastId = data.items.at(-1)?.id
     if (!data.pagination.has_more || lastId === undefined) return
-    const nextCursor = btoa(String(lastId)).replace(/=+$/, '')
+    const nextCursor = encodeScannerCursor(lastId)
     void navigate({
       search: (prev) => ({
         ...prev,
-        cursor: nextCursor,
-        trail: prev.cursor === undefined ? undefined : [...(prev.trail ?? []), prev.cursor],
+        ...nextScannerCursor(nextCursor, prev.cursor, prev.trail),
       }),
     })
   }
   const previousPage = () => {
     void navigate({
       search: (prev) => {
-        const history = prev.trail ?? []
         return {
           ...prev,
-          cursor: history.at(-1),
-          trail: history.length > 1 ? history.slice(0, -1) : undefined,
+          ...previousScannerCursor(prev.trail),
         }
       },
     })
@@ -95,7 +121,7 @@ function Page() {
         onSearchChange={updateQuery}
         status={status}
         onStatusChange={updateStatus}
-        limit={limit ?? 10}
+        limit={limit ?? DEFAULT_SCANNER_LIMIT}
         onLimitChange={updateLimit}
         page={cursor === undefined ? 1 : trail.length + 2}
         hasPrevious={cursor !== undefined}

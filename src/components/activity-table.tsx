@@ -1,3 +1,5 @@
+import { TableHeader } from './table-header'
+import { PaginationControls } from './pagination-controls'
 import {
   createColumnHelper,
   flexRender,
@@ -7,13 +9,6 @@ import {
   useReactTable,
 } from '@tanstack/react-table'
 import type { PaginationState, SortingState } from '@tanstack/react-table'
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ChevronUpDownIcon,
-  ChevronUpIcon,
-  ChevronDownIcon,
-} from '@heroicons/react/24/outline'
 import { useState } from 'react'
 import type { ActivityApiItem } from '../types/activity'
 import { TableIdentity } from './table-identity'
@@ -157,45 +152,7 @@ export function ActivityTable({
         }
       >
         <table>
-          <thead>
-            {table.getHeaderGroups().map((group) => (
-              <tr key={group.id}>
-                {group.headers.map((header) => {
-                  const sorted = header.column.getIsSorted()
-                  const SortIcon =
-                    sorted === 'asc'
-                      ? ChevronUpIcon
-                      : sorted === 'desc'
-                        ? ChevronDownIcon
-                        : ChevronUpDownIcon
-                  return (
-                    <th
-                      key={header.id}
-                      scope="col"
-                      aria-sort={
-                        sorted === 'asc'
-                          ? 'ascending'
-                          : sorted === 'desc'
-                            ? 'descending'
-                            : 'none'
-                      }
-                    >
-                      <button
-                        className="table-sort"
-                        onClick={header.column.getToggleSortingHandler()}
-                      >
-                        {flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                        <SortIcon aria-hidden="true" />
-                      </button>
-                    </th>
-                  )
-                })}
-              </tr>
-            ))}
-          </thead>
+          <TableHeader table={table} />
           <tbody>
             {table.getRowModel().rows.map((row) => (
               <tr key={row.id}>
@@ -219,41 +176,17 @@ export function ActivityTable({
               ? '0 records'
               : `${pagination.pageIndex * pagination.pageSize + 1}–${Math.min((pagination.pageIndex + 1) * pagination.pageSize, items.length)} of ${items.length} records`}
           </span>
-          <div className="pagination-controls">
-            <label className="page-size">
-              Rows
-              <select
-                value={pagination.pageSize}
-                onChange={(event) =>
-                  table.setPageSize(Number(event.target.value))
-                }
-              >
-                {[10, 20, 50].map((size) => (
-                  <option key={size} value={size}>
-                    {size}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <span className="page-number">
-              Page {pagination.pageIndex + 1} of{' '}
-              {Math.max(1, table.getPageCount())}
-            </span>
-            <button
-              aria-label="Previous page"
-              disabled={!table.getCanPreviousPage()}
-              onClick={() => table.previousPage()}
-            >
-              <ChevronLeftIcon />
-            </button>
-            <button
-              aria-label="Next page"
-              disabled={!table.getCanNextPage()}
-              onClick={() => table.nextPage()}
-            >
-              <ChevronRightIcon />
-            </button>
-          </div>
+          <PaginationControls
+            page={pagination.pageIndex + 1}
+            totalPages={table.getPageCount()}
+            pageSize={pagination.pageSize}
+            pageSizes={[10, 20, 50]}
+            onPageSizeChange={table.setPageSize}
+            onPrevious={() => table.previousPage()}
+            onNext={() => table.nextPage()}
+            canPrevious={table.getCanPreviousPage()}
+            canNext={table.getCanNextPage()}
+          />
         </div>
       )}
     </>

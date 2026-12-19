@@ -1,0 +1,106 @@
+import { createColumnHelper } from '@tanstack/react-table'
+import { useMemo } from 'react'
+import { Link } from '@tanstack/react-router'
+import {
+  EyeIcon,
+  PencilSquareIcon,
+  TrashIcon,
+} from '@heroicons/react/24/outline'
+import type { Scanner } from '../types/scanner'
+import { TableIdentity } from './table-identity'
+import { ScannerStatusBadge } from './scanner-details'
+
+export type ScannerEditor = { scanner: Scanner; deleting: boolean }
+
+const column = createColumnHelper<Scanner>()
+
+export function useScannerColumns(
+  setSelected: (scanner: Scanner) => void,
+  setEditor: (editor: ScannerEditor) => void,
+) {
+  const columns = useMemo(
+    () => [
+      column.accessor('name', {
+        header: 'Scanner',
+        cell: ({ row }) => (
+          <Link
+            to="/activity"
+            search={{ scannerId: row.original.id }}
+            className="scanner-history-link"
+            aria-label={`History for ${row.original.name}`}
+          >
+            <TableIdentity
+              kind="scanner"
+              title={row.original.name}
+              subtitle={row.original.asset_tag}
+            />
+          </Link>
+        ),
+      }),
+      column.accessor('model', {
+        header: 'Model',
+        cell: ({ row }) => (
+          <>
+            <strong>{row.original.model}</strong>
+            <small>{row.original.serial_number || '—'}</small>
+          </>
+        ),
+      }),
+      column.accessor('status', {
+        header: 'Status',
+        cell: ({ getValue }) => <ScannerStatusBadge status={getValue()} />,
+      }),
+      column.accessor((item) => item.last_used_by?.name ?? '', {
+        id: 'last_used_by',
+        header: 'Last used by',
+        cell: ({ row }) =>
+          row.original.last_used_by ? (
+            <>
+              <strong>{row.original.last_used_by.name}</strong>
+              <small>@{row.original.last_used_by.username}</small>
+            </>
+          ) : (
+            <small>—</small>
+          ),
+      }),
+      column.display({
+        id: 'details',
+        header: 'Actions',
+        cell: ({ row }) => (
+          <div className="scanner-row-actions">
+            <button
+              className="scanner-action-icon"
+              aria-label={`View ${row.original.name} details`}
+              title="View details"
+              onClick={() => setSelected(row.original)}
+            >
+              <EyeIcon />
+            </button>
+            <button
+              className="scanner-action-icon"
+              aria-label={`Edit ${row.original.name}`}
+              title="Edit scanner"
+              onClick={() =>
+                setEditor({ scanner: row.original, deleting: false })
+              }
+            >
+              <PencilSquareIcon />
+            </button>
+            <button
+              className="scanner-action-icon danger"
+              aria-label={`Delete ${row.original.name}`}
+              title="Delete scanner"
+              onClick={() =>
+                setEditor({ scanner: row.original, deleting: true })
+              }
+            >
+              <TrashIcon />
+            </button>
+          </div>
+        ),
+      }),
+    ],
+    [setSelected, setEditor],
+  )
+  return columns
+}

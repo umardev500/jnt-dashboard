@@ -1,112 +1,23 @@
+import { ScannerDetails, statusLabel } from './scanner-details'
+import { useScannerColumns } from './scanner-columns'
+import type { ScannerEditor } from './scanner-columns'
+import { TableHeader } from './table-header'
+import { PaginationControls } from './pagination-controls'
 import {
-  createColumnHelper,
   flexRender,
   getCoreRowModel,
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
 import type { SortingState } from '@tanstack/react-table'
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ChevronUpDownIcon,
-  ChevronUpIcon,
-  ChevronDownIcon,
-  EyeIcon,
-  MagnifyingGlassIcon,
-  PencilSquareIcon,
-  TrashIcon,
-  XMarkIcon,
-} from '@heroicons/react/24/outline'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
+import { useEffect, useState } from 'react'
+import { useMinimumLoading } from './use-minimum-loading'
+import { useDebouncedSearch } from './use-debounced-search'
+import { useNavigate } from '@tanstack/react-router'
 import type { Scanner, ScannerResponse, ScannerStatus } from '../types/scanner'
 import { scannerStatuses } from '../types/scanner'
-import { TableIdentity } from './table-identity'
 import { ScannerEditDialog } from './scanner-edit-dialog'
-import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
-
-function statusLabel(status: string) {
-  return status
-    .replaceAll('_', ' ')
-    .replace(/^./, (letter) => letter.toUpperCase())
-}
-
-function ScannerStatus({ status }: { status: string }) {
-  const tone =
-    status === 'available'
-      ? 'returned'
-      : status === 'in_use'
-        ? 'active'
-        : status === 'broken'
-          ? 'broken'
-          : 'maintenance'
-  return (
-    <span className={`status ${tone}`}>
-      <i />
-      {statusLabel(status)}
-    </span>
-  )
-}
-
-function ScannerDetails({
-  scanner,
-  onClose,
-}: {
-  scanner: Scanner
-  onClose: () => void
-}) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  const backdropDismiss = useDialogBackdropDismiss()
-  useEffect(() => {
-    dialog.current?.showModal()
-  }, [])
-  const details = [
-    ['Asset tag', scanner.asset_tag],
-    ['Model', scanner.model],
-    ['Serial number', scanner.serial_number],
-    ['Android ID', scanner.android_id],
-    ['Manufacturer', scanner.manufacturer],
-    ['Brand', scanner.brand],
-    ['Device', scanner.device],
-    ['Product', scanner.product],
-    ['Android version', scanner.android_version],
-    ['SDK version', scanner.sdk_int || null],
-    ['Last used by', scanner.last_used_by?.name],
-  ]
-  return (
-    <dialog
-      {...backdropDismiss}
-      ref={dialog}
-      className="scanner-dialog"
-      onClose={onClose}
-      aria-labelledby="scanner-detail-title"
-    >
-      <div className="scanner-dialog-header">
-        <div>
-          <h2 id="scanner-detail-title">{scanner.name}</h2>
-          <ScannerStatus status={scanner.status} />
-        </div>
-        <button
-          aria-label="Close details"
-          onClick={() => dialog.current?.close()}
-        >
-          <XMarkIcon />
-        </button>
-      </div>
-      <dl className="scanner-detail-list">
-        {details.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value || '—'}</dd>
-          </div>
-        ))}
-      </dl>
-    </dialog>
-  )
-}
-
-const column = createColumnHelper<Scanner>()
 
 export function ScannerInventory({
   data,
@@ -137,132 +48,23 @@ export function ScannerInventory({
 }) {
   const navigate = useNavigate()
   const [scanners, setScanners] = useState(data.items)
-  const [editor, setEditor] = useState<{
-    scanner: Scanner
-    deleting: boolean
-  } | null>(null)
+  const [editor, setEditor] = useState<ScannerEditor | null>(null)
   const [notice, setNotice] = useState('')
-  const [query, setQuery] = useState(searchQuery)
+  const [query, setQuery] = useDebouncedSearch(searchQuery, onSearchChange)
   const [sorting, setSorting] = useState<SortingState>([])
   const [selected, setSelected] = useState<Scanner | null>(null)
-  const [showLoading, setShowLoading] = useState(false)
-  const loadingStartedAt = useRef<number | null>(null)
+  const showLoading = useMinimumLoading(isFetching)
   useEffect(() => {
-    if (isFetching) {
-      if (loadingStartedAt.current === null) {
-        loadingStartedAt.current = performance.now()
-      }
-      setShowLoading(true)
-      return
-    }
-    if (loadingStartedAt.current === null) return
-    const remaining = Math.max(0, 300 - (performance.now() - loadingStartedAt.current))
-    const timeout = window.setTimeout(() => {
-      loadingStartedAt.current = null
-      setShowLoading(false)
-    }, remaining)
-    return () => window.clearTimeout(timeout)
-  }, [isFetching])
-  useEffect(() => {
+    // A new API page replaces any local preview edits.
     setScanners(data.items)
   }, [data.items])
-  useEffect(() => {
-    setQuery(searchQuery)
-  }, [searchQuery])
-  useEffect(() => {
-    if (query.trim() === searchQuery) return
-    const timeout = window.setTimeout(() => onSearchChange(query), 300)
-    return () => window.clearTimeout(timeout)
-  }, [query, searchQuery, onSearchChange])
   const items = scanners
-  const columns = useMemo(
-    () => [
-      column.accessor('name', {
-        header: 'Scanner',
-        cell: ({ row }) => (
-          <Link
-            to="/activity"
-            search={{ scannerId: row.original.id }}
-            className="scanner-history-link"
-            aria-label={`History for ${row.original.name}`}
-          >
-            <TableIdentity
-              kind="scanner"
-              title={row.original.name}
-              subtitle={row.original.asset_tag}
-            />
-          </Link>
-        ),
-      }),
-      column.accessor('model', {
-        header: 'Model',
-        cell: ({ row }) => (
-          <>
-            <strong>{row.original.model}</strong>
-            <small>{row.original.serial_number || '—'}</small>
-          </>
-        ),
-      }),
-      column.accessor('status', {
-        header: 'Status',
-        cell: ({ getValue }) => <ScannerStatus status={getValue()} />,
-      }),
-      column.accessor((item) => item.last_used_by?.name ?? '', {
-        id: 'last_used_by',
-        header: 'Last used by',
-        cell: ({ row }) =>
-          row.original.last_used_by ? (
-            <>
-              <strong>{row.original.last_used_by.name}</strong>
-              <small>@{row.original.last_used_by.username}</small>
-            </>
-          ) : (
-            <small>—</small>
-          ),
-      }),
-      column.display({
-        id: 'details',
-        header: 'Actions',
-        cell: ({ row }) => (
-          <div className="scanner-row-actions">
-            <button
-              className="scanner-action-icon"
-              aria-label={`View ${row.original.name} details`}
-              title="View details"
-              onClick={() => setSelected(row.original)}
-            >
-              <EyeIcon />
-            </button>
-            <button
-              className="scanner-action-icon"
-              aria-label={`Edit ${row.original.name}`}
-              title="Edit scanner"
-              onClick={() =>
-                setEditor({ scanner: row.original, deleting: false })
-              }
-            >
-              <PencilSquareIcon />
-            </button>
-            <button
-              className="scanner-action-icon danger"
-              aria-label={`Delete ${row.original.name}`}
-              title="Delete scanner"
-              onClick={() =>
-                setEditor({ scanner: row.original, deleting: true })
-              }
-            >
-              <TrashIcon />
-            </button>
-          </div>
-        ),
-      }),
-    ],
-    [],
-  )
+  const columns = useScannerColumns(setSelected, setEditor)
   const table = useReactTable({
     data: items,
     columns,
     state: { sorting, pagination: { pageIndex: page - 1, pageSize: limit } },
+    // The API returns one cursor page at a time. Sorting applies to that page.
     manualPagination: true,
     onSortingChange: setSorting,
     getRowId: (item) => String(item.id),
@@ -288,7 +90,11 @@ export function ScannerInventory({
             onChange={(event) => setQuery(event.target.value)}
           />
           {showLoading && (
-            <span className="scanner-search-spinner" role="status" aria-label="Loading scanners" />
+            <span
+              className="scanner-search-spinner"
+              role="status"
+              aria-label="Loading scanners"
+            />
           )}
         </label>
         <select
@@ -318,51 +124,7 @@ export function ScannerInventory({
       )}
       <div className="table-scroll scanner-table-scroll">
         <table>
-          <thead>
-            {table.getHeaderGroups().map((group) => (
-              <tr key={group.id}>
-                {group.headers.map((header) => (
-                  <th
-                    key={header.id}
-                    scope="col"
-                    aria-sort={
-                      header.column.getCanSort()
-                        ? header.column.getIsSorted() === 'asc'
-                          ? 'ascending'
-                          : header.column.getIsSorted() === 'desc'
-                            ? 'descending'
-                            : 'none'
-                        : undefined
-                    }
-                  >
-                    {header.column.getCanSort() ? (
-                      <button
-                        className="table-sort"
-                        onClick={header.column.getToggleSortingHandler()}
-                      >
-                        {flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                        {header.column.getIsSorted() === 'asc' ? (
-                          <ChevronUpIcon aria-hidden="true" />
-                        ) : header.column.getIsSorted() === 'desc' ? (
-                          <ChevronDownIcon aria-hidden="true" />
-                        ) : (
-                          <ChevronUpDownIcon aria-hidden="true" />
-                        )}
-                      </button>
-                    ) : (
-                      flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )
-                    )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
+          <TableHeader table={table} />
           <tbody>
             {table.getRowModel().rows.map((row) => (
               <tr
@@ -394,43 +156,22 @@ export function ScannerInventory({
         )}
       </div>
       <div className="pagination">
-        <span>
-          {items.length} scanners loaded
-        </span>
-        <div className="pagination-controls">
-          <label className="page-size">
-            Rows per page
-            <select
-              value={limit}
-              onChange={(event) => {
-                onLimitChange(Number(event.target.value))
-              }}
-            >
-              {Array.from(new Set([10, 20, 50, 100, limit])).sort((a, b) => a - b).map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
-          </label>
-          <span className="page-number">
-            Page {page}
-          </span>
-          <button
-            aria-label="Previous page"
-            disabled={!hasPrevious || isFetching}
-            onClick={onPreviousPage}
-          >
-            <ChevronLeftIcon />
-          </button>
-          <button
-            aria-label="Next page"
-            disabled={!data.pagination.has_more || data.items.length === 0 || isFetching}
-            onClick={onNextPage}
-          >
-            <ChevronRightIcon />
-          </button>
-        </div>
+        <span>{items.length} scanners loaded</span>
+        <PaginationControls
+          page={page}
+          pageSize={limit}
+          pageSizes={Array.from(new Set([10, 20, 50, 100, limit])).sort(
+            (a, b) => a - b,
+          )}
+          sizeLabel="Rows per page"
+          onPageSizeChange={onLimitChange}
+          onPrevious={onPreviousPage}
+          onNext={onNextPage}
+          canPrevious={hasPrevious && !isFetching}
+          canNext={
+            data.pagination.has_more && data.items.length > 0 && !isFetching
+          }
+        />
       </div>
       {selected && (
         <ScannerDetails scanner={selected} onClose={() => setSelected(null)} />

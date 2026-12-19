@@ -1,3 +1,5 @@
+import { TableHeader } from './table-header'
+import { PaginationControls } from './pagination-controls'
 import {
   createColumnHelper,
   flexRender,
@@ -9,11 +11,6 @@ import {
 } from '@tanstack/react-table'
 import type { SortingState } from '@tanstack/react-table'
 import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ChevronUpDownIcon,
-  ChevronUpIcon,
-  ChevronDownIcon,
   EyeIcon,
   ArrowUpTrayIcon,
   MagnifyingGlassIcon,
@@ -232,51 +229,7 @@ export function UserDirectoryView({ data }: { data: UserResponse }) {
       </div>
       <div className="table-scroll">
         <table>
-          <thead>
-            {table.getHeaderGroups().map((group) => (
-              <tr key={group.id}>
-                {group.headers.map((header) => (
-                  <th
-                    key={header.id}
-                    scope="col"
-                    aria-sort={
-                      header.column.getCanSort()
-                        ? header.column.getIsSorted() === 'asc'
-                          ? 'ascending'
-                          : header.column.getIsSorted() === 'desc'
-                            ? 'descending'
-                            : 'none'
-                        : undefined
-                    }
-                  >
-                    {header.column.getCanSort() ? (
-                      <button
-                        className="table-sort"
-                        onClick={header.column.getToggleSortingHandler()}
-                      >
-                        {flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                        {header.column.getIsSorted() === 'asc' ? (
-                          <ChevronUpIcon />
-                        ) : header.column.getIsSorted() === 'desc' ? (
-                          <ChevronDownIcon />
-                        ) : (
-                          <ChevronUpDownIcon />
-                        )}
-                      </button>
-                    ) : (
-                      flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )
-                    )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
+          <TableHeader table={table} />
           <tbody>
             {table.getRowModel().rows.map((row) => (
               <tr key={row.id}>
@@ -312,40 +265,18 @@ export function UserDirectoryView({ data }: { data: UserResponse }) {
             : '0 users'}
           {data.pagination.has_more ? ' · More available from API' : ''}
         </span>
-        <div className="pagination-controls">
-          <label className="user-page-size">
-            Rows
-            <select
-              value={table.getState().pagination.pageSize}
-              onChange={(event) =>
-                table.setPageSize(Number(event.target.value))
-              }
-            >
-              {[10, 20, 50].map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
-          </label>
-          <span className="page-number">
-            Page {pageIndex + 1} of {Math.max(1, table.getPageCount())}
-          </span>
-          <button
-            aria-label="Previous page"
-            disabled={!table.getCanPreviousPage()}
-            onClick={() => table.previousPage()}
-          >
-            <ChevronLeftIcon />
-          </button>
-          <button
-            aria-label="Next page"
-            disabled={!table.getCanNextPage()}
-            onClick={() => table.nextPage()}
-          >
-            <ChevronRightIcon />
-          </button>
-        </div>
+        <PaginationControls
+          page={pageIndex + 1}
+          totalPages={table.getPageCount()}
+          pageSize={table.getState().pagination.pageSize}
+          pageSizes={[10, 20, 50]}
+          sizeClassName="user-page-size"
+          onPageSizeChange={table.setPageSize}
+          onPrevious={() => table.previousPage()}
+          onNext={() => table.nextPage()}
+          canPrevious={table.getCanPreviousPage()}
+          canNext={table.getCanNextPage()}
+        />
       </div>
       {selected && (
         <UserDetails user={selected} onClose={() => setSelected(null)} />
