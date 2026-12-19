@@ -10,6 +10,7 @@ import { themeInitialization } from '../components/theme-toggle'
 
 import appCss from '../styles.css?url'
 import loginCss from '../login.css?url'
+import userFormCss from '../user-form.css?url'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -33,6 +34,10 @@ export const Route = createRootRoute({
       {
         rel: 'stylesheet',
         href: loginCss,
+      },
+      {
+        rel: 'stylesheet',
+        href: userFormCss,
       },
     ],
   }),

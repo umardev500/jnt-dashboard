@@ -26,6 +26,7 @@ import type { Scanner, ScannerResponse } from '../types/scanner'
 import { scannerStatuses } from '../types/scanner'
 import { TableIdentity } from './table-identity'
 import { ScannerEditDialog } from './scanner-edit-dialog'
+import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
 
 function statusLabel(status: string) {
   return status
@@ -58,6 +59,7 @@ function ScannerDetails({
   onClose: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const backdropDismiss = useDialogBackdropDismiss()
   useEffect(() => {
     dialog.current?.showModal()
   }, [])
@@ -76,12 +78,10 @@ function ScannerDetails({
   ]
   return (
     <dialog
+      {...backdropDismiss}
       ref={dialog}
       className="scanner-dialog"
       onClose={onClose}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) dialog.current?.close()
-      }}
       aria-labelledby="scanner-detail-title"
     >
       <div className="scanner-dialog-header">

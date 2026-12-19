@@ -6,18 +6,26 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
-  type SortingState,
 } from '@tanstack/react-table'
+import type { SortingState } from '@tanstack/react-table'
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronUpDownIcon,
+  ChevronUpIcon,
+  ChevronDownIcon,
+  EyeIcon,
+  ArrowUpTrayIcon,
   MagnifyingGlassIcon,
+  PlusIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DirectoryUser, UserResponse } from '../types/user'
 import { TableIdentity } from './table-identity'
+import { UserFormPreview } from './user-form-preview'
+import { UserCsvImport } from './user-csv-import'
+import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
 
 function UserDetails({
   user,
@@ -27,6 +35,7 @@ function UserDetails({
   onClose: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const backdropDismiss = useDialogBackdropDismiss()
   useEffect(() => {
     dialog.current?.showModal()
   }, [])
@@ -40,13 +49,11 @@ function UserDetails({
   ]
   return (
     <dialog
+      {...backdropDismiss}
       ref={dialog}
       className="scanner-dialog"
       onClose={onClose}
       aria-labelledby="user-detail-title"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) dialog.current?.close()
-      }}
     >
       <div className="scanner-dialog-header">
         <div>
@@ -91,6 +98,21 @@ function UserDetails({
 const column = createColumnHelper<DirectoryUser>()
 
 export function UserDirectoryView({ data }: { data: UserResponse }) {
+  const [showAddForm, setShowAddForm] = useState(false)
+  const [showImport, setShowImport] = useState(false)
+  const [importedUsers, setImportedUsers] = useState<DirectoryUser[]>([])
+  const nextImportedId = useRef(-1)
+  const users = useMemo(
+    () => [...importedUsers, ...data.items],
+    [data.items, importedUsers],
+  )
+  const roles = Array.from(
+    new Map(
+      data.items.flatMap((user) =>
+        user.roles.map((role) => [role.id, role] as const),
+      ),
+    ).values(),
+  )
   const [query, setQuery] = useState('')
   const [sorting, setSorting] = useState<SortingState>([])
   const [selected, setSelected] = useState<DirectoryUser | null>(null)
@@ -140,6 +162,7 @@ export function UserDirectoryView({ data }: { data: UserResponse }) {
             onClick={() => setSelected(row.original)}
             aria-label={`View ${row.original.name}`}
           >
+            <EyeIcon aria-hidden="true" />
             View
           </button>
         ),
@@ -148,7 +171,7 @@ export function UserDirectoryView({ data }: { data: UserResponse }) {
     [],
   )
   const table = useReactTable({
-    data: data.items,
+    data: users,
     columns,
     state: { sorting, globalFilter: query },
     onSortingChange: setSorting,
@@ -171,9 +194,12 @@ export function UserDirectoryView({ data }: { data: UserResponse }) {
   })
   const { pageIndex } = table.getState().pagination
   return (
-    <section className="panel activity-panel">
-      <div className="activity-toolbar">
-        <label className="search-input">
+    <section
+      className="panel activity-panel user-directory-panel"
+      aria-label="User directory"
+    >
+      <div className="activity-toolbar user-directory-toolbar">
+        <div className="search-input">
           <MagnifyingGlassIcon />
           <input
             placeholder="Search users"
@@ -181,7 +207,28 @@ export function UserDirectoryView({ data }: { data: UserResponse }) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-        </label>
+          {query && (
+            <button
+              type="button"
+              className="user-search-clear"
+              aria-label="Clear search"
+              onClick={() => setQuery('')}
+            >
+              <XMarkIcon />
+            </button>
+          )}
+        </div>
+        <div className="user-toolbar-actions">
+          <button className="activity-link" onClick={() => setShowImport(true)}>
+            <ArrowUpTrayIcon aria-hidden="true" /> Import CSV
+          </button>
+          <button
+            className="activity-link"
+            onClick={() => setShowAddForm(true)}
+          >
+            Add user <PlusIcon aria-hidden="true" />
+          </button>
+        </div>
       </div>
       <div className="table-scroll">
         <table>
@@ -211,7 +258,13 @@ export function UserDirectoryView({ data }: { data: UserResponse }) {
                           header.column.columnDef.header,
                           header.getContext(),
                         )}
-                        <ChevronUpDownIcon />
+                        {header.column.getIsSorted() === 'asc' ? (
+                          <ChevronUpIcon />
+                        ) : header.column.getIsSorted() === 'desc' ? (
+                          <ChevronDownIcon />
+                        ) : (
+                          <ChevronUpDownIcon />
+                        )}
                       </button>
                     ) : (
                       flexRender(
@@ -237,15 +290,44 @@ export function UserDirectoryView({ data }: { data: UserResponse }) {
           </tbody>
         </table>
         {table.getRowModel().rows.length === 0 && (
-          <p className="empty">No users found.</p>
+          <div className="user-table-empty">
+            <strong>No users found</strong>
+            <span>
+              {query
+                ? 'Try a different search.'
+                : 'The directory is currently empty.'}
+            </span>
+            {query && (
+              <button type="button" onClick={() => setQuery('')}>
+                Clear search
+              </button>
+            )}
+          </div>
         )}
       </div>
       <div className="pagination">
         <span>
-          {table.getFilteredRowModel().rows.length} users loaded
+          {table.getFilteredRowModel().rows.length
+            ? `${pageIndex * table.getState().pagination.pageSize + 1}–${Math.min((pageIndex + 1) * table.getState().pagination.pageSize, table.getFilteredRowModel().rows.length)} of ${table.getFilteredRowModel().rows.length} users`
+            : '0 users'}
           {data.pagination.has_more ? ' · More available from API' : ''}
         </span>
         <div className="pagination-controls">
+          <label className="user-page-size">
+            Rows
+            <select
+              value={table.getState().pagination.pageSize}
+              onChange={(event) =>
+                table.setPageSize(Number(event.target.value))
+              }
+            >
+              {[10, 20, 50].map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
+          </label>
           <span className="page-number">
             Page {pageIndex + 1} of {Math.max(1, table.getPageCount())}
           </span>
@@ -267,6 +349,23 @@ export function UserDirectoryView({ data }: { data: UserResponse }) {
       </div>
       {selected && (
         <UserDetails user={selected} onClose={() => setSelected(null)} />
+      )}
+      {showAddForm && (
+        <UserFormPreview roles={roles} onClose={() => setShowAddForm(false)} />
+      )}
+      {showImport && (
+        <UserCsvImport
+          onClose={() => setShowImport(false)}
+          onImport={(rows) => {
+            const imported = rows.map((row) => ({
+              ...row,
+              id: nextImportedId.current--,
+            }))
+            setImportedUsers((current) => [...imported, ...current])
+            setQuery('')
+            table.setPageIndex(0)
+          }}
+        />
       )}
     </section>
   )

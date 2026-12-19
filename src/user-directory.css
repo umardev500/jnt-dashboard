@@ -1,0 +1,138 @@
+.user-directory-panel .user-directory-toolbar {
+  padding: 18px 20px;
+}
+
+.user-directory-panel .search-input {
+  width: min(320px, 100%);
+  min-height: 38px;
+}
+
+.user-directory-panel .search-input input {
+  flex: 1;
+}
+
+.user-search-clear {
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+}
+
+.user-search-clear:hover {
+  background: #7464d626;
+}
+
+.user-directory-panel .table-scroll {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid #e3e6ef;
+  border-radius: 0;
+}
+
+.user-directory-panel .table-scroll table {
+  min-width: 760px;
+}
+
+.user-directory-panel .table-scroll th {
+  padding: 12px 20px;
+}
+
+.user-directory-panel .table-scroll td {
+  padding: 14px 20px;
+  vertical-align: middle;
+  font-size: 13px;
+}
+
+.user-directory-panel .table-scroll td:nth-child(2) {
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-directory-panel .table-scroll .user-roles {
+  max-width: 220px;
+}
+
+.user-directory-panel .table-scroll :is(th, td):last-child {
+  text-align: right;
+}
+
+.user-directory-panel .details-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.user-directory-panel .details-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.user-directory-panel .table-sort:focus-visible,
+.user-directory-panel button:focus-visible,
+.user-page-size select:focus-visible {
+  outline: 2px solid #7464d6;
+  outline-offset: 2px;
+}
+
+.user-table-empty {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 32px 16px;
+  color: #687185;
+  font-size: 13px;
+}
+
+.user-table-empty strong {
+  color: inherit;
+  font-size: 15px;
+}
+
+.user-table-empty button {
+  margin-top: 4px;
+  color: #5848b6;
+  font-weight: 600;
+}
+
+.user-page-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.user-page-size select {
+  padding: 5px 7px;
+  border: 1px solid #dfe3ed;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+}
+
+[data-theme='dark'] .user-directory-panel .table-scroll,
+[data-theme='dark'] .user-page-size select {
+  border-color: #383b4b;
+}
+
+[data-theme='dark'] .user-page-size select option {
+  background: #252735;
+}
+
+@media (max-width: 560px) {
+  .user-directory-panel .user-directory-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .user-directory-panel .search-input {
+    width: 100%;
+  }
+
+  .user-directory-panel .activity-link {
+    justify-content: center;
+  }
+
+  .user-directory-panel .pagination-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

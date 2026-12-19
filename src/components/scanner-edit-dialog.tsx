@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 import { scannerStatuses } from '../types/scanner'
 import type { Scanner, ScannerStatus } from '../types/scanner'
+import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
 
 export function ScannerEditDialog({
   scanner,
@@ -17,6 +18,7 @@ export function ScannerEditDialog({
   onClose: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const backdropDismiss = useDialogBackdropDismiss()
   const [draft, setDraft] = useState(scanner)
   useEffect(() => {
     dialog.current?.showModal()
@@ -24,6 +26,7 @@ export function ScannerEditDialog({
 
   return (
     <dialog
+      {...backdropDismiss}
       ref={dialog}
       className="scanner-dialog scanner-edit-dialog"
       onClose={onClose}

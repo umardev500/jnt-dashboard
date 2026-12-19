@@ -1,0 +1,329 @@
+.user-directory-toolbar {
+  gap: 12px;
+}
+.user-form-primary,
+.user-form-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 15px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.user-form-primary {
+  background: #5043b8;
+  color: #fff;
+}
+.user-form-primary:hover {
+  background: #40349f;
+}
+.user-form-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.user-form-primary svg {
+  width: 18px;
+  height: 18px;
+}
+.user-form-secondary {
+  border-color: var(--user-form-line);
+  background: var(--user-form-surface);
+  color: var(--user-form-ink);
+}
+.user-form-secondary:hover {
+  background: var(--user-form-soft);
+}
+.user-form-preview {
+  --user-form-surface: #fff;
+  --user-form-soft: #f6f7fa;
+  --user-form-ink: #252938;
+  --user-form-muted: #687185;
+  --user-form-line: #dfe3ed;
+  position: fixed;
+  inset: 0;
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--user-form-line);
+  border-radius: 16px;
+  background: var(--user-form-surface);
+  color: var(--user-form-ink);
+  box-shadow: 0 20px 60px #20243830;
+}
+.user-form-preview::backdrop {
+  background: #171a2b80;
+}
+.user-form-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--user-form-line);
+}
+.user-form-dialog-header h2 {
+  margin: 0 0 4px;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.user-form-description,
+.user-form-roles p {
+  margin: 0;
+  color: var(--user-form-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.user-form-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 8px;
+  color: var(--user-form-muted);
+}
+.user-form-close:hover {
+  background: var(--user-form-soft);
+  color: var(--user-form-ink);
+}
+.user-form-close svg {
+  width: 20px;
+  height: 20px;
+}
+.user-form-body {
+  padding: 20px 24px 0;
+}
+.user-form-fields {
+  display: grid;
+  gap: 16px;
+}
+.user-form-fields label {
+  display: grid;
+  gap: 7px;
+  color: var(--user-form-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.user-form-fields input,
+.user-form-fields select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--user-form-line);
+  border-radius: 9px;
+  background: var(--user-form-surface);
+  color: var(--user-form-ink);
+  font-size: 14px;
+  font-weight: 400;
+}
+.user-form-fields input::placeholder {
+  color: var(--user-form-muted);
+}
+.user-form-role-field {
+  position: relative;
+  display: grid;
+  gap: 7px;
+}
+.user-role-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 5px 9px;
+  border: 1px solid var(--user-form-line);
+  border-radius: 9px;
+  cursor: text;
+}
+.user-role-control:focus-within {
+  border-color: #7464d6;
+  box-shadow: 0 0 0 3px #7464d626;
+}
+.user-role-control input {
+  flex: 1 1 70px;
+  width: 70px;
+  min-height: 28px;
+  padding: 2px;
+  border: 0;
+  box-shadow: none;
+  outline: none;
+}
+.user-form-fields .user-role-control input:focus {
+  box-shadow: none;
+}
+.user-role-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--user-form-soft);
+  color: var(--user-form-ink);
+  font-size: 13px;
+}
+.user-role-chip button {
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+}
+.user-role-chip svg,
+.user-role-chevron {
+  width: 16px;
+  height: 16px;
+}
+.user-role-chevron {
+  margin-left: auto;
+  color: var(--user-form-muted);
+}
+.user-role-options {
+  position: fixed;
+  z-index: 2;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--user-form-line);
+  border-radius: 9px;
+  background: var(--user-form-surface);
+  box-shadow: 0 6px 20px #20243826;
+  font-size: 14px;
+}
+.user-role-options > div {
+  padding: 9px 12px;
+  cursor: pointer;
+}
+.user-role-options > div:hover,
+.user-role-options .is-active {
+  background: var(--user-form-soft);
+}
+.user-role-options [aria-selected='true'] {
+  color: #7464d6;
+  font-weight: 600;
+}
+.user-form-role-help {
+  color: var(--user-form-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.user-form-fields input:focus,
+.user-form-fields select:focus {
+  border-color: #7464d6;
+  outline: none;
+  box-shadow: 0 0 0 3px #7464d626;
+}
+.user-form-roles {
+  margin: 20px 0;
+  padding: 14px;
+  border: 1px solid var(--user-form-line);
+  border-radius: 10px;
+  background: var(--user-form-soft);
+}
+.user-form-roles h3 {
+  margin: 0 0 3px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.user-form-roles > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--user-form-muted);
+  font-size: 13px;
+}
+.user-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin: 18px -24px 0;
+  padding: 16px 24px;
+  border-top: 1px solid var(--user-form-line);
+  background: var(--user-form-soft);
+}
+.user-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.user-csv-dialog {
+  width: min(560px, calc(100% - 32px));
+}
+.user-csv-file {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 22px 12px;
+  border: 1px dashed var(--user-form-line);
+  border-radius: 10px;
+  background: var(--user-form-soft);
+  color: var(--user-form-ink);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.user-csv-file:focus-within,
+.user-csv-file:hover {
+  border-color: #7464d6;
+}
+.user-csv-file svg {
+  width: 24px;
+  height: 24px;
+  color: #7464d6;
+}
+.user-csv-file span {
+  color: var(--user-form-muted);
+  font-size: 12px;
+}
+.user-csv-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.user-csv-help,
+.user-csv-preview,
+.user-csv-error {
+  margin: 12px 0;
+}
+.user-csv-error {
+  color: #c34c52;
+  font-size: 13px;
+}
+.user-csv-preview-scroll {
+  margin: 8px 0;
+  overflow-x: auto;
+  border: 1px solid var(--user-form-line);
+  border-radius: 8px;
+}
+.user-csv-preview-scroll :is(th, td) {
+  padding: 8px;
+  font-size: 12px;
+}
+.user-csv-preview-scroll th {
+  background: var(--user-form-soft);
+}
+[data-theme='dark'] .user-form-preview {
+  --user-form-surface: #1e202c;
+  --user-form-soft: #252735;
+  --user-form-ink: #e6e8f1;
+  --user-form-muted: #abb5ca;
+  --user-form-line: #343746;
+}
+@media (max-width: 480px) {
+  .user-form-dialog-header {
+    padding-inline: 16px;
+  }
+  .user-form-body {
+    padding-inline: 16px;
+  }
+  .user-form-actions {
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+}
