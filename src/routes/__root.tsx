@@ -3,11 +3,13 @@ import {
   Outlet,
   Scripts,
   createRootRoute,
+  useRouterState,
 } from '@tanstack/react-router'
 import { Workspace } from '../components/workspace'
 import { themeInitialization } from '../components/theme-toggle'
 
 import appCss from '../styles.css?url'
+import loginCss from '../login.css?url'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -28,15 +30,28 @@ export const Route = createRootRoute({
         rel: 'stylesheet',
         href: appCss,
       },
+      {
+        rel: 'stylesheet',
+        href: loginCss,
+      },
     ],
   }),
-  component: () => (
+  component: RootLayout,
+  shellComponent: RootDocument,
+})
+
+function RootLayout() {
+  const isLogin = useRouterState({
+    select: (state) => state.location.pathname === '/login',
+  })
+  return isLogin ? (
+    <Outlet />
+  ) : (
     <Workspace>
       <Outlet />
     </Workspace>
-  ),
-  shellComponent: RootDocument,
-})
+  )
+}
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
