@@ -94,6 +94,7 @@ function ActivityPage() {
 
   function setFilter(value: 'all' | 'active' | 'returned') {
     void navigate({
+      resetScroll: false,
       search: (previous) => ({
         ...previous,
         active: value === 'all' ? undefined : value === 'active',
@@ -168,6 +169,7 @@ function ActivityPage() {
                 className="details-button"
                 onClick={() =>
                   void navigate({
+                    resetScroll: false,
                     search: (previous) => ({
                       ...previous,
                       limit: Math.min((previous.limit ?? 20) * 2, 100),

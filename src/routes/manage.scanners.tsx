@@ -45,6 +45,8 @@ function Page() {
   const updateQuery = useCallback(
     (value: string) => {
       void navigate({
+        // Refetching the current list should preserve the user's scroll position.
+        resetScroll: false,
         search: (prev) => ({
           ...prev,
           q: value.trim() || undefined,
@@ -59,6 +61,7 @@ function Page() {
   const updateStatus = useCallback(
     (value: ScannerStatus | undefined) => {
       void navigate({
+        resetScroll: false,
         search: (prev) => ({
           ...prev,
           status: value,
@@ -72,6 +75,7 @@ function Page() {
   const updateLimit = useCallback(
     (value: number) => {
       void navigate({
+        resetScroll: false,
         search: (prev) => ({
           ...prev,
           limit: value,
@@ -87,6 +91,7 @@ function Page() {
     if (!data.pagination.has_more || lastId === undefined) return
     const nextCursor = encodeScannerCursor(lastId)
     void navigate({
+      resetScroll: false,
       search: (prev) => ({
         ...prev,
         ...nextScannerCursor(nextCursor, prev.cursor, prev.trail),
@@ -95,6 +100,7 @@ function Page() {
   }
   const previousPage = () => {
     void navigate({
+      resetScroll: false,
       search: (prev) => {
         return {
           ...prev,

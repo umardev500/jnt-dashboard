@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 import { scannerStatuses } from '../types/scanner'
-import type { Scanner, ScannerStatus } from '../types/scanner'
+import type { Scanner } from '../types/scanner'
+import { statusLabel } from './scanner-details'
 import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
 
 export function ScannerEditDialog({
@@ -20,6 +21,11 @@ export function ScannerEditDialog({
   const dialog = useRef<HTMLDialogElement>(null)
   const backdropDismiss = useDialogBackdropDismiss()
   const [draft, setDraft] = useState(scanner)
+  function handleStatusChange(value: string) {
+    const status = scannerStatuses.find((option) => option === value)
+    if (status === undefined) return
+    setDraft((current) => ({ ...current, status }))
+  }
   useEffect(() => {
     dialog.current?.showModal()
   }, [])
@@ -97,18 +103,11 @@ export function ScannerEditDialog({
               <span>Status</span>
               <select
                 value={draft.status}
-                onChange={(event) =>
-                  setDraft({
-                    ...draft,
-                    status: event.target.value as ScannerStatus,
-                  })
-                }
+                onChange={(event) => handleStatusChange(event.target.value)}
               >
                 {scannerStatuses.map((status) => (
                   <option key={status} value={status}>
-                    {status
-                      .replaceAll('_', ' ')
-                      .replace(/^./, (letter) => letter.toUpperCase())}
+                    {statusLabel(status)}
                   </option>
                 ))}
               </select>
