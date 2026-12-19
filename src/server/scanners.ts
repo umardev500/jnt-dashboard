@@ -31,21 +31,10 @@ export const getScanners = createServerFn({ method: 'GET' })
 
 export const updateScannerStatus = createServerFn({ method: 'POST' })
   .validator(
-    z.discriminatedUnion('status', [
-      z.object({
-        id: z.number().int().positive(),
-        status: z.literal('available'),
-      }),
-      z.object({
-        id: z.number().int().positive(),
-        status: z.literal('broken'),
-      }),
-      z.object({
-        id: z.number().int().positive(),
-        status: z.literal('maintenance'),
-        issue: z.string().trim().min(1),
-      }),
-    ]),
+    z.object({
+      id: z.number().int().positive(),
+      status: z.enum(['available', 'broken']),
+    }),
   )
   .handler(async ({ data }) => {
     const baseUrl = process.env.BASE_URL
@@ -55,20 +44,44 @@ export const updateScannerStatus = createServerFn({ method: 'POST' })
       throw new Error('Manage this scanner from the maintenance page')
     }
 
-    const response = await fetch(new URL(`/api/scanners/${data.id}`, baseUrl), {
+    const response = await fetch(new URL(`/api/scanners/${data.id}/status`, baseUrl), {
       method: 'PATCH',
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
         Authorization: `Bearer ${process.env.API_TOKEN}`,
       },
-      body: JSON.stringify(
-        data.status === 'maintenance'
-          ? { status: data.status, issue: data.issue }
-          : { status: data.status },
-      ),
+      body: JSON.stringify({ status: data.status }),
     })
     if (!response.ok) throw new Error('Failed to update scanner status')
+    return data
+  })
+
+export const startScannerMaintenance = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      id: z.number().int().positive(),
+      issue: z.string().trim().min(1),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const baseUrl = process.env.BASE_URL
+    if (!baseUrl) throw new Error('BASE_URL is not configured')
+    const scanner = await fetchScanner(data.id)
+    if (scanner.status === 'maintenance') {
+      throw new Error('Manage this scanner from the maintenance page')
+    }
+
+    const response = await fetch(new URL(`/api/scanners/${data.id}/maintenance`, baseUrl), {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${process.env.API_TOKEN}`,
+      },
+      body: JSON.stringify({ issue: data.issue }),
+    })
+    if (!response.ok) throw new Error('Failed to start scanner maintenance')
     return data
   })
 

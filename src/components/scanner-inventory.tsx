@@ -19,7 +19,7 @@ import type { Scanner, ScannerResponse, ScannerStatus } from '../types/scanner'
 import { scannerStatuses } from '../types/scanner'
 import { ScannerEditDialog } from './scanner-edit-dialog'
 import { ScannerStatusDialog } from './scanner-status-dialog'
-import { updateScannerStatus } from '../server/scanners'
+import { startScannerMaintenance, updateScannerStatus } from '../server/scanners'
 
 export function ScannerInventory({
   data,
@@ -185,9 +185,15 @@ export function ScannerInventory({
           scanner={statusScanner}
           onClose={() => setStatusScanner(null)}
           onSave={async (change) => {
-            await updateScannerStatus({
-              data: { id: statusScanner.id, ...change },
-            })
+            if (change.status === 'maintenance') {
+              await startScannerMaintenance({
+                data: { id: statusScanner.id, issue: change.issue },
+              })
+            } else {
+              await updateScannerStatus({
+                data: { id: statusScanner.id, status: change.status },
+              })
+            }
             setScanners((current) =>
               current
                 .map((item) =>
