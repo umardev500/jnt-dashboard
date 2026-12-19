@@ -18,6 +18,8 @@ import { useNavigate } from '@tanstack/react-router'
 import type { Scanner, ScannerResponse, ScannerStatus } from '../types/scanner'
 import { scannerStatuses } from '../types/scanner'
 import { ScannerEditDialog } from './scanner-edit-dialog'
+import { ScannerStatusDialog } from './scanner-status-dialog'
+import { updateScannerStatus } from '../server/scanners'
 
 export function ScannerInventory({
   data,
@@ -53,13 +55,14 @@ export function ScannerInventory({
   const [query, setQuery] = useDebouncedSearch(searchQuery, onSearchChange)
   const [sorting, setSorting] = useState<SortingState>([])
   const [selected, setSelected] = useState<Scanner | null>(null)
+  const [statusScanner, setStatusScanner] = useState<Scanner | null>(null)
   const showLoading = useMinimumLoading(isFetching)
   useEffect(() => {
     // A new API page replaces any local preview edits.
     setScanners(data.items)
   }, [data.items])
   const items = scanners
-  const columns = useScannerColumns(setSelected, setEditor)
+  const columns = useScannerColumns(setSelected, setEditor, setStatusScanner)
   const table = useReactTable({
     data: items,
     columns,
@@ -175,6 +178,36 @@ export function ScannerInventory({
       </div>
       {selected && (
         <ScannerDetails scanner={selected} onClose={() => setSelected(null)} />
+      )}
+      {statusScanner && (
+        <ScannerStatusDialog
+          key={statusScanner.id}
+          scanner={statusScanner}
+          onClose={() => setStatusScanner(null)}
+          onSave={async (change) => {
+            await updateScannerStatus({
+              data: { id: statusScanner.id, ...change },
+            })
+            setScanners((current) =>
+              current
+                .map((item) =>
+                  item.id === statusScanner.id
+                    ? {
+                        ...item,
+                        status: change.status,
+                        issue:
+                          change.status === 'maintenance' ? change.issue : null,
+                      }
+                    : item,
+                )
+                .filter(
+                  (item) => status === undefined || item.status === status,
+                ),
+            )
+            setStatusScanner(null)
+            setNotice('Scanner status updated.')
+          }}
+        />
       )}
       {editor && (
         <ScannerEditDialog

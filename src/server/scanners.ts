@@ -1,7 +1,8 @@
 import { createServerFn } from '@tanstack/react-start'
+import { z } from 'zod'
 import { scannerQuerySchema } from '../lib/scanner-query'
 import type { ScannerQuery } from '../lib/scanner-query'
-import type { ScannerResponse } from '../types/scanner'
+import type { Scanner, ScannerResponse } from '../types/scanner'
 
 export const getScanners = createServerFn({ method: 'GET' })
   .validator((input: ScannerQuery | undefined) =>
@@ -27,3 +28,63 @@ export const getScanners = createServerFn({ method: 'GET' })
     if (!response.ok) throw new Error('Failed to fetch scanners')
     return (await response.json()) as ScannerResponse
   })
+
+export const updateScannerStatus = createServerFn({ method: 'POST' })
+  .validator(
+    z.discriminatedUnion('status', [
+      z.object({
+        id: z.number().int().positive(),
+        status: z.literal('available'),
+      }),
+      z.object({
+        id: z.number().int().positive(),
+        status: z.literal('broken'),
+      }),
+      z.object({
+        id: z.number().int().positive(),
+        status: z.literal('maintenance'),
+        issue: z.string().trim().min(1),
+      }),
+    ]),
+  )
+  .handler(async ({ data }) => {
+    const baseUrl = process.env.BASE_URL
+    if (!baseUrl) throw new Error('BASE_URL is not configured')
+    const scanner = await fetchScanner(data.id)
+    if (scanner.status === 'maintenance') {
+      throw new Error('Manage this scanner from the maintenance page')
+    }
+
+    const response = await fetch(new URL(`/api/scanners/${data.id}`, baseUrl), {
+      method: 'PATCH',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${process.env.API_TOKEN}`,
+      },
+      body: JSON.stringify(
+        data.status === 'maintenance'
+          ? { status: data.status, issue: data.issue }
+          : { status: data.status },
+      ),
+    })
+    if (!response.ok) throw new Error('Failed to update scanner status')
+    return data
+  })
+
+export const getScanner = createServerFn({ method: 'GET' })
+  .validator(z.object({ id: z.number().int().positive() }))
+  .handler(({ data }): Promise<Scanner> => fetchScanner(data.id))
+
+async function fetchScanner(id: number): Promise<Scanner> {
+  const baseUrl = process.env.BASE_URL
+  if (!baseUrl) throw new Error('BASE_URL is not configured')
+  const response = await fetch(new URL(`/api/scanners/${id}`, baseUrl), {
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${process.env.API_TOKEN}`,
+    },
+  })
+  if (!response.ok) throw new Error('Failed to load scanner')
+  return (await response.json()) as Scanner
+}

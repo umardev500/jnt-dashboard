@@ -2,13 +2,13 @@ import { createColumnHelper } from '@tanstack/react-table'
 import { useMemo } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
-  EyeIcon,
   PencilSquareIcon,
   TrashIcon,
 } from '@heroicons/react/24/outline'
 import type { Scanner } from '../types/scanner'
 import { TableIdentity } from './table-identity'
 import { ScannerStatusBadge } from './scanner-details'
+import { ScannerRowMenu } from './scanner-row-menu'
 
 export type ScannerEditor = { scanner: Scanner; deleting: boolean }
 
@@ -17,6 +17,7 @@ const column = createColumnHelper<Scanner>()
 export function useScannerColumns(
   setSelected: (scanner: Scanner) => void,
   setEditor: (editor: ScannerEditor) => void,
+  setStatusScanner: (scanner: Scanner) => void,
 ) {
   const columns = useMemo(
     () => [
@@ -69,15 +70,7 @@ export function useScannerColumns(
         cell: ({ row }) => (
           <div className="scanner-row-actions">
             <button
-              className="scanner-action-icon"
-              aria-label={`View ${row.original.name} details`}
-              title="View details"
-              onClick={() => setSelected(row.original)}
-            >
-              <EyeIcon />
-            </button>
-            <button
-              className="scanner-action-icon"
+              className="scanner-action-icon edit"
               aria-label={`Edit ${row.original.name}`}
               title="Edit scanner"
               onClick={() =>
@@ -96,11 +89,16 @@ export function useScannerColumns(
             >
               <TrashIcon />
             </button>
+            <ScannerRowMenu
+              scanner={row.original}
+              onView={() => setSelected(row.original)}
+              onSetStatus={() => setStatusScanner(row.original)}
+            />
           </div>
         ),
       }),
     ],
-    [setSelected, setEditor],
+    [setSelected, setEditor, setStatusScanner],
   )
   return columns
 }

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActivityRouteImport } from './routes/activity'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ManagePermissionsRouteImport } from './routes/manage.permissions'
 import { Route as ManageRolesRouteImport } from './routes/manage.roles'
@@ -31,6 +32,11 @@ const ActivityRoute = ActivityRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MaintenanceRoute = MaintenanceRouteImport.update({
+  id: '/maintenance',
+  path: '/maintenance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/activity': typeof ActivityRoute
   '/login': typeof LoginRoute
+  '/maintenance': typeof MaintenanceRoute
   '/profile': typeof ProfileRoute
   '/manage/permissions': typeof ManagePermissionsRoute
   '/manage/roles': typeof ManageRolesRoute
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/activity': typeof ActivityRoute
   '/login': typeof LoginRoute
+  '/maintenance': typeof MaintenanceRoute
   '/profile': typeof ProfileRoute
   '/manage/permissions': typeof ManagePermissionsRoute
   '/manage/roles': typeof ManageRolesRoute
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/activity': typeof ActivityRoute
   '/login': typeof LoginRoute
+  '/maintenance': typeof MaintenanceRoute
   '/profile': typeof ProfileRoute
   '/manage/permissions': typeof ManagePermissionsRoute
   '/manage/roles': typeof ManageRolesRoute
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activity'
     | '/login'
+    | '/maintenance'
     | '/profile'
     | '/manage/permissions'
     | '/manage/roles'
@@ -106,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activity'
     | '/login'
+    | '/maintenance'
     | '/profile'
     | '/manage/permissions'
     | '/manage/roles'
@@ -116,6 +127,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activity'
     | '/login'
+    | '/maintenance'
     | '/profile'
     | '/manage/permissions'
     | '/manage/roles'
@@ -127,6 +139,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActivityRoute: typeof ActivityRoute
   LoginRoute: typeof LoginRoute
+  MaintenanceRoute: typeof MaintenanceRoute
   ProfileRoute: typeof ProfileRoute
   ManagePermissionsRoute: typeof ManagePermissionsRoute
   ManageRolesRoute: typeof ManageRolesRoute
@@ -155,6 +168,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/maintenance': {
+      id: '/maintenance'
+      path: '/maintenance'
+      fullPath: '/maintenance'
+      preLoaderRoute: typeof MaintenanceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -199,6 +219,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActivityRoute: ActivityRoute,
   LoginRoute: LoginRoute,
+  MaintenanceRoute: MaintenanceRoute,
   ProfileRoute: ProfileRoute,
   ManagePermissionsRoute: ManagePermissionsRoute,
   ManageRolesRoute: ManageRolesRoute,

@@ -5,6 +5,14 @@ export const scannerStatuses = [
   'broken',
 ] as const
 export type ScannerStatus = (typeof scannerStatuses)[number]
+export const manualScannerStatuses = [
+  'available',
+  'maintenance',
+  'broken',
+] as const
+export type ManualScannerStatus = (typeof manualScannerStatuses)[number]
+export type ScannerStatusChange =
+  { status: 'available' | 'broken' } | { status: 'maintenance'; issue: string }
 
 export interface Scanner {
   id: number
@@ -20,6 +28,7 @@ export interface Scanner {
   android_version: string
   sdk_int: number
   status: ScannerStatus
+  issue?: string | null
   last_used_by?: { id: number; name: string; username: string } | null
 }
 

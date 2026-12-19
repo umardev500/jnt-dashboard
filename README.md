@@ -31,7 +31,7 @@ The scanner route keeps earlier cursors in the URL's `trail` parameter for Previ
 
 `OVERVIEW_API_URL`, `ACTIVITY_API_URL`, and `USERS_API_URL` can provide data for their respective views. Those functions currently return sample data when their URLs are unset. Scanner history uses `SCANNER_HISTORY_API_BASE_URL`, which defaults to `http://localhost:3001`.
 
-Scanner edits and user imports in the interface are local previews. They are not persisted to the upstream API.
+The scanner **Set status** action sends `PATCH /api/scanners/:id` with a JSON `status` field. Maintenance also requires an `issue` string. Scanners in maintenance link to the maintenance details page, which loads `GET /api/scanners/:id`. The regular scanner edit dialog and user imports remain local previews.
 
 ## Deployment
 
