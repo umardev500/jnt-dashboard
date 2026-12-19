@@ -22,6 +22,26 @@
 .scanner-inventory-toolbar .search-input {
   min-width: min(260px, 100%);
 }
+.scanner-search-spinner {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  margin-inline-start: auto;
+  border: 1.75px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: scanner-search-spin 700ms linear infinite;
+}
+@keyframes scanner-search-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scanner-search-spinner {
+    animation: none;
+  }
+}
 .scanner-inventory-toolbar .inventory-filter {
   min-height: 36px;
 }

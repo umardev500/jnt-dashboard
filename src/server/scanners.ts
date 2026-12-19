@@ -1,84 +1,35 @@
 import { createServerFn } from '@tanstack/react-start'
+import { z } from 'zod'
+import { scannerStatuses } from '../types/scanner'
 import type { ScannerResponse } from '../types/scanner'
 
-export const getScanners = createServerFn({ method: 'GET' }).handler(
-  async (): Promise<ScannerResponse> => {
-    const endpoint = process.env.SCANNERS_API_URL
-    if (endpoint) {
-      const response = await fetch(endpoint)
-      if (!response.ok) throw new Error('Failed to fetch scanners')
-      return (await response.json()) as ScannerResponse
-    }
+export const scannerQuerySchema = z.object({
+  q: z.string().trim().min(1).optional(),
+  status: z.enum(scannerStatuses).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+  cursor: z.string().regex(/^[A-Za-z0-9_-]+$/).optional(),
+})
 
-    return {
-      items: [
-        {
-          id: 13,
-          asset_tag: 'SCANNER BAGGING',
-          name: 'BTN777 02',
-          model: 'AUTOIDQ9',
-          serial_number: 'SN-SCN-TEST-002V2',
-          android_id: '52e2325a92e0641b',
-          manufacturer: 'SEUIC',
-          brand: 'SEUIC',
-          device: 'D360',
-          product: 'D360g',
-          android_version: '13',
-          sdk_int: 33,
-          status: 'available',
-          last_used_by: {
-            id: 1,
-            name: 'Development User',
-            username: 'developer',
-          },
-        },
-        {
-          id: 9,
-          asset_tag: 'SCN-TESTTTT-001',
-          name: 'BTN777 001',
-          model: 'AUTOIDQ9',
-          serial_number: 'SN-SCN-TEST-001',
-          android_id: '588704638a94881d',
-          manufacturer: 'SEUIC',
-          brand: 'SEUIC',
-          device: 'D360',
-          product: 'D360g',
-          android_version: '13',
-          sdk_int: 33,
-          status: 'available',
-        },
-        {
-          id: 7,
-          asset_tag: 'SCN-TEST-002',
-          name: 'Warehouse Scanner 2',
-          model: 'Zebra TC22',
-          serial_number: 'SN-SCN-TEST-002',
-          android_id: 'a1b2c3d4e5f67890',
-          manufacturer: 'Zebra Technologies',
-          brand: 'Zebra',
-          device: 'TC22',
-          product: 'TC22',
-          android_version: '13',
-          sdk_int: 33,
-          status: 'available',
-        },
-        {
-          id: 1,
-          asset_tag: 'SCN-DEMO-001',
-          name: 'Warehouse Scanner 1',
-          model: 'Zebra TC22',
-          serial_number: 'SN-SCN-DEMO-001',
-          android_id: null,
-          manufacturer: '',
-          brand: '',
-          device: '',
-          product: '',
-          android_version: '',
-          sdk_int: 0,
-          status: 'available',
-        },
-      ],
-      pagination: { limit: 20, has_more: false },
-    }
-  },
-)
+export type ScannerQuery = z.infer<typeof scannerQuerySchema>
+
+export const getScanners = createServerFn({ method: 'GET' })
+  .validator((input: ScannerQuery | undefined) => scannerQuerySchema.parse(input ?? {}))
+  .handler(async ({ data }): Promise<ScannerResponse> => {
+    const baseUrl = process.env.BASE_URL
+    if (!baseUrl) throw new Error('BASE_URL is not configured')
+
+    const url = new URL('/api/scanners', baseUrl)
+    if (data.q !== undefined) url.searchParams.set('q', data.q)
+    if (data.status !== undefined) url.searchParams.set('status', data.status)
+    if (data.limit !== undefined) url.searchParams.set('limit', String(data.limit))
+    if (data.cursor !== undefined) url.searchParams.set('cursor', data.cursor)
+
+    const response = await fetch(url, {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${process.env.API_TOKEN}`,
+      },
+    })
+    if (!response.ok) throw new Error('Failed to fetch scanners')
+    return (await response.json()) as ScannerResponse
+  })

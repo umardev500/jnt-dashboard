@@ -2,8 +2,6 @@ import {
   createColumnHelper,
   flexRender,
   getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
@@ -22,7 +20,7 @@ import {
 } from '@heroicons/react/24/outline'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import type { Scanner, ScannerResponse } from '../types/scanner'
+import type { Scanner, ScannerResponse, ScannerStatus } from '../types/scanner'
 import { scannerStatuses } from '../types/scanner'
 import { TableIdentity } from './table-identity'
 import { ScannerEditDialog } from './scanner-edit-dialog'
@@ -110,7 +108,33 @@ function ScannerDetails({
 
 const column = createColumnHelper<Scanner>()
 
-export function ScannerInventory({ data }: { data: ScannerResponse }) {
+export function ScannerInventory({
+  data,
+  searchQuery,
+  onSearchChange,
+  status,
+  onStatusChange,
+  limit,
+  onLimitChange,
+  page,
+  hasPrevious,
+  onNextPage,
+  onPreviousPage,
+  isFetching,
+}: {
+  data: ScannerResponse
+  searchQuery: string
+  onSearchChange: (query: string) => void
+  status: ScannerStatus | undefined
+  onStatusChange: (status: ScannerStatus | undefined) => void
+  limit: number
+  onLimitChange: (limit: number) => void
+  page: number
+  hasPrevious: boolean
+  onNextPage: () => void
+  onPreviousPage: () => void
+  isFetching: boolean
+}) {
   const navigate = useNavigate()
   const [scanners, setScanners] = useState(data.items)
   const [editor, setEditor] = useState<{
@@ -118,17 +142,39 @@ export function ScannerInventory({ data }: { data: ScannerResponse }) {
     deleting: boolean
   } | null>(null)
   const [notice, setNotice] = useState('')
-  const [query, setQuery] = useState('')
-  const [status, setStatus] = useState('all')
+  const [query, setQuery] = useState(searchQuery)
   const [sorting, setSorting] = useState<SortingState>([])
   const [selected, setSelected] = useState<Scanner | null>(null)
-  const items = useMemo(
-    () =>
-      status === 'all'
-        ? scanners
-        : scanners.filter((item) => item.status === status),
-    [scanners, status],
-  )
+  const [showLoading, setShowLoading] = useState(false)
+  const loadingStartedAt = useRef<number | null>(null)
+  useEffect(() => {
+    if (isFetching) {
+      if (loadingStartedAt.current === null) {
+        loadingStartedAt.current = performance.now()
+      }
+      setShowLoading(true)
+      return
+    }
+    if (loadingStartedAt.current === null) return
+    const remaining = Math.max(0, 300 - (performance.now() - loadingStartedAt.current))
+    const timeout = window.setTimeout(() => {
+      loadingStartedAt.current = null
+      setShowLoading(false)
+    }, remaining)
+    return () => window.clearTimeout(timeout)
+  }, [isFetching])
+  useEffect(() => {
+    setScanners(data.items)
+  }, [data.items])
+  useEffect(() => {
+    setQuery(searchQuery)
+  }, [searchQuery])
+  useEffect(() => {
+    if (query.trim() === searchQuery) return
+    const timeout = window.setTimeout(() => onSearchChange(query), 300)
+    return () => window.clearTimeout(timeout)
+  }, [query, searchQuery, onSearchChange])
+  const items = scanners
   const columns = useMemo(
     () => [
       column.accessor('name', {
@@ -216,26 +262,13 @@ export function ScannerInventory({ data }: { data: ScannerResponse }) {
   const table = useReactTable({
     data: items,
     columns,
-    state: { sorting, globalFilter: query },
+    state: { sorting, pagination: { pageIndex: page - 1, pageSize: limit } },
+    manualPagination: true,
     onSortingChange: setSorting,
-    onGlobalFilterChange: setQuery,
-    globalFilterFn: (row, _columnId, value: string) =>
-      [
-        row.original.name,
-        row.original.asset_tag,
-        row.original.model,
-        row.original.serial_number,
-        row.original.last_used_by?.name ?? '',
-      ].some((field) =>
-        field.toLowerCase().includes(value.toLowerCase().trim()),
-      ),
     getRowId: (item) => String(item.id),
     getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
   })
-  const { pageIndex } = table.getState().pagination
   return (
     <section className="panel activity-panel scanner-inventory-panel">
       <div className="panel-header scanner-inventory-header">
@@ -247,19 +280,28 @@ export function ScannerInventory({ data }: { data: ScannerResponse }) {
       </div>
       <div className="activity-toolbar scanner-inventory-toolbar">
         <label className="search-input">
-          <MagnifyingGlassIcon />
+          <MagnifyingGlassIcon aria-hidden="true" />
           <input
             placeholder="Search scanners"
             aria-label="Search scanners"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
+          {showLoading && (
+            <span className="scanner-search-spinner" role="status" aria-label="Loading scanners" />
+          )}
         </label>
         <select
           className="inventory-filter"
           aria-label="Filter scanner status"
-          value={status}
-          onChange={(event) => setStatus(event.target.value)}
+          value={status ?? 'all'}
+          onChange={(event) =>
+            onStatusChange(
+              event.target.value === 'all'
+                ? undefined
+                : (event.target.value as ScannerStatus),
+            )
+          }
         >
           <option value="all">All statuses</option>
           {scannerStatuses.map((value) => (
@@ -353,24 +395,38 @@ export function ScannerInventory({ data }: { data: ScannerResponse }) {
       </div>
       <div className="pagination">
         <span>
-          {table.getFilteredRowModel().rows.length} scanners loaded
-          {data.pagination.has_more ? ' · More available from API' : ''}
+          {items.length} scanners loaded
         </span>
         <div className="pagination-controls">
+          <label className="page-size">
+            Rows per page
+            <select
+              value={limit}
+              onChange={(event) => {
+                onLimitChange(Number(event.target.value))
+              }}
+            >
+              {Array.from(new Set([10, 20, 50, 100, limit])).sort((a, b) => a - b).map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
+          </label>
           <span className="page-number">
-            Page {pageIndex + 1} of {Math.max(1, table.getPageCount())}
+            Page {page}
           </span>
           <button
             aria-label="Previous page"
-            disabled={!table.getCanPreviousPage()}
-            onClick={() => table.previousPage()}
+            disabled={!hasPrevious || isFetching}
+            onClick={onPreviousPage}
           >
             <ChevronLeftIcon />
           </button>
           <button
             aria-label="Next page"
-            disabled={!table.getCanNextPage()}
-            onClick={() => table.nextPage()}
+            disabled={!data.pagination.has_more || data.items.length === 0 || isFetching}
+            onClick={onNextPage}
           >
             <ChevronRightIcon />
           </button>
