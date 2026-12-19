@@ -6,19 +6,23 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
-  type SortingState,
 } from '@tanstack/react-table'
+import type { SortingState } from '@tanstack/react-table'
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronUpDownIcon,
   MagnifyingGlassIcon,
+  PencilSquareIcon,
+  TrashIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from '@tanstack/react-router'
 import type { Scanner, ScannerResponse } from '../types/scanner'
 import { scannerStatuses } from '../types/scanner'
 import { TableIdentity } from './table-identity'
+import { ScannerEditDialog } from './scanner-edit-dialog'
 
 function statusLabel(status: string) {
   return status
@@ -104,6 +108,13 @@ function ScannerDetails({
 const column = createColumnHelper<Scanner>()
 
 export function ScannerInventory({ data }: { data: ScannerResponse }) {
+  const navigate = useNavigate()
+  const [scanners, setScanners] = useState(data.items)
+  const [editor, setEditor] = useState<{
+    scanner: Scanner
+    deleting: boolean
+  } | null>(null)
+  const [notice, setNotice] = useState('')
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('all')
   const [sorting, setSorting] = useState<SortingState>([])
@@ -111,20 +122,27 @@ export function ScannerInventory({ data }: { data: ScannerResponse }) {
   const items = useMemo(
     () =>
       status === 'all'
-        ? data.items
-        : data.items.filter((item) => item.status === status),
-    [data.items, status],
+        ? scanners
+        : scanners.filter((item) => item.status === status),
+    [scanners, status],
   )
   const columns = useMemo(
     () => [
       column.accessor('name', {
         header: 'Scanner',
         cell: ({ row }) => (
-          <TableIdentity
-            kind="scanner"
-            title={row.original.name}
-            subtitle={row.original.asset_tag}
-          />
+          <Link
+            to="/activity"
+            search={{ scannerId: row.original.id }}
+            className="scanner-history-link"
+            aria-label={`History for ${row.original.name}`}
+          >
+            <TableIdentity
+              kind="scanner"
+              title={row.original.name}
+              subtitle={row.original.asset_tag}
+            />
+          </Link>
         ),
       }),
       column.accessor('model', { header: 'Model' }),
@@ -147,14 +165,36 @@ export function ScannerInventory({ data }: { data: ScannerResponse }) {
       }),
       column.display({
         id: 'details',
-        header: 'Details',
+        header: 'Actions',
         cell: ({ row }) => (
-          <button
-            className="details-button"
-            onClick={() => setSelected(row.original)}
-          >
-            View
-          </button>
+          <div className="scanner-row-actions">
+            <button
+              className="details-button"
+              onClick={() => setSelected(row.original)}
+            >
+              View
+            </button>
+            <button
+              className="scanner-action-icon"
+              aria-label={`Edit ${row.original.name}`}
+              title="Edit scanner"
+              onClick={() =>
+                setEditor({ scanner: row.original, deleting: false })
+              }
+            >
+              <PencilSquareIcon />
+            </button>
+            <button
+              className="scanner-action-icon danger"
+              aria-label={`Delete ${row.original.name}`}
+              title="Delete scanner"
+              onClick={() =>
+                setEditor({ scanner: row.original, deleting: true })
+              }
+            >
+              <TrashIcon />
+            </button>
+          </div>
         ),
       }),
     ],
@@ -209,6 +249,11 @@ export function ScannerInventory({ data }: { data: ScannerResponse }) {
           ))}
         </select>
       </div>
+      {notice && (
+        <p className="scanner-preview-notice" role="status">
+          {notice}
+        </p>
+      )}
       <div className="table-scroll">
         <table>
           <thead>
@@ -252,7 +297,21 @@ export function ScannerInventory({ data }: { data: ScannerResponse }) {
           </thead>
           <tbody>
             {table.getRowModel().rows.map((row) => (
-              <tr key={row.id}>
+              <tr
+                key={row.id}
+                className="scanner-history-row"
+                onClick={(event) => {
+                  if (
+                    event.target instanceof Element &&
+                    event.target.closest('a, button, input, select')
+                  )
+                    return
+                  void navigate({
+                    to: '/activity',
+                    search: { scannerId: row.original.id },
+                  })
+                }}
+              >
                 {row.getVisibleCells().map((cell) => (
                   <td key={cell.id}>
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -293,6 +352,27 @@ export function ScannerInventory({ data }: { data: ScannerResponse }) {
       </div>
       {selected && (
         <ScannerDetails scanner={selected} onClose={() => setSelected(null)} />
+      )}
+      {editor && (
+        <ScannerEditDialog
+          key={`${editor.scanner.id}-${editor.deleting}`}
+          scanner={editor.scanner}
+          deleting={editor.deleting}
+          onClose={() => setEditor(null)}
+          onSave={(updated) => {
+            setScanners((current) =>
+              current.map((item) => (item.id === updated.id ? updated : item)),
+            )
+            setEditor(null)
+            setNotice('Scanner updated in the local preview.')
+          }}
+          onDelete={() => {
+            const id = editor.scanner.id
+            setScanners((current) => current.filter((item) => item.id !== id))
+            setEditor(null)
+            setNotice('Scanner removed from the local preview.')
+          }}
+        />
       )}
     </section>
   )

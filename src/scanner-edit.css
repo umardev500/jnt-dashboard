@@ -1,0 +1,111 @@
+.scanner-row-actions,
+.scanner-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.scanner-action-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #dfe2eb;
+  border-radius: 8px;
+  color: #60697d;
+}
+.scanner-action-icon svg {
+  width: 17px;
+  height: 17px;
+}
+.scanner-action-icon:hover {
+  color: #5144ad;
+  background: #f0edff;
+}
+.scanner-action-icon.danger:hover {
+  color: #aa4051;
+  background: #fce8eb;
+}
+.scanner-preview-notice,
+.scanner-edit-note {
+  color: #687185;
+  font-size: 13px;
+}
+.scanner-preview-notice {
+  padding: 0 20px 12px;
+}
+.scanner-edit-form {
+  margin-top: 18px;
+}
+.scanner-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.scanner-edit-grid label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.scanner-edit-grid :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid #dfe2eb;
+  border-radius: 8px;
+  background: white;
+  color: #252938;
+}
+.scanner-edit-actions {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.scanner-save-button,
+.scanner-danger-button {
+  padding: 9px 13px;
+  border-radius: 8px;
+  background: #5043b8;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+}
+.scanner-danger-button {
+  background: #b93646;
+}
+.scanner-delete-message {
+  margin-top: 20px;
+  font-size: 14px;
+}
+[data-theme='dark'] .scanner-action-icon {
+  border-color: #343746;
+  color: #abb5ca;
+}
+[data-theme='dark'] .scanner-edit-grid :is(input, select) {
+  border-color: #343746;
+  background: #252735;
+  color: #e6e8f1;
+}
+[data-theme='dark'] :is(.scanner-preview-notice, .scanner-edit-note) {
+  color: #a4acc0;
+}
+@media (max-width: 480px) {
+  .scanner-edit-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.scanner-history-row {
+  cursor: pointer;
+}
+.scanner-history-row:hover {
+  background: #f8f7ff;
+}
+.scanner-history-link {
+  display: inline-block;
+  border-radius: 8px;
+}
+.scanner-history-link:hover strong {
+  color: #5144ad;
+}
+[data-theme='dark'] .scanner-history-row:hover {
+  background: #292b3b;
+}

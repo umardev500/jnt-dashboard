@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './scanner-edit.css';
 
 @font-face {
   font-family: 'HarmonyOS Sans';

@@ -1,5 +1,6 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import {
+  ClockIcon,
   KeyIcon,
   QrCodeIcon,
   RectangleGroupIcon,
@@ -13,6 +14,7 @@ import { ThemeToggle } from './theme-toggle'
 
 const navigation = [
   { label: 'Overview', path: '/', icon: Squares2X2Icon },
+  { label: 'History', path: '/activity', icon: ClockIcon },
   { label: 'Scanners', path: '/manage/scanners', icon: QrCodeIcon },
   { label: 'Users', path: '/manage/users', icon: UsersIcon },
   { label: 'Roles', path: '/manage/roles', icon: ShieldCheckIcon },

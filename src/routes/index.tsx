@@ -11,6 +11,7 @@ import { useState } from 'react'
 import { ScannerChart } from '../components/scanner-chart'
 import { ActivityTable } from '../components/activity-table'
 import { getOverview } from '../server/overview'
+import { toActivityItem } from '../types/activity'
 
 export const Route = createFileRoute('/')({
   loader: () => getOverview(),
@@ -131,7 +132,7 @@ function Overview() {
               View activity <ArrowRightIcon />
             </Link>
           </div>
-          <ActivityTable items={data.recent_activity} />
+          <ActivityTable items={data.recent_activity.map(toActivityItem)} />
           <div className="table-footer">
             {data.usage.total_records.toLocaleString('en-US')} total records
           </div>

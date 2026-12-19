@@ -5,9 +5,8 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
-  type PaginationState,
-  type SortingState,
 } from '@tanstack/react-table'
+import type { PaginationState, SortingState } from '@tanstack/react-table'
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -16,7 +15,7 @@ import {
   ChevronDownIcon,
 } from '@heroicons/react/24/outline'
 import { useState } from 'react'
-import type { RecentActivityItem } from '../types/overview'
+import type { ActivityApiItem } from '../types/activity'
 import { TableIdentity } from './table-identity'
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
@@ -33,7 +32,7 @@ function formatDate(value: string) {
   return Number.isNaN(date.getTime()) ? '—' : dateFormatter.format(date)
 }
 
-const column = createColumnHelper<RecentActivityItem>()
+const column = createColumnHelper<ActivityApiItem>()
 const columns = [
   column.accessor('asset_tag', {
     header: 'Scanner',
@@ -45,12 +44,13 @@ const columns = [
       />
     ),
   }),
-  column.accessor('user_name', {
+  column.accessor((item) => item.user.name, {
+    id: 'user_name',
     header: 'Checked out by',
     cell: ({ row }) => (
       <>
-        <strong>{row.original.user_name}</strong>
-        <small>@{row.original.username}</small>
+        <strong>{row.original.user.name}</strong>
+        <small>@{row.original.user.username}</small>
       </>
     ),
   }),
@@ -71,11 +71,35 @@ const columns = [
   }),
 ]
 
+const historyColumns = [
+  column.accessor('asset_tag', {
+    header: 'Scanner',
+    cell: ({ row }) => (
+      <TableIdentity
+        kind="scanner"
+        title={row.original.asset_tag}
+        subtitle={`Scanner #${row.original.scanner_id}`}
+      />
+    ),
+  }),
+  columns[1],
+  column.accessor('checked_out_at', {
+    header: 'Checked out',
+    cell: ({ getValue }) => formatDate(getValue()),
+  }),
+  column.accessor((item) => item.returned_at ?? '', {
+    id: 'returned_at',
+    header: 'Returned',
+    cell: ({ getValue }) => (getValue() ? formatDate(getValue()) : '—'),
+  }),
+  columns[2],
+]
+
 export function ActivityTable({
   items,
   paginated = false,
 }: {
-  items: RecentActivityItem[]
+  items: ActivityApiItem[]
   paginated?: boolean
 }) {
   const [sorting, setSorting] = useState<SortingState>([])
@@ -85,7 +109,7 @@ export function ActivityTable({
   })
   const table = useReactTable({
     data: items,
-    columns,
+    columns: paginated ? historyColumns : columns,
     state: { sorting, pagination },
     onSortingChange: setSorting,
     onPaginationChange: setPagination,
