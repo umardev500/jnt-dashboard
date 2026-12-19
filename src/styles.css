@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './history-table.css';
 @import './scanner-edit.css';
 
 @font-face {
@@ -872,6 +873,14 @@ tbody tr:hover {
   border-radius: 9px;
   padding: 7px 10px;
   color: #687185;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+}
+.search-input:focus-within {
+  border-color: #7464d6;
+  box-shadow: 0 0 0 3px #7464d626;
+  color: #5143aa;
 }
 .search-input svg {
   width: 17px;
@@ -881,6 +890,9 @@ tbody tr:hover {
   min-width: 0;
   border: 0;
   font-size: 13px;
+  background: transparent;
+  outline: none;
+  box-shadow: none;
 }
 .directory-item {
   display: flex;
@@ -1187,6 +1199,10 @@ tbody tr:hover {
 }
 [data-theme='dark'] :is(.search-input, .activity-link) {
   border-color: #3a3654;
+}
+[data-theme='dark'] .search-input:focus-within {
+  border-color: #a99aff;
+  box-shadow: 0 0 0 3px #a99aff26;
 }
 [data-theme='dark'] .activity-link:hover {
   background: #3a315a;

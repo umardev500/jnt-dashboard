@@ -1,0 +1,108 @@
+.history-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 16px;
+  color: #687185;
+  font-size: 13px;
+}
+.history-breadcrumb a:hover {
+  color: #5043b8;
+}
+.history-breadcrumb svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.65;
+}
+.history-breadcrumb span {
+  color: #394257;
+  font-weight: 500;
+}
+.history-panel .history-panel-header {
+  padding: 20px 22px;
+  border-bottom: 1px solid #e8ebf2;
+}
+.history-panel .activity-toolbar {
+  gap: 12px;
+  padding: 14px 22px;
+}
+.history-panel .search-input {
+  min-width: min(240px, 100%);
+}
+.history-panel .history-table-scroll {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid #e3e6ef;
+  border-radius: 0;
+}
+.history-table-scroll table {
+  min-width: 740px;
+}
+.history-panel .history-table-scroll th {
+  padding: 11px 20px;
+  background: #f6f7fa;
+  color: #687185;
+  font-size: 12px;
+  font-weight: 600;
+}
+.history-panel .history-table-scroll td {
+  padding: 14px 20px;
+  vertical-align: middle;
+  border-top: 1px solid #edf0f5;
+  font-size: 13px;
+}
+.history-table-scroll tbody tr:hover {
+  background: #fafaff;
+}
+.history-table-scroll .table-identity {
+  gap: 10px;
+}
+.history-date {
+  display: grid;
+  gap: 2px;
+}
+.history-date span {
+  color: #323849;
+  font-weight: 500;
+}
+.history-date small {
+  margin: 0;
+}
+.history-date-empty {
+  color: #788095;
+}
+.history-panel .pagination {
+  padding: 14px 22px;
+}
+[data-theme='dark'] .history-breadcrumb span,
+[data-theme='dark'] .history-date span {
+  color: #e6e8f1;
+}
+[data-theme='dark'] :is(.history-breadcrumb, .history-date-empty) {
+  color: #abb5ca;
+}
+[data-theme='dark']
+  :is(.history-panel-header, .history-table-scroll, .history-table-scroll td) {
+  border-color: #343746;
+}
+[data-theme='dark'] .history-panel .history-table-scroll th {
+  background: #252735;
+  color: #b1b9cb;
+}
+[data-theme='dark'] .history-table-scroll tbody tr:hover {
+  background: #292b3b;
+}
+@media (max-width: 600px) {
+  .history-panel .history-panel-header,
+  .history-panel .activity-toolbar,
+  .history-panel .pagination {
+    padding-inline: 14px;
+  }
+  .history-panel .search-input {
+    width: 100%;
+  }
+  .history-table-scroll th,
+  .history-table-scroll td {
+    padding-inline: 14px;
+  }
+}

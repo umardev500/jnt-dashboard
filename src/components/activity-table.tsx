@@ -32,6 +32,36 @@ function formatDate(value: string) {
   return Number.isNaN(date.getTime()) ? '—' : dateFormatter.format(date)
 }
 
+const historyDateFormatter = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'Asia/Jakarta',
+})
+const historyTimeFormatter = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'Asia/Jakarta',
+})
+
+function HistoryDate({ value }: { value?: string | null }) {
+  const date = value ? new Date(value) : null
+  if (!value || !date || Number.isNaN(date.getTime())) {
+    return (
+      <span className="history-date-empty" aria-label="No timestamp">
+        —
+      </span>
+    )
+  }
+  return (
+    <time className="history-date" dateTime={value}>
+      <span>{historyDateFormatter.format(date)}</span>
+      <small>{historyTimeFormatter.format(date)}</small>
+    </time>
+  )
+}
+
 const column = createColumnHelper<ActivityApiItem>()
 const columns = [
   column.accessor('asset_tag', {
@@ -85,12 +115,12 @@ const historyColumns = [
   columns[1],
   column.accessor('checked_out_at', {
     header: 'Checked out',
-    cell: ({ getValue }) => formatDate(getValue()),
+    cell: ({ getValue }) => <HistoryDate value={getValue()} />,
   }),
   column.accessor((item) => item.returned_at ?? '', {
     id: 'returned_at',
     header: 'Returned',
-    cell: ({ getValue }) => (getValue() ? formatDate(getValue()) : '—'),
+    cell: ({ getValue }) => <HistoryDate value={getValue()} />,
   }),
   columns[2],
 ]
@@ -121,7 +151,11 @@ export function ActivityTable({
 
   return (
     <>
-      <div className="table-scroll">
+      <div
+        className={
+          paginated ? 'table-scroll history-table-scroll' : 'table-scroll'
+        }
+      >
         <table>
           <thead>
             {table.getHeaderGroups().map((group) => (

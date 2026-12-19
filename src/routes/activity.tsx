@@ -1,5 +1,8 @@
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
-import { ArrowLeftIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline'
+import {
+  ChevronRightIcon,
+  MagnifyingGlassIcon,
+} from '@heroicons/react/24/outline'
 import { useState } from 'react'
 import { ActivityTable } from '../components/activity-table'
 import { getActivity, getScannerHistory } from '../server/activity'
@@ -100,13 +103,13 @@ function ActivityPage() {
 
   return (
     <div className="activity-view">
-      <Link
-        to={scannerId === undefined ? '/' : '/manage/scanners'}
-        className="back-link"
-      >
-        <ArrowLeftIcon />{' '}
-        {scannerId === undefined ? 'Back to overview' : 'Back to scanners'}
-      </Link>
+      <nav className="history-breadcrumb" aria-label="Breadcrumb">
+        <Link to={scannerId === undefined ? '/' : '/manage/scanners'}>
+          {scannerId === undefined ? 'Overview' : 'Scanners'}
+        </Link>
+        <ChevronRightIcon aria-hidden="true" />
+        <span>History</span>
+      </nav>
       <div className="page-heading">
         <div>
           <h1>Checkout &amp; return history</h1>
@@ -122,10 +125,12 @@ function ActivityPage() {
           </Link>
         )}
       </div>
-      <section className="panel activity-panel">
-        <div className="panel-header">
-          <h2>History records</h2>
-          <p>{items.length} loaded · Times shown in Asia/Jakarta</p>
+      <section className="panel activity-panel history-panel">
+        <div className="panel-header history-panel-header">
+          <div>
+            <h2>Records</h2>
+            <p>{items.length} loaded · Asia/Jakarta</p>
+          </div>
         </div>
         <div className="activity-toolbar">
           <div className="activity-filters" aria-label="Filter by status">
