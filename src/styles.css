@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './history-table.css';
+@import './scanner-table.css';
 @import './scanner-edit.css';
 
 @font-face {

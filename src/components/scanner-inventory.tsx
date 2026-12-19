@@ -12,6 +12,9 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronUpDownIcon,
+  ChevronUpIcon,
+  ChevronDownIcon,
+  EyeIcon,
   MagnifyingGlassIcon,
   PencilSquareIcon,
   TrashIcon,
@@ -145,7 +148,15 @@ export function ScannerInventory({ data }: { data: ScannerResponse }) {
           </Link>
         ),
       }),
-      column.accessor('model', { header: 'Model' }),
+      column.accessor('model', {
+        header: 'Model',
+        cell: ({ row }) => (
+          <>
+            <strong>{row.original.model}</strong>
+            <small>{row.original.serial_number || '—'}</small>
+          </>
+        ),
+      }),
       column.accessor('status', {
         header: 'Status',
         cell: ({ getValue }) => <ScannerStatus status={getValue()} />,
@@ -169,10 +180,12 @@ export function ScannerInventory({ data }: { data: ScannerResponse }) {
         cell: ({ row }) => (
           <div className="scanner-row-actions">
             <button
-              className="details-button"
+              className="scanner-action-icon"
+              aria-label={`View ${row.original.name} details`}
+              title="View details"
               onClick={() => setSelected(row.original)}
             >
-              View
+              <EyeIcon />
             </button>
             <button
               className="scanner-action-icon"
@@ -224,8 +237,15 @@ export function ScannerInventory({ data }: { data: ScannerResponse }) {
   })
   const { pageIndex } = table.getState().pagination
   return (
-    <section className="panel activity-panel">
-      <div className="activity-toolbar">
+    <section className="panel activity-panel scanner-inventory-panel">
+      <div className="panel-header scanner-inventory-header">
+        <div>
+          <h2>Scanner inventory</h2>
+          <p>Select a scanner to view its history.</p>
+        </div>
+        <span className="scanner-loaded-count">{scanners.length} loaded</span>
+      </div>
+      <div className="activity-toolbar scanner-inventory-toolbar">
         <label className="search-input">
           <MagnifyingGlassIcon />
           <input
@@ -254,7 +274,7 @@ export function ScannerInventory({ data }: { data: ScannerResponse }) {
           {notice}
         </p>
       )}
-      <div className="table-scroll">
+      <div className="table-scroll scanner-table-scroll">
         <table>
           <thead>
             {table.getHeaderGroups().map((group) => (
@@ -282,7 +302,13 @@ export function ScannerInventory({ data }: { data: ScannerResponse }) {
                           header.column.columnDef.header,
                           header.getContext(),
                         )}
-                        <ChevronUpDownIcon />
+                        {header.column.getIsSorted() === 'asc' ? (
+                          <ChevronUpIcon aria-hidden="true" />
+                        ) : header.column.getIsSorted() === 'desc' ? (
+                          <ChevronDownIcon aria-hidden="true" />
+                        ) : (
+                          <ChevronUpDownIcon aria-hidden="true" />
+                        )}
                       </button>
                     ) : (
                       flexRender(

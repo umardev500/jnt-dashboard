@@ -1,0 +1,94 @@
+.scanner-inventory-panel .scanner-inventory-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 22px;
+  border-bottom: 1px solid #e8ebf2;
+}
+.scanner-loaded-count {
+  flex: none;
+  padding: 5px 10px;
+  border-radius: 100px;
+  background: #f1efff;
+  color: #5143aa;
+  font-size: 12px;
+  font-weight: 600;
+}
+.scanner-inventory-panel .scanner-inventory-toolbar {
+  gap: 12px;
+  padding: 14px 22px;
+}
+.scanner-inventory-toolbar .search-input {
+  min-width: min(260px, 100%);
+}
+.scanner-inventory-toolbar .inventory-filter {
+  min-height: 36px;
+}
+.scanner-inventory-panel .scanner-table-scroll {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid #e3e6ef;
+  border-radius: 0;
+}
+.scanner-table-scroll table {
+  min-width: 760px;
+}
+.scanner-inventory-panel .scanner-table-scroll th {
+  padding: 11px 20px;
+  background: #f6f7fa;
+  color: #687185;
+  font-size: 12px;
+  font-weight: 600;
+}
+.scanner-inventory-panel .scanner-table-scroll td {
+  padding: 14px 20px;
+  vertical-align: middle;
+  border-top: 1px solid #edf0f5;
+  font-size: 13px;
+}
+.scanner-table-scroll :is(th, td):last-child {
+  text-align: right;
+}
+.scanner-table-scroll .scanner-row-actions {
+  justify-content: flex-end;
+  gap: 6px;
+}
+.scanner-table-scroll .scanner-action-icon {
+  width: 30px;
+  height: 30px;
+  border-color: transparent;
+}
+.scanner-table-scroll .scanner-action-icon:hover {
+  border-color: #dfe2eb;
+}
+.scanner-table-scroll .scanner-history-link:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.scanner-inventory-panel .pagination {
+  padding: 14px 22px;
+}
+[data-theme='dark'] .scanner-inventory-header,
+[data-theme='dark'] .scanner-inventory-panel .scanner-table-scroll,
+[data-theme='dark'] .scanner-inventory-panel .scanner-table-scroll td {
+  border-color: #343746;
+}
+[data-theme='dark'] .scanner-inventory-panel .scanner-table-scroll th {
+  background: #252735;
+  color: #b1b9cb;
+}
+[data-theme='dark'] .scanner-loaded-count {
+  background: #30294c;
+  color: #c7b8ff;
+}
+@media (max-width: 600px) {
+  .scanner-inventory-panel .scanner-inventory-header,
+  .scanner-inventory-panel .scanner-inventory-toolbar,
+  .scanner-inventory-panel .pagination {
+    padding-inline: 14px;
+  }
+  .scanner-inventory-toolbar .search-input {
+    width: 100%;
+  }
+}
