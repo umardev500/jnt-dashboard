@@ -1,26 +1,14 @@
 import { createFileRoute, Link, useRouterState } from '@tanstack/react-router'
 import { ArrowLeftIcon } from '@heroicons/react/24/outline'
-import { useCallback } from 'react'
-import { z } from 'zod'
+import { useCallback, useState } from 'react'
 import { ScannerInventory } from '../components/scanner-inventory'
 import { getScanners } from '../server/scanners'
-import {
-  DEFAULT_SCANNER_LIMIT,
-  scannerCursorSchema,
-  scannerQuerySchema,
-} from '../lib/scanner-query'
-import {
-  encodeScannerCursor,
-  nextScannerCursor,
-  previousScannerCursor,
-} from '../lib/scanner-cursor'
+import { DEFAULT_SCANNER_LIMIT, scannerQuerySchema } from '../lib/scanner-query'
 import type { ScannerStatus } from '../types/scanner'
 
 export const Route = createFileRoute('/manage/scanners')({
-  validateSearch: scannerQuerySchema.extend({
-    trail: z.array(scannerCursorSchema).optional(),
-  }),
-  // Cursor history is for navigation only and does not affect the API request.
+  validateSearch: scannerQuerySchema,
+  // Only filters used by the API should trigger a scanner list request.
   loaderDeps: ({ search: { q, status, cursor, limit, deleted } }) => ({
     q,
     status,
@@ -28,13 +16,17 @@ export const Route = createFileRoute('/manage/scanners')({
     limit: limit ?? DEFAULT_SCANNER_LIMIT,
     deleted,
   }),
-  loader: ({ deps }) => getScanners({ data: deps }),
+  loader: {
+    handler: ({ deps }) => getScanners({ data: deps }),
+    staleReloadMode: 'blocking',
+  },
   component: Page,
 })
 
 function Page() {
   const data = Route.useLoaderData()
-  const { q, status, limit, cursor, trail = [], deleted } = Route.useSearch()
+  const { q, status, limit, cursor, deleted } = Route.useSearch()
+  const [page, setPage] = useState(cursor === undefined ? 1 : 2)
   const navigate = Route.useNavigate()
   const isFetching = useRouterState({
     select: (state) =>
@@ -52,10 +44,10 @@ function Page() {
           ...prev,
           q: value.trim() || undefined,
           cursor: undefined,
-          trail: undefined,
         }),
         replace: true,
       })
+      setPage(1)
     },
     [navigate],
   )
@@ -67,9 +59,9 @@ function Page() {
           ...prev,
           status: value,
           cursor: undefined,
-          trail: undefined,
         }),
       })
+      setPage(1)
     },
     [navigate],
   )
@@ -81,34 +73,29 @@ function Page() {
           ...prev,
           limit: value,
           cursor: undefined,
-          trail: undefined,
         }),
       })
+      setPage(1)
     },
     [navigate],
   )
   const nextPage = () => {
-    const lastId = data.items.at(-1)?.id
-    if (!data.pagination.has_more || lastId === undefined) return
-    const nextCursor = encodeScannerCursor(lastId)
+    const nextCursor = data.meta.next_cursor
+    if (!data.meta.has_more || !nextCursor) return
     void navigate({
       resetScroll: false,
-      search: (prev) => ({
-        ...prev,
-        ...nextScannerCursor(nextCursor, prev.cursor, prev.trail),
-      }),
+      search: (prev) => ({ ...prev, cursor: nextCursor }),
     })
+    setPage((current) => current + 1)
   }
   const previousPage = () => {
+    const previousCursor = data.meta.prev_cursor
+    if (!previousCursor) return
     void navigate({
       resetScroll: false,
-      search: (prev) => {
-        return {
-          ...prev,
-          ...previousScannerCursor(prev.trail),
-        }
-      },
+      search: (prev) => ({ ...prev, cursor: previousCursor }),
     })
+    setPage((current) => Math.max(1, current - 1))
   }
   return (
     <div className="inventory-view">
@@ -131,19 +118,19 @@ function Page() {
         limit={limit ?? DEFAULT_SCANNER_LIMIT}
         onLimitChange={updateLimit}
         showDeleted={deleted ?? false}
-        onShowDeletedChange={(show) =>
+        onShowDeletedChange={(show) => {
+          setPage(1)
           void navigate({
             resetScroll: false,
             search: (prev) => ({
               ...prev,
               deleted: show ? true : undefined,
               cursor: undefined,
-              trail: undefined,
             }),
           })
-        }
-        page={cursor === undefined ? 1 : trail.length + 2}
-        hasPrevious={cursor !== undefined}
+        }}
+        page={page}
+        hasPrevious={cursor !== undefined && !!data.meta.prev_cursor}
         onNextPage={nextPage}
         onPreviousPage={previousPage}
         isFetching={isFetching}

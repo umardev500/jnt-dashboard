@@ -34,5 +34,10 @@ export interface Scanner {
 
 export interface ScannerResponse {
   items: Scanner[]
-  pagination: { limit: number; has_more: boolean }
+  meta: {
+    per_page: number
+    next_cursor?: string
+    prev_cursor?: string
+    has_more: boolean
+  }
 }
