@@ -10,6 +10,7 @@ export const scannerQuerySchema = z.object({
   status: z.enum(scannerStatuses).optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
   cursor: scannerCursorSchema.optional(),
+  deleted: z.coerce.boolean().optional(),
 })
 
 export type ScannerQuery = z.infer<typeof scannerQuerySchema>

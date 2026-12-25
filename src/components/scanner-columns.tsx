@@ -2,6 +2,7 @@ import { createColumnHelper } from '@tanstack/react-table'
 import { useMemo } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
+  ArrowPathIcon,
   PencilSquareIcon,
   TrashIcon,
 } from '@heroicons/react/24/outline'
@@ -10,7 +11,7 @@ import { TableIdentity } from './table-identity'
 import { ScannerStatusBadge } from './scanner-details'
 import { ScannerRowMenu } from './scanner-row-menu'
 
-export type ScannerEditor = { scanner: Scanner; deleting: boolean }
+export type ScannerEditor = { scanner: Scanner; deleting: boolean; restoring?: boolean }
 
 const column = createColumnHelper<Scanner>()
 
@@ -18,6 +19,8 @@ export function useScannerColumns(
   setSelected: (scanner: Scanner) => void,
   setEditor: (editor: ScannerEditor) => void,
   setStatusScanner: (scanner: Scanner) => void,
+  showDeleted: boolean,
+  onRestore: (scanner: Scanner) => void,
 ) {
   const columns = useMemo(
     () => [
@@ -79,16 +82,29 @@ export function useScannerColumns(
             >
               <PencilSquareIcon />
             </button>
-            <button
-              className="scanner-action-icon danger"
-              aria-label={`Delete ${row.original.name}`}
-              title="Delete scanner"
-              onClick={() =>
-                setEditor({ scanner: row.original, deleting: true })
-              }
-            >
-              <TrashIcon />
-            </button>
+            {showDeleted ? (
+              <button
+                className="scanner-action-icon edit"
+                aria-label={`Restore ${row.original.name}`}
+                title="Restore scanner"
+                onClick={() =>
+                  setEditor({ scanner: row.original, deleting: false, restoring: true })
+                }
+              >
+                <ArrowPathIcon />
+              </button>
+            ) : (
+              <button
+                className="scanner-action-icon danger"
+                aria-label={`Delete ${row.original.name}`}
+                title="Delete scanner"
+                onClick={() =>
+                  setEditor({ scanner: row.original, deleting: true })
+                }
+              >
+                <TrashIcon />
+              </button>
+            )}
             <ScannerRowMenu
               scanner={row.original}
               onView={() => setSelected(row.original)}
@@ -98,7 +114,7 @@ export function useScannerColumns(
         ),
       }),
     ],
-    [setSelected, setEditor, setStatusScanner],
+    [setSelected, setEditor, setStatusScanner, showDeleted, onRestore],
   )
   return columns
 }

@@ -21,11 +21,12 @@ export const Route = createFileRoute('/manage/scanners')({
     trail: z.array(scannerCursorSchema).optional(),
   }),
   // Cursor history is for navigation only and does not affect the API request.
-  loaderDeps: ({ search: { q, status, cursor, limit } }) => ({
+  loaderDeps: ({ search: { q, status, cursor, limit, deleted } }) => ({
     q,
     status,
     cursor,
     limit: limit ?? DEFAULT_SCANNER_LIMIT,
+    deleted,
   }),
   loader: ({ deps }) => getScanners({ data: deps }),
   component: Page,
@@ -33,7 +34,7 @@ export const Route = createFileRoute('/manage/scanners')({
 
 function Page() {
   const data = Route.useLoaderData()
-  const { q, status, limit, cursor, trail = [] } = Route.useSearch()
+  const { q, status, limit, cursor, trail = [], deleted } = Route.useSearch()
   const navigate = Route.useNavigate()
   const isFetching = useRouterState({
     select: (state) =>
@@ -129,6 +130,18 @@ function Page() {
         onStatusChange={updateStatus}
         limit={limit ?? DEFAULT_SCANNER_LIMIT}
         onLimitChange={updateLimit}
+        showDeleted={deleted ?? false}
+        onShowDeletedChange={(show) =>
+          void navigate({
+            resetScroll: false,
+            search: (prev) => ({
+              ...prev,
+              deleted: show ? true : undefined,
+              cursor: undefined,
+              trail: undefined,
+            }),
+          })
+        }
         page={cursor === undefined ? 1 : trail.length + 2}
         hasPrevious={cursor !== undefined}
         onNextPage={nextPage}

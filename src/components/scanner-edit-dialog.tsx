@@ -6,12 +6,14 @@ import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
 export function ScannerEditDialog({
   scanner,
   deleting,
+  restoring = false,
   onSave,
   onDelete,
   onClose,
 }: {
   scanner: Scanner
   deleting: boolean
+  restoring?: boolean
   onSave: (scanner: Scanner) => void
   onDelete: () => void
   onClose: () => void
@@ -19,6 +21,8 @@ export function ScannerEditDialog({
   const dialog = useRef<HTMLDialogElement>(null)
   const backdropDismiss = useDialogBackdropDismiss()
   const [draft, setDraft] = useState(scanner)
+  const [deleteError, setDeleteError] = useState('')
+  const [deletingNow, setDeletingNow] = useState(false)
   useEffect(() => {
     dialog.current?.showModal()
   }, [])
@@ -34,7 +38,7 @@ export function ScannerEditDialog({
       <div className="scanner-dialog-header">
         <div>
           <h2 id="scanner-edit-title">
-            {deleting ? 'Delete scanner' : 'Edit scanner'}
+            {deleting ? 'Delete scanner' : restoring ? 'Restore scanner' : 'Edit scanner'}
           </h2>
           <p className="scanner-edit-note">
             Changes apply to this page preview only.
@@ -50,8 +54,9 @@ export function ScannerEditDialog({
       {deleting ? (
         <>
           <p className="scanner-delete-message">
-            Remove <strong>{scanner.name}</strong> from the inventory preview?
+            {restoring ? 'Restore' : 'Remove'} <strong>{scanner.name}</strong> {restoring ? 'to the active inventory?' : 'from the inventory?'}
           </p>
+          {deleteError && <p role="alert">{deleteError}</p>}
           <div className="scanner-edit-actions">
             <button
               className="details-button"
@@ -59,8 +64,25 @@ export function ScannerEditDialog({
             >
               Cancel
             </button>
-            <button className="scanner-danger-button" onClick={onDelete}>
-              Delete scanner
+            <button
+              type="button"
+              className={restoring ? 'scanner-save-button' : 'scanner-danger-button'}
+              disabled={deletingNow}
+              onClick={async () => {
+                setDeletingNow(true)
+                setDeleteError('')
+                try {
+                  await onDelete()
+                } catch {
+                  setDeleteError(
+                    'Could not delete this scanner. Please try again.',
+                  )
+                } finally {
+                  setDeletingNow(false)
+                }
+              }}
+            >
+              {deletingNow ? (restoring ? 'Restoring…' : 'Deleting…') : restoring ? 'Restore scanner' : 'Delete scanner'}
             </button>
           </div>
         </>

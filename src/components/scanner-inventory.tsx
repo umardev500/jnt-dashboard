@@ -19,7 +19,13 @@ import type { Scanner, ScannerResponse, ScannerStatus } from '../types/scanner'
 import { scannerStatuses } from '../types/scanner'
 import { ScannerEditDialog } from './scanner-edit-dialog'
 import { ScannerStatusDialog } from './scanner-status-dialog'
-import { startScannerMaintenance, updateScannerStatus } from '../server/scanners'
+import toast, { Toaster } from 'react-hot-toast'
+import {
+  deleteScanner,
+  restoreScanner,
+  startScannerMaintenance,
+  updateScannerStatus,
+} from '../server/scanners'
 
 export function ScannerInventory({
   data,
@@ -29,6 +35,8 @@ export function ScannerInventory({
   onStatusChange,
   limit,
   onLimitChange,
+  showDeleted,
+  onShowDeletedChange,
   page,
   hasPrevious,
   onNextPage,
@@ -42,6 +50,8 @@ export function ScannerInventory({
   onStatusChange: (status: ScannerStatus | undefined) => void
   limit: number
   onLimitChange: (limit: number) => void
+  showDeleted: boolean
+  onShowDeletedChange: (show: boolean) => void
   page: number
   hasPrevious: boolean
   onNextPage: () => void
@@ -51,7 +61,6 @@ export function ScannerInventory({
   const navigate = useNavigate()
   const [scanners, setScanners] = useState(data.items)
   const [editor, setEditor] = useState<ScannerEditor | null>(null)
-  const [notice, setNotice] = useState('')
   const [query, setQuery] = useDebouncedSearch(searchQuery, onSearchChange)
   const [sorting, setSorting] = useState<SortingState>([])
   const [selected, setSelected] = useState<Scanner | null>(null)
@@ -62,7 +71,17 @@ export function ScannerInventory({
     setScanners(data.items)
   }, [data.items])
   const items = scanners
-  const columns = useScannerColumns(setSelected, setEditor, setStatusScanner)
+  const columns = useScannerColumns(
+    setSelected,
+    setEditor,
+    setStatusScanner,
+    showDeleted,
+    async (scanner) => {
+      await restoreScanner({ data: { id: scanner.id } })
+      setScanners((current) => current.filter((item) => item.id !== scanner.id))
+      toast.success('Scanner restored')
+    },
+  )
   const table = useReactTable({
     data: items,
     columns,
@@ -76,6 +95,18 @@ export function ScannerInventory({
   })
   return (
     <section className="panel activity-panel scanner-inventory-panel">
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          duration: 3000,
+          style: {
+            borderRadius: '12px',
+            background: '#252938',
+            color: '#fff',
+            boxShadow: '0 8px 28px #171a2b26',
+          },
+        }}
+      />
       <div className="panel-header scanner-inventory-header">
         <div>
           <h2>Scanner inventory</h2>
@@ -84,47 +115,52 @@ export function ScannerInventory({
         <span className="scanner-loaded-count">{scanners.length} loaded</span>
       </div>
       <div className="activity-toolbar scanner-inventory-toolbar">
-        <label className="search-input">
-          <MagnifyingGlassIcon aria-hidden="true" />
-          <input
-            placeholder="Search scanners"
-            aria-label="Search scanners"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-          {showLoading && (
-            <span
-              className="scanner-search-spinner"
-              role="status"
-              aria-label="Loading scanners"
+        <div className="scanner-toolbar-filters">
+          <label className="search-input">
+            <MagnifyingGlassIcon aria-hidden="true" />
+            <input
+              placeholder="Search scanners"
+              aria-label="Search scanners"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
             />
-          )}
+            {showLoading && (
+              <span
+                className="scanner-search-spinner"
+                role="status"
+                aria-label="Loading scanners"
+              />
+            )}
+          </label>
+          <select
+            className="inventory-filter"
+            aria-label="Filter scanner status"
+            value={status ?? 'all'}
+            onChange={(event) =>
+              onStatusChange(
+                event.target.value === 'all'
+                  ? undefined
+                  : (event.target.value as ScannerStatus),
+              )
+            }
+          >
+            <option value="all">All statuses</option>
+            {scannerStatuses.map((value) => (
+              <option key={value} value={value}>
+                {statusLabel(value)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <label className="scanner-deleted-toggle">
+          <input
+            type="checkbox"
+            checked={showDeleted}
+            onChange={(event) => onShowDeletedChange(event.target.checked)}
+          />
+          <span>Show deleted</span>
         </label>
-        <select
-          className="inventory-filter"
-          aria-label="Filter scanner status"
-          value={status ?? 'all'}
-          onChange={(event) =>
-            onStatusChange(
-              event.target.value === 'all'
-                ? undefined
-                : (event.target.value as ScannerStatus),
-            )
-          }
-        >
-          <option value="all">All statuses</option>
-          {scannerStatuses.map((value) => (
-            <option key={value} value={value}>
-              {statusLabel(value)}
-            </option>
-          ))}
-        </select>
       </div>
-      {notice && (
-        <p className="scanner-preview-notice" role="status">
-          {notice}
-        </p>
-      )}
       <div className="table-scroll scanner-table-scroll">
         <table>
           <TableHeader table={table} />
@@ -211,7 +247,7 @@ export function ScannerInventory({
                 ),
             )
             setStatusScanner(null)
-            setNotice('Scanner status updated.')
+            toast.success('Scanner status updated')
           }}
         />
       )}
@@ -219,20 +255,26 @@ export function ScannerInventory({
         <ScannerEditDialog
           key={`${editor.scanner.id}-${editor.deleting}`}
           scanner={editor.scanner}
-          deleting={editor.deleting}
+          deleting={editor.deleting || editor.restoring === true}
           onClose={() => setEditor(null)}
           onSave={(updated) => {
             setScanners((current) =>
               current.map((item) => (item.id === updated.id ? updated : item)),
             )
             setEditor(null)
-            setNotice('Scanner updated in the local preview.')
+            toast.success('Scanner updated in the local preview')
           }}
-          onDelete={() => {
+          restoring={editor.restoring}
+          onDelete={async () => {
             const id = editor.scanner.id
+            if (editor.restoring) {
+              await restoreScanner({ data: { id } })
+            } else {
+              await deleteScanner({ data: { id } })
+            }
             setScanners((current) => current.filter((item) => item.id !== id))
             setEditor(null)
-            setNotice('Scanner removed from the local preview.')
+            toast.success(editor.restoring ? 'Scanner restored' : 'Scanner deleted')
           }}
         />
       )}
