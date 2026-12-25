@@ -147,9 +147,126 @@
   background: white;
   color: #252938;
 }
+.scanner-edit-grid textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 88px;
+  padding: 9px 10px;
+  border: 1px solid #dfe2eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #252938;
+  resize: vertical;
+}
+.scanner-edit-grid textarea:focus {
+  border-color: #7464d6;
+  outline: none;
+  box-shadow: 0 0 0 3px #7464d626;
+}
+.scanner-edit-grid :is(input, select):focus,
+.user-edit-preview .user-role-control:focus-within {
+  border-color: #7464d6;
+  outline: none;
+  box-shadow: 0 0 0 3px #7464d626;
+}
+.user-edit-preview .user-role-control input:focus {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+.user-edit-preview .scanner-edit-grid .user-role-control > input,
+.user-edit-preview .scanner-edit-grid .user-role-control > input:focus {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
 .scanner-edit-actions {
   justify-content: flex-end;
   margin-top: 20px;
+}
+.user-edit-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+  color: #687185;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.user-edit-notice svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin-top: 1px;
+}
+.user-edit-roles {
+  min-width: 0;
+}
+.user-edit-grid .user-edit-roles {
+  grid-column: 1 / -1;
+}
+.user-edit-roles > label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.user-edit-roles .user-roles {
+  justify-content: flex-start;
+}
+.user-edit-preview .user-role-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 9px 10px;
+  border-color: #dfe2eb;
+  border-radius: 8px;
+  background: #fff;
+  cursor: default;
+}
+.user-edit-preview .user-role-control input {
+  flex: 1 1 110px;
+  width: auto;
+  min-width: 0;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+.user-edit-preview .user-role-chip {
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: #eeebff;
+  color: #5143aa;
+}
+.user-edit-preview .user-role-control input:focus {
+  outline: none;
+  box-shadow: none;
+}
+.user-edit-preview .user-role-control .user-role-chevron {
+  flex: none;
+  margin: 0 4px 0 auto;
+}
+.user-edit-preview .user-role-control input {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+.user-edit-preview .user-role-control input:focus {
+  outline: none;
+  box-shadow: none;
+}
+.user-edit-preview .user-role-chip button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
 }
 .scanner-save-button,
 .scanner-danger-button {
@@ -368,8 +485,36 @@
   background: #252735;
   color: #e6e8f1;
 }
+[data-theme='dark'] .scanner-edit-grid textarea {
+  border-color: #343746;
+  background: #252735;
+  color: #e6e8f1;
+}
+[data-theme='dark'] .scanner-edit-grid :is(input, select):focus,
+[data-theme='dark'] .user-edit-preview .user-role-control:focus-within {
+  border-color: #a99aff;
+  box-shadow: 0 0 0 3px #a99aff26;
+}
 [data-theme='dark'] :is(.scanner-preview-notice, .scanner-edit-note) {
   color: #a4acc0;
+}
+[data-theme='dark'] .user-edit-notice {
+  color: #a4acc0;
+}
+[data-theme='dark'] .user-edit-preview .user-role-control {
+  border-color: #343746;
+  background: #252735;
+}
+[data-theme='dark'] .user-edit-preview .scanner-edit-grid .user-role-control > input,
+[data-theme='dark'] .user-edit-preview .scanner-edit-grid .user-role-control > input:focus {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+[data-theme='dark'] .user-edit-preview .user-role-chip {
+  background: #30294c;
+  color: #c7b8ff;
 }
 [data-theme='dark'] .scanner-status-button {
   border-color: #514576;

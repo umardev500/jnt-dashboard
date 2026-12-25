@@ -10,10 +10,11 @@ import {
 import type { SortingState } from '@tanstack/react-table'
 import {
   ArrowPathIcon,
-  EyeIcon,
   ArrowUpTrayIcon,
   MagnifyingGlassIcon,
+  PencilSquareIcon,
   PlusIcon,
+  TrashIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -25,6 +26,9 @@ import { useMinimumLoading } from './use-minimum-loading'
 import { useDebouncedSearch } from './use-debounced-search'
 import { TableIdentity } from './table-identity'
 import { UserFormPreview } from './user-form-preview'
+import { UserRowMenu } from './user-row-menu'
+import { UserEditDialog } from './user-edit-dialog'
+import { UserDeleteDialog } from './user-delete-dialog'
 import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
 import { createUser } from '../server/users'
 
@@ -175,6 +179,8 @@ export function UserDirectoryView({
   }, [])
   const [sorting, setSorting] = useState<SortingState>([])
   const [selected, setSelected] = useState<DirectoryUser | null>(null)
+  const [editing, setEditing] = useState<DirectoryUser | null>(null)
+  const [deleting, setDeleting] = useState<DirectoryUser | null>(null)
   const columns = useMemo(
     () => [
       column.accessor('name', {
@@ -213,17 +219,33 @@ export function UserDirectoryView({
         cell: ({ getValue }) => getValue() || '—',
       }),
       column.display({
-        id: 'details',
-        header: 'Details',
+        id: 'actions',
+        header: 'Actions',
         cell: ({ row }) => (
-          <button
-            className="details-button"
-            onClick={() => setSelected(row.original)}
-            aria-label={`View ${row.original.name}`}
-          >
-            <EyeIcon aria-hidden="true" />
-            View
-          </button>
+          <div className="scanner-row-actions">
+            <button
+              type="button"
+              className="scanner-action-icon edit"
+              onClick={() => setEditing(row.original)}
+              aria-label={`Edit ${row.original.name}`}
+              title="Edit user"
+            >
+              <PencilSquareIcon aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="scanner-action-icon danger"
+              onClick={() => setDeleting(row.original)}
+              aria-label={`Delete ${row.original.name}`}
+              title="Delete user"
+            >
+              <TrashIcon aria-hidden="true" />
+            </button>
+            <UserRowMenu
+              user={row.original}
+              onView={() => setSelected(row.original)}
+            />
+          </div>
         ),
       }),
     ],
@@ -375,6 +397,16 @@ export function UserDirectoryView({
       </div>
       {selected && (
         <UserDetails user={selected} onClose={() => setSelected(null)} />
+      )}
+      {editing && (
+        <UserEditDialog
+          user={editing}
+          roles={roles}
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {deleting && (
+        <UserDeleteDialog user={deleting} onClose={() => setDeleting(null)} />
       )}
       {showAddForm && (
         <UserFormPreview

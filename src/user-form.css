@@ -173,6 +173,13 @@
   color: var(--user-form-ink);
   font-size: 13px;
 }
+.user-edit-preview {
+  --user-form-surface: #fff;
+  --user-form-soft: #f6f7fa;
+  --user-form-ink: #252938;
+  --user-form-muted: #687185;
+  --user-form-line: #dfe3ed;
+}
 .user-role-chip button {
   display: grid;
   place-items: center;
@@ -332,6 +339,13 @@
   background: var(--user-form-soft);
 }
 [data-theme='dark'] .user-form-preview {
+  --user-form-surface: #1e202c;
+  --user-form-soft: #252735;
+  --user-form-ink: #e6e8f1;
+  --user-form-muted: #abb5ca;
+  --user-form-line: #343746;
+}
+[data-theme='dark'] .user-edit-preview {
   --user-form-surface: #1e202c;
   --user-form-soft: #252735;
   --user-form-ink: #e6e8f1;
