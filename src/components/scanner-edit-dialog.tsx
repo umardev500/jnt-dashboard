@@ -110,6 +110,9 @@ export function ScannerEditDialog({
                 }
               }}
             >
+              {deletingNow && (
+                <span className="scanner-button-spinner" aria-hidden="true" />
+              )}
               {deletingNow
                 ? restoring
                   ? 'Restoring…'
