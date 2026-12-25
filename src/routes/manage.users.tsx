@@ -1,9 +1,13 @@
-import { createFileRoute, Link, useRouterState } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  Link,
+  useRouter,
+  useRouterState,
+} from '@tanstack/react-router'
 import { ArrowLeftIcon } from '@heroicons/react/24/outline'
 import { useCallback, useState } from 'react'
 import { UserDirectoryView } from '../components/user-directory'
 import { getUsers } from '../server/users'
-import { getRoles } from '../server/roles'
 import { DEFAULT_USER_LIMIT, userQuerySchema } from '../lib/user-query'
 import userDirectoryCss from '../user-directory.css?url'
 
@@ -17,22 +21,17 @@ export const Route = createFileRoute('/manage/users')({
     role_id,
   }),
   loader: {
-    handler: async ({ deps }) => {
-      const [users, roles] = await Promise.all([
-        getUsers({ data: deps }),
-        getRoles(),
-      ])
-      return { users, roles }
-    },
+    handler: ({ deps }) => getUsers({ data: deps }),
     staleReloadMode: 'blocking',
   },
   component: Page,
 })
 
 function Page() {
-  const { users, roles } = Route.useLoaderData()
+  const users = Route.useLoaderData()
   const { q, limit, cursor, role_id } = Route.useSearch()
   const navigate = Route.useNavigate()
+  const router = useRouter()
   const [page, setPage] = useState(cursor === undefined ? 1 : 2)
   const isFetching = useRouterState({
     select: (state) =>
@@ -110,7 +109,6 @@ function Page() {
       </div>
       <UserDirectoryView
         data={users}
-        roleOptions={roles}
         searchQuery={q ?? ''}
         onSearchChange={updateQuery}
         roleId={role_id}
@@ -121,6 +119,7 @@ function Page() {
         hasPrevious={cursor !== undefined && !!users.meta.prev_cursor}
         onNextPage={nextPage}
         onPreviousPage={previousPage}
+        onRefresh={() => void router.invalidate()}
         isFetching={isFetching}
       />
     </div>

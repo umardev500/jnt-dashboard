@@ -1,3 +1,12 @@
+.user-directory-panel .user-directory-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 22px;
+  border-bottom: 1px solid #e8ebf2;
+}
+
 .user-directory-panel .user-directory-toolbar {
   padding: 18px 20px;
 }
@@ -29,16 +38,6 @@
   color: #344054;
   font: inherit;
   font-size: 13px;
-}
-
-.user-search-clear {
-  display: grid;
-  place-items: center;
-  border-radius: 5px;
-}
-
-.user-search-clear:hover {
-  background: #7464d626;
 }
 
 .user-directory-panel .table-scroll {
@@ -131,7 +130,8 @@
 
 [data-theme='dark'] .user-directory-panel .table-scroll,
 [data-theme='dark'] .user-page-size select,
-[data-theme='dark'] .user-role-filter {
+[data-theme='dark'] .user-role-filter,
+[data-theme='dark'] .user-directory-panel .user-directory-header {
   border-color: #383b4b;
 }
 
@@ -150,6 +150,10 @@
   .user-directory-panel .user-directory-toolbar {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .user-directory-panel .user-directory-header {
+    padding-inline: 14px;
   }
 
   .user-directory-filters {

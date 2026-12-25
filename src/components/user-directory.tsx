@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-table'
 import type { SortingState } from '@tanstack/react-table'
 import {
+  ArrowPathIcon,
   EyeIcon,
   ArrowUpTrayIcon,
   MagnifyingGlassIcon,
@@ -18,11 +19,31 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Role } from '../types/role'
 import type { DirectoryUser, UserResponse } from '../types/user'
+import { getRoles } from '../server/roles'
 import { useMinimumLoading } from './use-minimum-loading'
 import { useDebouncedSearch } from './use-debounced-search'
 import { TableIdentity } from './table-identity'
 import { UserFormPreview } from './user-form-preview'
 import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
+
+let cachedRoleOptions: { items: Role[]; expiresAt: number } | undefined
+let roleOptionsRequest: Promise<Role[]> | undefined
+
+function loadRoleOptions() {
+  if (cachedRoleOptions && cachedRoleOptions.expiresAt > Date.now())
+    return Promise.resolve(cachedRoleOptions.items)
+  if (roleOptionsRequest) return roleOptionsRequest
+
+  roleOptionsRequest = getRoles()
+    .then((items) => {
+      cachedRoleOptions = { items, expiresAt: Date.now() + 5 * 60 * 1000 }
+      return items
+    })
+    .finally(() => {
+      roleOptionsRequest = undefined
+    })
+  return roleOptionsRequest
+}
 
 function UserDetails({
   user,
@@ -96,7 +117,6 @@ const column = createColumnHelper<DirectoryUser>()
 
 export function UserDirectoryView({
   data,
-  roleOptions,
   searchQuery,
   onSearchChange,
   roleId,
@@ -107,10 +127,10 @@ export function UserDirectoryView({
   hasPrevious,
   onNextPage,
   onPreviousPage,
+  onRefresh,
   isFetching,
 }: {
   data: UserResponse
-  roleOptions: Role[]
   searchQuery: string
   onSearchChange: (query: string) => void
   roleId?: number
@@ -121,13 +141,36 @@ export function UserDirectoryView({
   hasPrevious: boolean
   onNextPage: () => void
   onPreviousPage: () => void
+  onRefresh: () => void
   isFetching: boolean
 }) {
   const [showAddForm, setShowAddForm] = useState(false)
+  const [roles, setRoles] = useState<Role[]>([])
+  const [rolesLoading, setRolesLoading] = useState(true)
+  const [rolesLoadFailed, setRolesLoadFailed] = useState(false)
+  const [selectedRole, setSelectedRole] = useState(roleId?.toString() ?? '')
   const [query, setQuery] = useDebouncedSearch(searchQuery, onSearchChange)
   const showLoading = useMinimumLoading(isFetching)
   const users = data.items
-  const roles = roleOptions
+  useEffect(() => {
+    setSelectedRole(roleId?.toString() ?? '')
+  }, [roleId])
+  useEffect(() => {
+    let active = true
+    void loadRoleOptions()
+      .then((items) => {
+        if (active) setRoles(items)
+      })
+      .catch(() => {
+        if (active) setRolesLoadFailed(true)
+      })
+      .finally(() => {
+        if (active) setRolesLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
   const [sorting, setSorting] = useState<SortingState>([])
   const [selected, setSelected] = useState<DirectoryUser | null>(null)
   const columns = useMemo(
@@ -199,6 +242,29 @@ export function UserDirectoryView({
       className="panel activity-panel user-directory-panel"
       aria-label="User directory"
     >
+      <div className="panel-header user-directory-header">
+        <div className="history-records-heading">
+          <div>
+            <h2>Records</h2>
+            <p>{users.length} loaded</p>
+          </div>
+          <button
+            type="button"
+            className="refresh-button"
+            aria-label={showLoading ? 'Refreshing users' : 'Refresh users'}
+            title="Refresh users"
+            disabled={isFetching}
+            onClick={onRefresh}
+          >
+            {showLoading ? (
+              <span className="activity-refresh-spinner" aria-hidden="true" />
+            ) : (
+              <ArrowPathIcon aria-hidden="true" />
+            )}
+            {showLoading ? 'Refreshing' : 'Refresh'}
+          </button>
+        </div>
+      </div>
       <div className="activity-toolbar user-directory-toolbar">
         <div className="user-directory-filters">
           <div className="search-input">
@@ -207,37 +273,28 @@ export function UserDirectoryView({
               placeholder="Search users"
               aria-label="Search users"
               value={query}
+              onClick={(event) => event.currentTarget.select()}
               onChange={(event) => setQuery(event.target.value)}
             />
-            {showLoading && (
-              <span
-                className="scanner-search-spinner"
-                role="status"
-                aria-label="Loading users"
-              />
-            )}
-            {query && (
-              <button
-                type="button"
-                className="user-search-clear"
-                aria-label="Clear search"
-                onClick={() => setQuery('')}
-              >
-                <XMarkIcon />
-              </button>
-            )}
           </div>
           <select
             className="user-role-filter"
             aria-label="Filter users by role"
-            value={roleId ?? ''}
-            onChange={(event) =>
-              onRoleChange(
-                event.target.value ? Number(event.target.value) : undefined,
-              )
-            }
+            disabled={rolesLoadFailed}
+            value={selectedRole}
+            onChange={(event) => {
+              const value = event.target.value
+              setSelectedRole(value)
+              onRoleChange(value ? Number(value) : undefined)
+            }}
           >
-            <option value="">All roles</option>
+            <option value="">
+              {rolesLoading
+                ? 'Loading roles…'
+                : rolesLoadFailed
+                  ? 'Roles unavailable'
+                  : 'All roles'}
+            </option>
             {roleId !== undefined &&
               !roles.some((role) => role.id === roleId) && (
                 <option value={roleId}>Role {roleId}</option>
