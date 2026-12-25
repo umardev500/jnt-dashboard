@@ -17,6 +17,7 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import toast from 'react-hot-toast'
 import type { Role } from '../types/role'
 import type { DirectoryUser, UserResponse } from '../types/user'
 import { getRoles } from '../server/roles'
@@ -25,6 +26,7 @@ import { useDebouncedSearch } from './use-debounced-search'
 import { TableIdentity } from './table-identity'
 import { UserFormPreview } from './user-form-preview'
 import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
+import { createUser } from '../server/users'
 
 let cachedRoleOptions: { items: Role[]; expiresAt: number } | undefined
 let roleOptionsRequest: Promise<Role[]> | undefined
@@ -375,7 +377,24 @@ export function UserDirectoryView({
         <UserDetails user={selected} onClose={() => setSelected(null)} />
       )}
       {showAddForm && (
-        <UserFormPreview roles={roles} onClose={() => setShowAddForm(false)} />
+        <UserFormPreview
+          roles={roles}
+          onClose={() => setShowAddForm(false)}
+          onSave={async (user) => {
+            try {
+              await createUser({ data: user })
+              await onRefresh()
+              toast.success('User created successfully')
+            } catch (error) {
+              toast.error(
+                error instanceof Error
+                  ? error.message
+                  : 'Failed to create user',
+              )
+              throw error
+            }
+          }}
+        />
       )}
     </section>
   )

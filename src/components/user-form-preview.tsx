@@ -1,46 +1,27 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronDownIcon, XMarkIcon } from '@heroicons/react/24/outline'
+import { Toaster } from 'react-hot-toast'
+import { userCreateSchema } from '../lib/user-create'
+import type { UserCreateInput } from '../lib/user-create'
 import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
 
-const demoRoles = [
-  'Operations',
-  'Customer Support',
-  'Warehouse Staff',
-  'Dispatch Coordinator',
-  'Finance',
-  'Human Resources',
-  'Sales',
-  'Reporting Analyst',
-  'Quality Assurance',
-  'Regional Manager',
-].map((name, index) => ({ id: -index - 1, name }))
-
 export function UserFormPreview({
-  roles: directoryRoles,
+  roles,
   onClose,
+  onSave,
 }: {
   roles: { id: number; name: string }[]
   onClose: () => void
+  onSave: (input: UserCreateInput) => Promise<void>
 }) {
-  const roles = [
-    ...directoryRoles,
-    ...demoRoles.filter(
-      (demo) =>
-        !directoryRoles.some(
-          (role) =>
-            role.id === demo.id ||
-            role.name.toLowerCase() === demo.name.toLowerCase(),
-        ),
-    ),
-  ]
   const dialog = useRef<HTMLDialogElement>(null)
   const backdropDismiss = useDialogBackdropDismiss()
-  const [notice, setNotice] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [errors, setErrors] = useState<Record<string, string>>({})
   const [selected, setSelected] = useState<number[]>([])
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
-  const [roleError, setRoleError] = useState(false)
   const roleInput = useRef<HTMLInputElement>(null)
   const roleControl = useRef<HTMLDivElement>(null)
   const [menuPosition, setMenuPosition] = useState<{
@@ -50,6 +31,9 @@ export function UserFormPreview({
     top?: number
     bottom?: number
   } | null>(null)
+  function clearFieldError(field: string) {
+    setErrors((current) => ({ ...current, [field]: '' }))
+  }
   const matches = roles.filter((role) =>
     role.name.toLowerCase().includes(query.toLowerCase()),
   )
@@ -61,8 +45,7 @@ export function UserFormPreview({
     )
     setQuery('')
     setActive(0)
-    setRoleError(false)
-    setNotice(false)
+    setErrors((current) => ({ ...current, role_ids: '' }))
   }
   useEffect(() => {
     dialog.current?.showModal()
@@ -107,10 +90,24 @@ export function UserFormPreview({
       onClose={onClose}
       aria-labelledby="add-user-title"
     >
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 3000,
+          style: {
+            borderRadius: '12px',
+            background: '#252938',
+            color: '#fff',
+            boxShadow: '0 8px 28px #171a2b26',
+          },
+        }}
+      />
       <div className="user-form-dialog-header">
         <div>
           <h2 id="add-user-title">Add user</h2>
-          <p className="user-form-description">User profile form preview.</p>
+          <p className="user-form-description">
+            Create a user and assign one or more roles.
+          </p>
         </div>
         <button
           className="user-form-close"
@@ -122,28 +119,104 @@ export function UserFormPreview({
       </div>
       <form
         className="user-form-body"
-        onSubmit={(event) => {
+        noValidate
+        onSubmit={async (event) => {
           event.preventDefault()
-          if (!selected.length) {
-            setRoleError(true)
-            roleInput.current?.focus()
+          const formData = new FormData(event.currentTarget)
+          const result = userCreateSchema.safeParse({
+            username: String(formData.get('username') ?? ''),
+            email: String(formData.get('email') ?? ''),
+            phone: String(formData.get('phone') ?? ''),
+            role_ids: selected,
+          })
+          if (!result.success) {
+            const nextErrors: Record<string, string> = {}
+            for (const issue of result.error.issues) {
+              const field = String(issue.path[0] ?? 'form')
+              nextErrors[field] ??= issue.message
+            }
+            setErrors(nextErrors)
+            if (nextErrors.role_ids) roleInput.current?.focus()
             return
           }
-          setNotice(true)
+
+          setErrors({})
+          setSubmitting(true)
+          const startedAt = performance.now()
+          let created = false
+          try {
+            await onSave(result.data)
+            created = true
+          } catch {
+            // The caller reports API failures with a toast.
+          } finally {
+            const remaining = Math.max(0, 250 - (performance.now() - startedAt))
+            if (remaining > 0)
+              await new Promise((resolve) =>
+                window.setTimeout(resolve, remaining),
+              )
+            setSubmitting(false)
+            if (created) dialog.current?.close()
+          }
         }}
       >
         <div className="user-form-fields">
           <label>
             Username
-            <input placeholder="Enter username" required />
+            <input
+              name="username"
+              minLength={3}
+              maxLength={50}
+              className={errors.username ? 'user-input-error' : undefined}
+              aria-invalid={Boolean(errors.username)}
+              aria-describedby={
+                errors.username ? 'user-username-error' : undefined
+              }
+              placeholder="Enter username"
+              onChange={() => clearFieldError('username')}
+            />
+            {errors.username && (
+              <small id="user-username-error" className="user-field-error">
+                {errors.username}
+              </small>
+            )}
           </label>
           <label>
             Email
-            <input type="email" placeholder="Enter email address" required />
+            <input
+              name="email"
+              type="email"
+              maxLength={254}
+              className={errors.email ? 'user-input-error' : undefined}
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'user-email-error' : undefined}
+              placeholder="Enter email address"
+              onChange={() => clearFieldError('email')}
+            />
+            {errors.email && (
+              <small id="user-email-error" className="user-field-error">
+                {errors.email}
+              </small>
+            )}
           </label>
           <label>
             Phone
-            <input type="tel" placeholder="Enter phone number" />
+            <input
+              name="phone"
+              type="tel"
+              minLength={10}
+              maxLength={15}
+              className={errors.phone ? 'user-input-error' : undefined}
+              aria-invalid={Boolean(errors.phone)}
+              aria-describedby={errors.phone ? 'user-phone-error' : undefined}
+              placeholder="Enter phone number"
+              onChange={() => clearFieldError('phone')}
+            />
+            {errors.phone && (
+              <small id="user-phone-error" className="user-field-error">
+                {errors.phone}
+              </small>
+            )}
           </label>
           <div
             className="user-form-role-field"
@@ -155,7 +228,7 @@ export function UserFormPreview({
             <label htmlFor="user-role-input">Roles</label>
             <div
               ref={roleControl}
-              className="user-role-control"
+              className={`user-role-control${errors.role_ids ? ' user-input-error' : ''}`}
               onClick={() => roleInput.current?.focus()}
             >
               {roles
@@ -184,7 +257,10 @@ export function UserFormPreview({
                     ? `user-role-option-${matches[active].id}`
                     : undefined
                 }
-                aria-invalid={roleError}
+                aria-invalid={Boolean(errors.role_ids)}
+                aria-describedby={
+                  errors.role_ids ? 'user-roles-error' : undefined
+                }
                 placeholder={selected.length ? '' : 'Select roles'}
                 value={query}
                 disabled={!roles.length}
@@ -257,18 +333,17 @@ export function UserFormPreview({
                 )}
               </div>
             )}
-            {roleError && (
-              <small className="user-form-role-help" role="alert">
-                Select at least one role.
+            {errors.role_ids && (
+              <small
+                id="user-roles-error"
+                className="user-field-error"
+                role="alert"
+              >
+                {errors.role_ids}
               </small>
             )}
           </div>
         </div>
-        {notice && (
-          <p className="user-form-description" role="status">
-            This form is a visual preview. No user was created.
-          </p>
-        )}
         <div className="user-form-actions">
           <button
             type="button"
@@ -277,8 +352,15 @@ export function UserFormPreview({
           >
             Cancel
           </button>
-          <button type="submit" className="user-form-primary">
-            Add user
+          <button
+            type="submit"
+            className="user-form-primary"
+            disabled={submitting}
+          >
+            {submitting && (
+              <span className="activity-refresh-spinner" aria-hidden="true" />
+            )}
+            {submitting ? 'Creating user' : 'Create user'}
           </button>
         </div>
       </form>

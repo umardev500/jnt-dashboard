@@ -1,4 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
+import { userCreateSchema } from '../lib/user-create'
+import type { UserCreateInput } from '../lib/user-create'
 import { userQuerySchema } from '../lib/user-query'
 import type { UserQuery } from '../lib/user-query'
 import type { UserResponse } from '../types/user'
@@ -31,4 +33,28 @@ export const getUsers = createServerFn({ method: 'GET' })
       )
     }
     return (await response.json()) as UserResponse
+  })
+
+export const createUser = createServerFn({ method: 'POST' })
+  .validator((input: UserCreateInput) => userCreateSchema.parse(input))
+  .handler(async ({ data }): Promise<UserCreateInput> => {
+    const baseUrl = process.env.BASE_URL
+    if (!baseUrl) throw new Error('BASE_URL is not configured')
+
+    const response = await fetch(new URL('/api/users', baseUrl), {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${process.env.API_TOKEN}`,
+      },
+      body: JSON.stringify(data),
+    })
+    if (!response.ok) {
+      const details = (await response.text()).slice(0, 500)
+      throw new Error(
+        `Failed to create user (${response.status} ${response.statusText})${details ? `: ${details}` : ''}`,
+      )
+    }
+    return data
   })

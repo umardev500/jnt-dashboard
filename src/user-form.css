@@ -113,7 +113,8 @@
   font-weight: 600;
 }
 .user-form-fields input,
-.user-form-fields select {
+.user-form-fields select,
+.user-form-fields textarea {
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
@@ -123,6 +124,9 @@
   color: var(--user-form-ink);
   font-size: 14px;
   font-weight: 400;
+}
+.user-form-fields textarea {
+  resize: vertical;
 }
 .user-form-fields input::placeholder {
   color: var(--user-form-muted);
@@ -212,10 +216,29 @@
   font-weight: 400;
 }
 .user-form-fields input:focus,
-.user-form-fields select:focus {
+.user-form-fields select:focus,
+.user-form-fields textarea:focus {
   border-color: #7464d6;
   outline: none;
   box-shadow: 0 0 0 3px #7464d626;
+}
+.user-form-fields :is(input, select, textarea).user-input-error,
+.user-role-control.user-input-error {
+  border-color: #c34c52;
+  box-shadow: 0 0 0 3px #c34c5226;
+}
+.user-form-fields :is(input, select, textarea).user-input-error:focus,
+.user-role-control.user-input-error:focus-within {
+  border-color: #c34c52;
+  box-shadow: 0 0 0 3px #c34c5233;
+}
+.user-field-error {
+  display: block;
+  margin: 0;
+  color: #c34c52;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
 }
 .user-form-roles {
   margin: 20px 0;
