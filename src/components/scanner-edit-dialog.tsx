@@ -16,7 +16,7 @@ export function ScannerEditDialog({
   deleting: boolean
   restoring?: boolean
   hardDeleting?: boolean
-  onSave: (scanner: Scanner) => void
+  onSave: (scanner: Scanner) => Promise<void>
   onDelete: () => void
   onClose: () => void
 }) {
@@ -25,6 +25,8 @@ export function ScannerEditDialog({
   const [draft, setDraft] = useState(scanner)
   const [deleteError, setDeleteError] = useState('')
   const [deletingNow, setDeletingNow] = useState(false)
+  const [savingNow, setSavingNow] = useState(false)
+  const [saveError, setSaveError] = useState('')
   useEffect(() => {
     dialog.current?.showModal()
   }, [])
@@ -51,7 +53,7 @@ export function ScannerEditDialog({
           <p className="scanner-edit-note">
             {hardDeleting
               ? 'This permanently removes the scanner and cannot be undone.'
-              : 'Changes apply to this page preview only.'}
+              : 'Update scanner details.'}
           </p>
         </div>
         <button
@@ -125,7 +127,28 @@ export function ScannerEditDialog({
           className="scanner-edit-form"
           onSubmit={(event) => {
             event.preventDefault()
-            onSave(draft)
+            setSavingNow(true)
+            setSaveError('')
+            const startedAt = performance.now()
+            void (async () => {
+              let saved = false
+              try {
+                await onSave(draft)
+                saved = true
+              } catch {
+                setSaveError(
+                  'Could not save scanner changes. Please try again.',
+                )
+              }
+              const remaining = Math.max(
+                0,
+                300 - (performance.now() - startedAt),
+              )
+              window.setTimeout(() => {
+                setSavingNow(false)
+                if (saved) dialog.current?.close()
+              }, remaining)
+            })()
           }}
         >
           <div className="scanner-edit-grid">
@@ -141,6 +164,7 @@ export function ScannerEditDialog({
                 <span>{label}</span>
                 <input
                   required
+                  disabled={savingNow}
                   value={draft[key]}
                   onChange={(event) =>
                     setDraft({ ...draft, [key]: event.target.value })
@@ -149,16 +173,29 @@ export function ScannerEditDialog({
               </label>
             ))}
           </div>
+          {saveError && (
+            <p className="scanner-status-error" role="alert">
+              {saveError}
+            </p>
+          )}
           <div className="scanner-edit-actions">
             <button
               type="button"
               className="details-button"
+              disabled={savingNow}
               onClick={() => dialog.current?.close()}
             >
               Cancel
             </button>
-            <button type="submit" className="scanner-save-button">
-              Save changes
+            <button
+              type="submit"
+              className="scanner-save-button"
+              disabled={savingNow}
+            >
+              {savingNow && (
+                <span className="scanner-button-spinner" aria-hidden="true" />
+              )}
+              {savingNow ? 'Saving…' : 'Save changes'}
             </button>
           </div>
         </form>

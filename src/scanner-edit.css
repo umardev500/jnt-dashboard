@@ -160,6 +160,31 @@
   font-size: 13px;
   font-weight: 600;
 }
+.scanner-button-spinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 7px;
+  vertical-align: -2px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: scanner-button-spin 650ms linear infinite;
+}
+@keyframes scanner-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.scanner-edit-actions button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scanner-button-spinner {
+    animation: none;
+  }
+}
 .scanner-danger-button {
   background: #b93646;
 }
@@ -316,7 +341,8 @@
 [data-theme='dark'] .scanner-action-icon.danger {
   color: #ff9eac;
 }
-[data-theme='dark'] .scanner-more-button:is(:hover, :focus-visible, [aria-expanded='true']) {
+[data-theme='dark']
+  .scanner-more-button:is(:hover, :focus-visible, [aria-expanded='true']) {
   border-color: #514576;
   background: #30294c;
   color: #d1c5ff;

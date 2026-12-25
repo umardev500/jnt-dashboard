@@ -23,6 +23,7 @@ import toast, { Toaster } from 'react-hot-toast'
 import {
   deleteScanner,
   hardDeleteScanner,
+  updateScanner,
   restoreScanner,
   startScannerMaintenance,
   updateScannerStatus,
@@ -258,12 +259,20 @@ export function ScannerInventory({
           scanner={editor.scanner}
           deleting={editor.deleting || editor.restoring === true}
           onClose={() => setEditor(null)}
-          onSave={(updated) => {
+          onSave={async (updated) => {
+            await updateScanner({
+              data: {
+                id: updated.id,
+                name: updated.name,
+                asset_tag: updated.asset_tag,
+                model: updated.model,
+                serial_number: updated.serial_number,
+              },
+            })
             setScanners((current) =>
               current.map((item) => (item.id === updated.id ? updated : item)),
             )
-            setEditor(null)
-            toast.success('Scanner updated in the local preview')
+            toast.success('Scanner updated')
           }}
           restoring={editor.restoring}
           hardDeleting={editor.hardDeleting}

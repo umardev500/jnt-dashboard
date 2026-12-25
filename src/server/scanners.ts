@@ -77,6 +77,40 @@ export const deleteScanner = createServerFn({ method: 'POST' })
     return { id: data.id }
   })
 
+export const updateScanner = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      id: z.number().int().positive(),
+      name: z.string().trim().min(1).optional(),
+      asset_tag: z.string().trim().min(1).optional(),
+      model: z.string().trim().min(1).optional(),
+      serial_number: z.string().trim().min(1).optional(),
+      android_id: z.string().nullable().optional(),
+      manufacturer: z.string().optional(),
+      brand: z.string().optional(),
+      device: z.string().optional(),
+      product: z.string().optional(),
+      android_version: z.string().optional(),
+      sdk_int: z.number().int().nonnegative().optional(),
+    }).refine(({ id: _id, ...fields }) => Object.keys(fields).length > 0),
+  )
+  .handler(async ({ data }) => {
+    const baseUrl = process.env.BASE_URL
+    if (!baseUrl) throw new Error('BASE_URL is not configured')
+    const { id, ...fields } = data
+    const response = await fetch(new URL(`/api/scanners/${id}`, baseUrl), {
+      method: 'PATCH',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${process.env.API_TOKEN}`,
+      },
+      body: JSON.stringify(fields),
+    })
+    if (!response.ok) throw new Error('Failed to update scanner')
+    return data
+  })
+
 export const restoreScanner = createServerFn({ method: 'POST' })
   .validator(z.object({ id: z.number().int().positive() }))
   .handler(async ({ data }) => {
