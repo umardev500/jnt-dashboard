@@ -96,6 +96,22 @@ export const restoreScanner = createServerFn({ method: 'POST' })
     return { id: data.id }
   })
 
+export const hardDeleteScanner = createServerFn({ method: 'POST' })
+  .validator(z.object({ id: z.number().int().positive() }))
+  .handler(async ({ data }) => {
+    const baseUrl = process.env.BASE_URL
+    if (!baseUrl) throw new Error('BASE_URL is not configured')
+    const response = await fetch(
+      new URL(`/api/scanners/${data.id}/hard`, baseUrl),
+      {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${process.env.API_TOKEN}` },
+      },
+    )
+    if (!response.ok) throw new Error('Failed to permanently delete scanner')
+    return { id: data.id }
+  })
+
 export const startScannerMaintenance = createServerFn({ method: 'POST' })
   .validator(
     z.object({

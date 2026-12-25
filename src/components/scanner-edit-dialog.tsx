@@ -7,6 +7,7 @@ export function ScannerEditDialog({
   scanner,
   deleting,
   restoring = false,
+  hardDeleting = false,
   onSave,
   onDelete,
   onClose,
@@ -14,6 +15,7 @@ export function ScannerEditDialog({
   scanner: Scanner
   deleting: boolean
   restoring?: boolean
+  hardDeleting?: boolean
   onSave: (scanner: Scanner) => void
   onDelete: () => void
   onClose: () => void
@@ -38,10 +40,18 @@ export function ScannerEditDialog({
       <div className="scanner-dialog-header">
         <div>
           <h2 id="scanner-edit-title">
-            {deleting ? 'Delete scanner' : restoring ? 'Restore scanner' : 'Edit scanner'}
+            {hardDeleting
+              ? 'Permanently delete scanner'
+              : deleting
+                ? 'Delete scanner'
+                : restoring
+                  ? 'Restore scanner'
+                  : 'Edit scanner'}
           </h2>
           <p className="scanner-edit-note">
-            Changes apply to this page preview only.
+            {hardDeleting
+              ? 'This permanently removes the scanner and cannot be undone.'
+              : 'Changes apply to this page preview only.'}
           </p>
         </div>
         <button
@@ -54,7 +64,17 @@ export function ScannerEditDialog({
       {deleting ? (
         <>
           <p className="scanner-delete-message">
-            {restoring ? 'Restore' : 'Remove'} <strong>{scanner.name}</strong> {restoring ? 'to the active inventory?' : 'from the inventory?'}
+            {hardDeleting
+              ? 'Permanently delete'
+              : restoring
+                ? 'Restore'
+                : 'Remove'}{' '}
+            <strong>{scanner.name}</strong>{' '}
+            {hardDeleting
+              ? 'from the system?'
+              : restoring
+                ? 'to the active inventory?'
+                : 'from the inventory?'}
           </p>
           {deleteError && <p role="alert">{deleteError}</p>}
           <div className="scanner-edit-actions">
@@ -66,7 +86,9 @@ export function ScannerEditDialog({
             </button>
             <button
               type="button"
-              className={restoring ? 'scanner-save-button' : 'scanner-danger-button'}
+              className={
+                restoring ? 'scanner-save-button' : 'scanner-danger-button'
+              }
               disabled={deletingNow}
               onClick={async () => {
                 setDeletingNow(true)
@@ -75,14 +97,26 @@ export function ScannerEditDialog({
                   await onDelete()
                 } catch {
                   setDeleteError(
-                    'Could not delete this scanner. Please try again.',
+                    hardDeleting
+                      ? 'Could not permanently delete this scanner. Please try again.'
+                      : restoring
+                        ? 'Could not restore this scanner. Please try again.'
+                        : 'Could not delete this scanner. Please try again.',
                   )
                 } finally {
                   setDeletingNow(false)
                 }
               }}
             >
-              {deletingNow ? (restoring ? 'Restoring…' : 'Deleting…') : restoring ? 'Restore scanner' : 'Delete scanner'}
+              {deletingNow
+                ? restoring
+                  ? 'Restoring…'
+                  : 'Deleting…'
+                : hardDeleting
+                  ? 'Permanently delete'
+                  : restoring
+                    ? 'Restore scanner'
+                    : 'Delete scanner'}
             </button>
           </div>
         </>

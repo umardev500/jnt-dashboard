@@ -6,6 +6,7 @@ import {
   EllipsisVerticalIcon,
   EyeIcon,
   WrenchScrewdriverIcon,
+  TrashIcon,
 } from '@heroicons/react/24/outline'
 import type { Scanner } from '../types/scanner'
 
@@ -13,10 +14,14 @@ export function ScannerRowMenu({
   scanner,
   onView,
   onSetStatus,
+  showDeleted,
+  onHardDelete,
 }: {
   scanner: Scanner
   onView: () => void
   onSetStatus: () => void
+  showDeleted: boolean
+  onHardDelete: () => void
 }) {
   const trigger = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
@@ -139,6 +144,15 @@ export function ScannerRowMenu({
             ) : (
               <button role="menuitem" onClick={() => run(onSetStatus)}>
                 <ArrowsRightLeftIcon /> Set status
+              </button>
+            )}
+            {showDeleted && (
+              <button
+                role="menuitem"
+                className="danger"
+                onClick={() => run(onHardDelete)}
+              >
+                <TrashIcon /> Hard delete
               </button>
             )}
           </div>,

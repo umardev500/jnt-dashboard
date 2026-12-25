@@ -22,6 +22,7 @@ import { ScannerStatusDialog } from './scanner-status-dialog'
 import toast, { Toaster } from 'react-hot-toast'
 import {
   deleteScanner,
+  hardDeleteScanner,
   restoreScanner,
   startScannerMaintenance,
   updateScannerStatus,
@@ -265,16 +266,25 @@ export function ScannerInventory({
             toast.success('Scanner updated in the local preview')
           }}
           restoring={editor.restoring}
+          hardDeleting={editor.hardDeleting}
           onDelete={async () => {
             const id = editor.scanner.id
-            if (editor.restoring) {
+            if (editor.hardDeleting) {
+              await hardDeleteScanner({ data: { id } })
+            } else if (editor.restoring) {
               await restoreScanner({ data: { id } })
             } else {
               await deleteScanner({ data: { id } })
             }
             setScanners((current) => current.filter((item) => item.id !== id))
             setEditor(null)
-            toast.success(editor.restoring ? 'Scanner restored' : 'Scanner deleted')
+            toast.success(
+              editor.hardDeleting
+                ? 'Scanner permanently deleted'
+                : editor.restoring
+                  ? 'Scanner restored'
+                  : 'Scanner deleted',
+            )
           }}
         />
       )}

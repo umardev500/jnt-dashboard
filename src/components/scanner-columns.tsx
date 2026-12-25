@@ -11,7 +11,12 @@ import { TableIdentity } from './table-identity'
 import { ScannerStatusBadge } from './scanner-details'
 import { ScannerRowMenu } from './scanner-row-menu'
 
-export type ScannerEditor = { scanner: Scanner; deleting: boolean; restoring?: boolean }
+export type ScannerEditor = {
+  scanner: Scanner
+  deleting: boolean
+  restoring?: boolean
+  hardDeleting?: boolean
+}
 
 const column = createColumnHelper<Scanner>()
 
@@ -88,7 +93,11 @@ export function useScannerColumns(
                 aria-label={`Restore ${row.original.name}`}
                 title="Restore scanner"
                 onClick={() =>
-                  setEditor({ scanner: row.original, deleting: false, restoring: true })
+                  setEditor({
+                    scanner: row.original,
+                    deleting: false,
+                    restoring: true,
+                  })
                 }
               >
                 <ArrowPathIcon />
@@ -107,6 +116,14 @@ export function useScannerColumns(
             )}
             <ScannerRowMenu
               scanner={row.original}
+              showDeleted={showDeleted}
+              onHardDelete={() =>
+                setEditor({
+                  scanner: row.original,
+                  deleting: true,
+                  hardDeleting: true,
+                })
+              }
               onView={() => setSelected(row.original)}
               onSetStatus={() => setStatusScanner(row.original)}
             />
