@@ -1,16 +1,25 @@
-import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
 import {
+  createFileRoute,
+  Link,
+  useRouter,
+  useRouterState,
+} from '@tanstack/react-router'
+import {
+  ArrowPathIcon,
   ChevronRightIcon,
   MagnifyingGlassIcon,
 } from '@heroicons/react/24/outline'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ActivityTable } from '../components/activity-table'
-import { getActivity, getScannerHistory } from '../server/activity'
+import { useMinimumLoading } from '../components/use-minimum-loading'
+import { getScannerHistory } from '../server/activity'
 
 type ActivitySearch = {
-  scannerId?: number
+  scanner_id?: number
   active?: boolean
   limit?: number
+  q?: string
+  cursor?: string
 }
 
 function positiveInteger(value: unknown, max: number) {
@@ -27,7 +36,7 @@ function positiveInteger(value: unknown, max: number) {
 
 export const Route = createFileRoute('/activity')({
   validateSearch: (search: Record<string, unknown>): ActivitySearch => ({
-    scannerId: positiveInteger(search.scannerId, Number.MAX_SAFE_INTEGER),
+    scanner_id: positiveInteger(search.scanner_id, Number.MAX_SAFE_INTEGER),
     active:
       search.active === true || search.active === 'true'
         ? true
@@ -35,18 +44,37 @@ export const Route = createFileRoute('/activity')({
           ? false
           : undefined,
     limit: positiveInteger(search.limit, 100),
+    q:
+      typeof search.q === 'string' && search.q.trim()
+        ? search.q.trim()
+        : undefined,
+    cursor:
+      typeof search.cursor === 'string' &&
+      /^[A-Za-z0-9_-]+$/.test(search.cursor)
+        ? search.cursor
+        : undefined,
   }),
-  loaderDeps: ({ search }) => search,
-  loader: ({ deps }) =>
-    deps.scannerId !== undefined
-      ? getScannerHistory({
-          data: {
-            scannerId: deps.scannerId,
-            active: deps.active,
-            limit: deps.limit ?? 20,
-          },
-        })
-      : getActivity(),
+  // Only API-backed search values should trigger a history request.
+  loaderDeps: ({ search: { scanner_id, active, limit, q, cursor } }) => ({
+    scanner_id,
+    active,
+    limit,
+    q,
+    cursor,
+  }),
+  loader: {
+    handler: ({ deps }) =>
+      getScannerHistory({
+        data: {
+          scannerId: deps.scanner_id,
+          active: deps.active,
+          limit: deps.limit ?? 20,
+          q: deps.q,
+          cursor: deps.cursor,
+        },
+      }),
+    staleReloadMode: 'blocking',
+  },
   component: ActivityPage,
   errorComponent: HistoryError,
 })
@@ -73,24 +101,51 @@ function HistoryError() {
 }
 
 function ActivityPage() {
-  const { items, pagination } = Route.useLoaderData()
-  const { scannerId, active, limit } = Route.useSearch()
+  const { items, meta } = Route.useLoaderData()
+  const { scanner_id, active, limit, q, cursor } = Route.useSearch()
+  const [page, setPage] = useState(cursor === undefined ? 1 : 2)
   const navigate = Route.useNavigate()
-  const [query, setQuery] = useState('')
-  const filter = active === undefined ? 'all' : active ? 'active' : 'returned'
-  const search = query.trim().toLowerCase()
-  const filtered = items.filter((item) => {
-    const matchesStatus =
-      scannerId !== undefined ||
-      active === undefined ||
-      (active ? !item.returned_at : !!item.returned_at)
-    const matchesSearch = [
-      item.asset_tag,
-      item.user.name,
-      item.user.username,
-    ].some((value) => value.toLowerCase().includes(search))
-    return matchesStatus && matchesSearch
+  const router = useRouter()
+  const isFetching = useRouterState({
+    select: (state) =>
+      state.isLoading ||
+      state.matches.some(
+        (match) => match.routeId === '/activity' && !!match.isFetching,
+      ),
   })
+  const showRefreshSpinner = useMinimumLoading(isFetching)
+  const [query, setQuery] = useState(q ?? '')
+  const urlQuery = useRef(q ?? '')
+  const searchInputChanged = useRef(false)
+  urlQuery.current = q ?? ''
+  const filter = active === undefined ? 'all' : active ? 'active' : 'returned'
+  const filtered = items
+  useEffect(() => {
+    setQuery(q ?? '')
+    searchInputChanged.current = false
+  }, [q])
+  useEffect(() => {
+    if (!searchInputChanged.current) return
+    const timeout = window.setTimeout(() => {
+      const nextQuery = query.trim()
+      if (nextQuery === urlQuery.current) {
+        searchInputChanged.current = false
+        return
+      }
+      searchInputChanged.current = false
+      void navigate({
+        resetScroll: false,
+        replace: true,
+        search: (previous) => ({
+          ...previous,
+          q: nextQuery || undefined,
+          cursor: undefined,
+        }),
+      })
+      setPage(1)
+    }, 300)
+    return () => window.clearTimeout(timeout)
+  }, [query, navigate])
 
   function setFilter(value: 'all' | 'active' | 'returned') {
     void navigate({
@@ -98,15 +153,39 @@ function ActivityPage() {
       search: (previous) => ({
         ...previous,
         active: value === 'all' ? undefined : value === 'active',
+        q,
+        cursor: undefined,
       }),
     })
+    setPage(1)
+  }
+
+  function changeCursorPage(nextPage: number) {
+    if (nextPage < page) {
+      const previousCursor = meta.prev_cursor
+      if (!previousCursor) return
+      void navigate({
+        resetScroll: false,
+        search: (previous) => ({ ...previous, cursor: previousCursor }),
+      })
+      setPage((current) => Math.max(1, current - 1))
+      return
+    }
+
+    const nextCursor = meta.next_cursor
+    if (!meta.has_more || !nextCursor) return
+    void navigate({
+      resetScroll: false,
+      search: (previous) => ({ ...previous, cursor: nextCursor }),
+    })
+    setPage((current) => current + 1)
   }
 
   return (
     <div className="activity-view">
       <nav className="history-breadcrumb" aria-label="Breadcrumb">
-        <Link to={scannerId === undefined ? '/' : '/manage/scanners'}>
-          {scannerId === undefined ? 'Overview' : 'Scanners'}
+        <Link to={scanner_id === undefined ? '/' : '/manage/scanners'}>
+          {scanner_id === undefined ? 'Overview' : 'Scanners'}
         </Link>
         <ChevronRightIcon aria-hidden="true" />
         <span>History</span>
@@ -115,12 +194,12 @@ function ActivityPage() {
         <div>
           <h1>Checkout &amp; return history</h1>
           <p>
-            {scannerId === undefined
+            {scanner_id === undefined
               ? 'Track scanner checkouts, returns, and who handled each device.'
-              : `History for scanner #${scannerId}.`}
+              : `History for scanner #${scanner_id}.`}
           </p>
         </div>
-        {scannerId !== undefined && (
+        {scanner_id !== undefined && (
           <Link to="/activity" search={{}} className="activity-link">
             All history
           </Link>
@@ -128,9 +207,26 @@ function ActivityPage() {
       </div>
       <section className="panel activity-panel history-panel">
         <div className="panel-header history-panel-header">
-          <div>
-            <h2>Records</h2>
-            <p>{items.length} loaded · Asia/Jakarta</p>
+          <div className="history-records-heading">
+            <div>
+              <h2>Records</h2>
+              <p>{items.length} loaded · Asia/Jakarta</p>
+            </div>
+            <button
+              type="button"
+              className="refresh-button"
+              aria-label="Refresh activity"
+              title="Refresh activity"
+              disabled={showRefreshSpinner}
+              onClick={() => void router.invalidate()}
+            >
+              {showRefreshSpinner ? (
+                <span className="activity-refresh-spinner" aria-hidden="true" />
+              ) : (
+                <ArrowPathIcon aria-hidden="true" />
+              )}
+              {showRefreshSpinner ? 'Refreshing' : 'Refresh'}
+            </button>
           </div>
         </div>
         <div className="activity-toolbar">
@@ -154,34 +250,37 @@ function ActivityPage() {
             <MagnifyingGlassIcon />
             <input
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onClick={(event) => event.currentTarget.select()}
+              onChange={(event) => {
+                searchInputChanged.current = true
+                setQuery(event.target.value)
+              }}
               placeholder="Search history"
               aria-label="Search history"
             />
           </label>
         </div>
-        <ActivityTable items={filtered} paginated />
-        {pagination.has_more && (
-          <div className="table-footer">
-            More records are available from the API.
-            {scannerId !== undefined && (limit ?? 20) < 100 && (
-              <button
-                className="details-button"
-                onClick={() =>
-                  void navigate({
-                    resetScroll: false,
-                    search: (previous) => ({
-                      ...previous,
-                      limit: Math.min((previous.limit ?? 20) * 2, 100),
-                    }),
-                  })
-                }
-              >
-                Load more
-              </button>
-            )}
-          </div>
-        )}
+        <ActivityTable
+          items={filtered}
+          paginated
+          pageIndex={0}
+          currentPage={page}
+          pageSize={limit ?? 20}
+          onPageChange={changeCursorPage}
+          canPreviousPage={cursor !== undefined}
+          canNextPage={meta.has_more && items.length > 0}
+          onPageSizeChange={(value) => {
+            setPage(1)
+            void navigate({
+              resetScroll: false,
+              search: (prev) => ({
+                ...prev,
+                limit: value,
+                cursor: undefined,
+              }),
+            })
+          }}
+        />
       </section>
     </div>
   )

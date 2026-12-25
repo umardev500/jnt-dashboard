@@ -11,7 +11,12 @@ export interface ActivityApiItem {
 
 export interface ActivityApiResponse {
   items: ActivityApiItem[]
-  pagination: { limit: number; has_more: boolean }
+  meta: {
+    per_page: number
+    next_cursor?: string
+    prev_cursor?: string
+    has_more: boolean
+  }
 }
 export function toActivityItem(item: RecentActivityItem): ActivityApiItem {
   return {

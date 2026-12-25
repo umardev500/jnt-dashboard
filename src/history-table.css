@@ -22,6 +22,40 @@
   padding: 20px 22px;
   border-bottom: 1px solid #e8ebf2;
 }
+.history-records-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.history-records-heading .refresh-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.history-records-heading .refresh-button svg {
+  width: 16px;
+  height: 16px;
+}
+.activity-refresh-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: activity-refresh-spin 650ms linear infinite;
+}
+@keyframes activity-refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .activity-refresh-spinner {
+    animation: none;
+  }
+}
 .history-panel .activity-toolbar {
   gap: 12px;
   padding: 14px 22px;
@@ -70,6 +104,97 @@
 }
 .history-date-empty {
   color: #788095;
+}
+.activity-empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  min-height: 190px;
+  padding: 22px 16px 28px;
+  color: #657087;
+  text-align: center;
+}
+.activity-empty-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 78px;
+  margin-bottom: 2px;
+  color: #6254c7;
+}
+.activity-empty-art svg {
+  position: relative;
+  z-index: 1;
+  width: 76px;
+  height: 64px;
+  overflow: visible;
+}
+.activity-empty-art svg rect {
+  fill: #f4f2ff;
+  stroke: #a99be9;
+  stroke-width: 2;
+}
+.activity-empty-art svg path {
+  stroke: #7568cf;
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+.activity-empty-art svg circle {
+  fill: #fff;
+  stroke: #6254c7;
+  stroke-width: 2.5;
+}
+.activity-empty-art svg path:last-child {
+  stroke-width: 3;
+}
+.activity-empty-orbit {
+  position: absolute;
+  bottom: 2px;
+  width: 68px;
+  height: 10px;
+  border-radius: 50%;
+  background: #6254c71a;
+}
+.activity-empty-spark {
+  position: absolute;
+  color: #a28fe8;
+}
+.activity-empty-spark-one {
+  top: 3px;
+  right: 4px;
+  font-size: 17px;
+}
+.activity-empty-spark-two {
+  top: 20px;
+  left: 2px;
+  font-size: 28px;
+}
+.activity-empty-state h3 {
+  margin: 0;
+  color: #30374a;
+  font-size: 15px;
+  font-weight: 600;
+}
+.activity-empty-state p {
+  max-width: 340px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+[data-theme='dark'] .activity-empty-state h3 {
+  color: #e6e8f1;
+}
+[data-theme='dark'] .activity-empty-art svg rect {
+  fill: #302b49;
+  stroke: #8172d5;
+}
+[data-theme='dark'] .activity-empty-art svg path {
+  stroke: #c0b5ff;
+}
+[data-theme='dark'] .activity-empty-art svg circle {
+  fill: #252735;
+  stroke: #c0b5ff;
 }
 .history-panel .pagination {
   padding: 14px 22px;

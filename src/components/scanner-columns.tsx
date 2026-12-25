@@ -34,7 +34,7 @@ export function useScannerColumns(
         cell: ({ row }) => (
           <Link
             to="/activity"
-            search={{ scannerId: row.original.id }}
+            search={{ scanner_id: row.original.id }}
             className="scanner-history-link"
             aria-label={`History for ${row.original.name}`}
           >

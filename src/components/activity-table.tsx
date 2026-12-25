@@ -123,21 +123,50 @@ const historyColumns = [
 export function ActivityTable({
   items,
   paginated = false,
+  pageIndex,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
+  canNextPage,
+  canPreviousPage,
+  currentPage,
 }: {
   items: ActivityApiItem[]
   paginated?: boolean
+  pageIndex?: number
+  pageSize?: number
+  onPageChange?: (page: number) => void
+  onPageSizeChange?: (size: number) => void
+  canNextPage?: boolean
+  canPreviousPage?: boolean
+  currentPage?: number
 }) {
   const [sorting, setSorting] = useState<SortingState>([])
-  const [pagination, setPagination] = useState<PaginationState>({
+  const [localPagination, setLocalPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 10,
   })
+  const pagination = {
+    pageIndex: pageIndex ?? localPagination.pageIndex,
+    pageSize: pageSize ?? localPagination.pageSize,
+  }
   const table = useReactTable({
     data: items,
     columns: paginated ? historyColumns : columns,
     state: { sorting, pagination },
     onSortingChange: setSorting,
-    onPaginationChange: setPagination,
+    onPaginationChange: (updater) => {
+      const next = typeof updater === 'function' ? updater(pagination) : updater
+      setLocalPagination(next)
+      if (next.pageIndex !== pagination.pageIndex)
+        onPageChange?.(next.pageIndex + 1)
+      if (next.pageSize !== pagination.pageSize) {
+        onPageSizeChange?.(next.pageSize)
+      }
+    },
+    // Server cursor pages always render as the first local table page. Resetting
+    // TanStack's page index when new rows arrive must not navigate the cursor.
+    autoResetPageIndex: pageIndex === undefined,
     getRowId: (item) => String(item.id),
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -166,7 +195,25 @@ export function ActivityTable({
           </tbody>
         </table>
         {table.getRowModel().rows.length === 0 && (
-          <p className="empty">No activity found.</p>
+          <div className="activity-empty-state" role="status">
+            <div className="activity-empty-art" aria-hidden="true">
+              <span className="activity-empty-orbit" />
+              <svg viewBox="0 0 88 72" fill="none">
+                <rect x="14" y="9" width="52" height="54" rx="10" />
+                <path d="M27 25h25M27 35h18M27 45h12" />
+                <circle cx="62" cy="49" r="13" />
+                <path d="m71 58 8 8" />
+              </svg>
+              <span className="activity-empty-spark activity-empty-spark-one">
+                ✦
+              </span>
+              <span className="activity-empty-spark activity-empty-spark-two">
+                ·
+              </span>
+            </div>
+            <h3>No activity found</h3>
+            <p>There are no checkout or return records matching this view.</p>
+          </div>
         )}
       </div>
       {paginated && (
@@ -177,15 +224,29 @@ export function ActivityTable({
               : `${pagination.pageIndex * pagination.pageSize + 1}–${Math.min((pagination.pageIndex + 1) * pagination.pageSize, items.length)} of ${items.length} records`}
           </span>
           <PaginationControls
-            page={pagination.pageIndex + 1}
+            page={currentPage ?? pagination.pageIndex + 1}
             totalPages={table.getPageCount()}
             pageSize={pagination.pageSize}
             pageSizes={[10, 20, 50]}
-            onPageSizeChange={table.setPageSize}
-            onPrevious={() => table.previousPage()}
-            onNext={() => table.nextPage()}
-            canPrevious={table.getCanPreviousPage()}
-            canNext={table.getCanNextPage()}
+            onPageSizeChange={(size) =>
+              onPageSizeChange
+                ? onPageSizeChange(size)
+                : table.setPageSize(size)
+            }
+            onPrevious={() =>
+              onPageChange
+                ? onPageChange(Math.max(1, pagination.pageIndex))
+                : table.previousPage()
+            }
+            onNext={() =>
+              onPageChange
+                ? onPageChange(pagination.pageIndex + 2)
+                : table.nextPage()
+            }
+            canPrevious={canPreviousPage ?? pagination.pageIndex > 0}
+            canNext={
+              canNextPage ?? pagination.pageIndex + 1 < table.getPageCount()
+            }
           />
         </div>
       )}

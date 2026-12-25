@@ -179,7 +179,7 @@ export function ScannerInventory({
                     return
                   void navigate({
                     to: '/activity',
-                    search: { scannerId: row.original.id },
+                    search: { scanner_id: row.original.id },
                   })
                 }}
               >
