@@ -34,6 +34,7 @@
   max-width: 420px;
   min-width: 220px;
   min-height: 38px;
+  background: #fff;
 }
 .scanner-search-spinner {
   width: 14px;
@@ -83,6 +84,9 @@
 [data-theme='dark'] .scanner-inventory-panel .scanner-inventory-toolbar {
   border-color: #343746;
   background: #222431;
+}
+[data-theme='dark'] .scanner-inventory-toolbar .search-input {
+  background: #1e202c;
 }
 [data-theme='dark'] .scanner-deleted-toggle {
   border-color: #3a3d4d;
