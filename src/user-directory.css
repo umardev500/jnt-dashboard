@@ -2,6 +2,14 @@
   padding: 18px 20px;
 }
 
+.user-directory-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
 .user-directory-panel .search-input {
   width: min(320px, 100%);
   min-height: 38px;
@@ -9,6 +17,18 @@
 
 .user-directory-panel .search-input input {
   flex: 1;
+}
+
+.user-role-filter {
+  min-width: 140px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid #dfe3ed;
+  border-radius: 9px;
+  background: #fff;
+  color: #344054;
+  font: inherit;
+  font-size: 13px;
 }
 
 .user-search-clear {
@@ -69,7 +89,8 @@
 
 .user-directory-panel .table-sort:focus-visible,
 .user-directory-panel button:focus-visible,
-.user-page-size select:focus-visible {
+.user-page-size select:focus-visible,
+.user-role-filter:focus-visible {
   outline: 2px solid #7464d6;
   outline-offset: 2px;
 }
@@ -109,11 +130,19 @@
 }
 
 [data-theme='dark'] .user-directory-panel .table-scroll,
-[data-theme='dark'] .user-page-size select {
+[data-theme='dark'] .user-page-size select,
+[data-theme='dark'] .user-role-filter {
   border-color: #383b4b;
 }
 
-[data-theme='dark'] .user-page-size select option {
+[data-theme='dark'] .user-page-size select,
+[data-theme='dark'] .user-role-filter {
+  background: #252735;
+  color: #e6e8f1;
+}
+
+[data-theme='dark'] .user-page-size select option,
+[data-theme='dark'] .user-role-filter option {
   background: #252735;
 }
 
@@ -123,7 +152,16 @@
     flex-direction: column;
   }
 
+  .user-directory-filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
   .user-directory-panel .search-input {
+    width: 100%;
+  }
+
+  .user-directory-panel .user-role-filter {
     width: 100%;
   }
 

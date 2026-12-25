@@ -4,8 +4,6 @@ import {
   createColumnHelper,
   flexRender,
   getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
@@ -18,10 +16,12 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Role } from '../types/role'
 import type { DirectoryUser, UserResponse } from '../types/user'
+import { useMinimumLoading } from './use-minimum-loading'
+import { useDebouncedSearch } from './use-debounced-search'
 import { TableIdentity } from './table-identity'
 import { UserFormPreview } from './user-form-preview'
-import { UserCsvImport } from './user-csv-import'
 import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
 
 function UserDetails({
@@ -94,23 +94,40 @@ function UserDetails({
 
 const column = createColumnHelper<DirectoryUser>()
 
-export function UserDirectoryView({ data }: { data: UserResponse }) {
+export function UserDirectoryView({
+  data,
+  roleOptions,
+  searchQuery,
+  onSearchChange,
+  roleId,
+  onRoleChange,
+  limit,
+  onLimitChange,
+  page,
+  hasPrevious,
+  onNextPage,
+  onPreviousPage,
+  isFetching,
+}: {
+  data: UserResponse
+  roleOptions: Role[]
+  searchQuery: string
+  onSearchChange: (query: string) => void
+  roleId?: number
+  onRoleChange: (roleId: number | undefined) => void
+  limit: number
+  onLimitChange: (limit: number) => void
+  page: number
+  hasPrevious: boolean
+  onNextPage: () => void
+  onPreviousPage: () => void
+  isFetching: boolean
+}) {
   const [showAddForm, setShowAddForm] = useState(false)
-  const [showImport, setShowImport] = useState(false)
-  const [importedUsers, setImportedUsers] = useState<DirectoryUser[]>([])
-  const nextImportedId = useRef(-1)
-  const users = useMemo(
-    () => [...importedUsers, ...data.items],
-    [data.items, importedUsers],
-  )
-  const roles = Array.from(
-    new Map(
-      data.items.flatMap((user) =>
-        user.roles.map((role) => [role.id, role] as const),
-      ),
-    ).values(),
-  )
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useDebouncedSearch(searchQuery, onSearchChange)
+  const showLoading = useMinimumLoading(isFetching)
+  const users = data.items
+  const roles = roleOptions
   const [sorting, setSorting] = useState<SortingState>([])
   const [selected, setSelected] = useState<DirectoryUser | null>(null)
   const columns = useMemo(
@@ -170,53 +187,76 @@ export function UserDirectoryView({ data }: { data: UserResponse }) {
   const table = useReactTable({
     data: users,
     columns,
-    state: { sorting, globalFilter: query },
+    state: { sorting, pagination: { pageIndex: page - 1, pageSize: limit } },
     onSortingChange: setSorting,
-    onGlobalFilterChange: setQuery,
-    globalFilterFn: (row, _columnId, value: string) =>
-      [
-        row.original.name,
-        row.original.username,
-        row.original.email,
-        row.original.job_title,
-        ...row.original.roles.map((role) => role.name),
-      ].some((field) =>
-        field.toLowerCase().includes(value.toLowerCase().trim()),
-      ),
+    manualPagination: true,
     getRowId: (user) => String(user.id),
     getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
   })
-  const { pageIndex } = table.getState().pagination
   return (
     <section
       className="panel activity-panel user-directory-panel"
       aria-label="User directory"
     >
       <div className="activity-toolbar user-directory-toolbar">
-        <div className="search-input">
-          <MagnifyingGlassIcon />
-          <input
-            placeholder="Search users"
-            aria-label="Search users"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-          {query && (
-            <button
-              type="button"
-              className="user-search-clear"
-              aria-label="Clear search"
-              onClick={() => setQuery('')}
-            >
-              <XMarkIcon />
-            </button>
-          )}
+        <div className="user-directory-filters">
+          <div className="search-input">
+            <MagnifyingGlassIcon />
+            <input
+              placeholder="Search users"
+              aria-label="Search users"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            {showLoading && (
+              <span
+                className="scanner-search-spinner"
+                role="status"
+                aria-label="Loading users"
+              />
+            )}
+            {query && (
+              <button
+                type="button"
+                className="user-search-clear"
+                aria-label="Clear search"
+                onClick={() => setQuery('')}
+              >
+                <XMarkIcon />
+              </button>
+            )}
+          </div>
+          <select
+            className="user-role-filter"
+            aria-label="Filter users by role"
+            value={roleId ?? ''}
+            onChange={(event) =>
+              onRoleChange(
+                event.target.value ? Number(event.target.value) : undefined,
+              )
+            }
+          >
+            <option value="">All roles</option>
+            {roleId !== undefined &&
+              !roles.some((role) => role.id === roleId) && (
+                <option value={roleId}>Role {roleId}</option>
+              )}
+            {roles.map((role) => (
+              <option key={role.id} value={role.id}>
+                {role.name}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="user-toolbar-actions">
-          <button className="activity-link" onClick={() => setShowImport(true)}>
+          <button
+            type="button"
+            className="activity-link"
+            disabled
+            title="CSV import is not available yet"
+            aria-label="Import CSV (not available yet)"
+          >
             <ArrowUpTrayIcon aria-hidden="true" /> Import CSV
           </button>
           <button
@@ -260,22 +300,18 @@ export function UserDirectoryView({ data }: { data: UserResponse }) {
       </div>
       <div className="pagination">
         <span>
-          {table.getFilteredRowModel().rows.length
-            ? `${pageIndex * table.getState().pagination.pageSize + 1}–${Math.min((pageIndex + 1) * table.getState().pagination.pageSize, table.getFilteredRowModel().rows.length)} of ${table.getFilteredRowModel().rows.length} users`
-            : '0 users'}
-          {data.pagination.has_more ? ' · More available from API' : ''}
+          {users.length ? `${users.length} users loaded` : '0 users loaded'}
         </span>
         <PaginationControls
-          page={pageIndex + 1}
-          totalPages={table.getPageCount()}
-          pageSize={table.getState().pagination.pageSize}
-          pageSizes={[10, 20, 50]}
+          page={page}
+          pageSize={limit}
+          pageSizes={[10, 20, 50, 100]}
           sizeClassName="user-page-size"
-          onPageSizeChange={table.setPageSize}
-          onPrevious={() => table.previousPage()}
-          onNext={() => table.nextPage()}
-          canPrevious={table.getCanPreviousPage()}
-          canNext={table.getCanNextPage()}
+          onPageSizeChange={onLimitChange}
+          onPrevious={onPreviousPage}
+          onNext={onNextPage}
+          canPrevious={hasPrevious && !isFetching}
+          canNext={data.meta.has_more && users.length > 0 && !isFetching}
         />
       </div>
       {selected && (
@@ -283,20 +319,6 @@ export function UserDirectoryView({ data }: { data: UserResponse }) {
       )}
       {showAddForm && (
         <UserFormPreview roles={roles} onClose={() => setShowAddForm(false)} />
-      )}
-      {showImport && (
-        <UserCsvImport
-          onClose={() => setShowImport(false)}
-          onImport={(rows) => {
-            const imported = rows.map((row) => ({
-              ...row,
-              id: nextImportedId.current--,
-            }))
-            setImportedUsers((current) => [...imported, ...current])
-            setQuery('')
-            table.setPageIndex(0)
-          }}
-        />
       )}
     </section>
   )

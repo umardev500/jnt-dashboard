@@ -1,29 +1,34 @@
 import { createServerFn } from '@tanstack/react-start'
+import { userQuerySchema } from '../lib/user-query'
+import type { UserQuery } from '../lib/user-query'
 import type { UserResponse } from '../types/user'
 
-export const getUsers = createServerFn({ method: 'GET' }).handler(
-  async (): Promise<UserResponse> => {
-    const endpoint = process.env.USERS_API_URL
-    if (endpoint) {
-      const response = await fetch(endpoint)
-      if (!response.ok) throw new Error('Failed to fetch users')
-      return (await response.json()) as UserResponse
+export const getUsers = createServerFn({ method: 'GET' })
+  .validator((input: UserQuery | undefined) =>
+    userQuerySchema.parse(input ?? {}),
+  )
+  .handler(async ({ data }): Promise<UserResponse> => {
+    const baseUrl = process.env.BASE_URL
+    if (!baseUrl) throw new Error('BASE_URL is not configured')
+
+    const url = new URL('/api/users', baseUrl)
+    url.searchParams.set('limit', String(data.limit ?? 10))
+    if (data.cursor) url.searchParams.set('cursor', data.cursor)
+    if (data.q) url.searchParams.set('q', data.q)
+    if (data.role_id !== undefined)
+      url.searchParams.set('role_id', String(data.role_id))
+
+    const response = await fetch(url, {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${process.env.API_TOKEN}`,
+      },
+    })
+    if (!response.ok) {
+      const details = (await response.text()).slice(0, 500)
+      throw new Error(
+        `Failed to fetch users (${response.status} ${response.statusText})${details ? `: ${details}` : ''}`,
+      )
     }
-    return {
-      items: [
-        {
-          id: 1,
-          name: 'Development User',
-          username: 'developer',
-          email: 'developer@example.test',
-          age: 30,
-          bio: '',
-          phone: '',
-          job_title: '',
-          roles: [{ id: 1, name: 'admin', description: 'Administrator role' }],
-        },
-      ],
-      pagination: { limit: 20, has_more: false },
-    }
-  },
-)
+    return (await response.json()) as UserResponse
+  })
