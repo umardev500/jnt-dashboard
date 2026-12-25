@@ -163,7 +163,7 @@
 .user-form-fields .user-role-control input:focus {
   box-shadow: none;
 }
-.user-role-chip {
+.chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -180,12 +180,12 @@
   --user-form-muted: #687185;
   --user-form-line: #dfe3ed;
 }
-.user-role-chip button {
+.chip-remove {
   display: grid;
   place-items: center;
   border-radius: 4px;
 }
-.user-role-chip svg,
+.chip svg,
 .user-role-chevron {
   width: 16px;
   height: 16px;

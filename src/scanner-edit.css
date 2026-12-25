@@ -237,7 +237,7 @@
   color: inherit;
   box-shadow: none;
 }
-.user-edit-preview .user-role-chip {
+.user-edit-preview .chip {
   padding: 4px 7px;
   border-radius: 6px;
   background: #eeebff;
@@ -261,7 +261,7 @@
   outline: none;
   box-shadow: none;
 }
-.user-edit-preview .user-role-chip button {
+.user-edit-preview .chip-remove {
   padding: 0;
   border: 0;
   background: transparent;
@@ -512,7 +512,7 @@
   box-shadow: none;
   outline: none;
 }
-[data-theme='dark'] .user-edit-preview .user-role-chip {
+[data-theme='dark'] .user-edit-preview .chip {
   background: #30294c;
   color: #c7b8ff;
 }
