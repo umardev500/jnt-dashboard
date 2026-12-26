@@ -4,7 +4,7 @@ export interface ActivityApiItem {
   id: number
   scanner_id: number
   asset_tag: string
-  user: { id: number; name: string; username: string }
+  user: { id: number; name: string; username?: string }
   checked_out_at: string
   returned_at?: string | null
 }
@@ -23,7 +23,7 @@ export function toActivityItem(item: RecentActivityItem): ActivityApiItem {
     id: item.id,
     scanner_id: item.scanner_id,
     asset_tag: item.asset_tag,
-    user: { id: item.user_id, name: item.user_name, username: item.username },
+    user: item.user,
     checked_out_at: item.checked_out_at,
     returned_at: item.returned_at,
   }

@@ -58,10 +58,14 @@ function Overview() {
   ]
 
   async function refresh() {
+    const startedAt = performance.now()
     setRefreshing(true)
     try {
       await router.invalidate()
     } finally {
+      const remaining = Math.max(0, 250 - (performance.now() - startedAt))
+      if (remaining)
+        await new Promise((resolve) => window.setTimeout(resolve, remaining))
       setRefreshing(false)
     }
   }

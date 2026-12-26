@@ -2,11 +2,13 @@ export interface RecentActivityItem {
   id: number
   scanner_id: number
   asset_tag: string
-  user_id: number
-  user_name: string
-  username: string
+  user: {
+    id: number
+    name: string
+    username?: string
+  }
   checked_out_at: string
-  returned_at?: string
+  returned_at?: string | null
 }
 
 export interface OverviewResponse {

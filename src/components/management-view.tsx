@@ -43,11 +43,11 @@ export function ManagementView({
         ? [
             ...new Map(
               overview.recent_activity.map((item) => [
-                item.user_id,
+                item.user.id,
                 {
-                  id: item.user_id,
-                  name: item.user_name,
-                  detail: `@${item.username}`,
+                  id: item.user.id,
+                  name: item.user.name,
+                  detail: item.user.username ? `@${item.user.username}` : '',
                 },
               ]),
             ).values(),

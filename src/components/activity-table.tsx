@@ -75,7 +75,9 @@ const columns = [
     cell: ({ row }) => (
       <>
         <strong>{row.original.user.name}</strong>
-        <small>@{row.original.user.username}</small>
+        {row.original.user.username && (
+          <small>@{row.original.user.username}</small>
+        )}
       </>
     ),
   }),
