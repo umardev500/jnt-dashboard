@@ -120,15 +120,24 @@ export const getAuthToken = createServerOnlyFn(async () => {
 
   const baseUrl = process.env.BASE_URL
   if (!baseUrl) throw new Error('BASE_URL is not configured')
-  const response = await fetch(new URL('/api/auth/refresh', baseUrl), {
-    method: 'POST',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ refresh_token: refreshToken }),
-  })
+  console.info('[auth] Refreshing access token')
+  let response: Response
+  try {
+    response = await fetch(new URL('/api/auth/refresh', baseUrl), {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    })
+  } catch {
+    console.error('[auth] Access token refresh request failed')
+    clearTokenCookies()
+    throw new Error('Your session expired. Please sign in again.')
+  }
   if (!response.ok) {
+    console.warn('[auth] Access token refresh failed', response.status)
     clearTokenCookies()
     throw new Error('Your session expired. Please sign in again.')
   }
@@ -144,5 +153,6 @@ export const getAuthToken = createServerOnlyFn(async () => {
     throw new Error('The server returned an expired access token.')
   }
   setTokenCookies(refreshedToken, maxAge)
+  console.info('[auth] Access token refreshed successfully')
   return refreshedToken.access_token
 })
