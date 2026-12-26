@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
+import { z } from 'zod'
 import { userCreateSchema } from '../lib/user-create'
 import type { UserCreateInput } from '../lib/user-create'
 import { userQuerySchema } from '../lib/user-query'
@@ -19,6 +20,7 @@ export const getUsers = createServerFn({ method: 'GET' })
     if (data.q) url.searchParams.set('q', data.q)
     if (data.role_id !== undefined)
       url.searchParams.set('role_id', String(data.role_id))
+    if (data.deleted) url.searchParams.set('deleted', 'true')
 
     const response = await fetch(url, {
       headers: {
@@ -33,6 +35,60 @@ export const getUsers = createServerFn({ method: 'GET' })
       )
     }
     return (await response.json()) as UserResponse
+  })
+
+export const deleteUser = createServerFn({ method: 'POST' })
+  .validator(z.object({ id: z.number().int().positive() }))
+  .handler(async ({ data }) => {
+    const baseUrl = process.env.BASE_URL
+    if (!baseUrl) throw new Error('BASE_URL is not configured')
+    const response = await fetch(new URL(`/api/users/${data.id}`, baseUrl), {
+      method: 'DELETE',
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${process.env.API_TOKEN}`,
+      },
+    })
+    if (!response.ok) throw new Error('Failed to delete user')
+    return { id: data.id }
+  })
+
+export const restoreUser = createServerFn({ method: 'POST' })
+  .validator(z.object({ id: z.number().int().positive() }))
+  .handler(async ({ data }) => {
+    const baseUrl = process.env.BASE_URL
+    if (!baseUrl) throw new Error('BASE_URL is not configured')
+    const response = await fetch(
+      new URL(`/api/users/${data.id}/restore`, baseUrl),
+      {
+        method: 'PATCH',
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${process.env.API_TOKEN}`,
+        },
+      },
+    )
+    if (!response.ok) throw new Error('Failed to restore user')
+    return { id: data.id }
+  })
+
+export const hardDeleteUser = createServerFn({ method: 'POST' })
+  .validator(z.object({ id: z.number().int().positive() }))
+  .handler(async ({ data }) => {
+    const baseUrl = process.env.BASE_URL
+    if (!baseUrl) throw new Error('BASE_URL is not configured')
+    const response = await fetch(
+      new URL(`/api/users/${data.id}/hard`, baseUrl),
+      {
+        method: 'DELETE',
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${process.env.API_TOKEN}`,
+        },
+      },
+    )
+    if (!response.ok) throw new Error('Failed to permanently delete user')
+    return { id: data.id }
   })
 
 export const createUser = createServerFn({ method: 'POST' })

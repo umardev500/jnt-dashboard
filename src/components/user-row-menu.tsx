@@ -1,14 +1,22 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { EllipsisVerticalIcon, EyeIcon } from '@heroicons/react/24/outline'
+import {
+  EllipsisVerticalIcon,
+  EyeIcon,
+  TrashIcon,
+} from '@heroicons/react/24/outline'
 import type { DirectoryUser } from '../types/user'
 
 export function UserRowMenu({
   user,
   onView,
+  showDeleted,
+  onHardDelete,
 }: {
   user: DirectoryUser
   onView: () => void
+  showDeleted: boolean
+  onHardDelete: () => void
 }) {
   const trigger = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
@@ -116,6 +124,18 @@ export function UserRowMenu({
             >
               <EyeIcon /> View details
             </button>
+            {showDeleted && (
+              <button
+                role="menuitem"
+                className="danger"
+                onClick={() => {
+                  close()
+                  onHardDelete()
+                }}
+              >
+                <TrashIcon /> Permanently delete
+              </button>
+            )}
           </div>,
           document.body,
         )}

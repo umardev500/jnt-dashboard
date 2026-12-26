@@ -14,11 +14,12 @@ import userDirectoryCss from '../user-directory.css?url'
 export const Route = createFileRoute('/manage/users')({
   head: () => ({ links: [{ rel: 'stylesheet', href: userDirectoryCss }] }),
   validateSearch: userQuerySchema,
-  loaderDeps: ({ search: { q, limit, cursor, role_id } }) => ({
+  loaderDeps: ({ search: { q, limit, cursor, role_id, deleted } }) => ({
     q,
     limit: limit ?? DEFAULT_USER_LIMIT,
     cursor,
     role_id,
+    deleted,
   }),
   loader: {
     handler: ({ deps }) => getUsers({ data: deps }),
@@ -29,7 +30,7 @@ export const Route = createFileRoute('/manage/users')({
 
 function Page() {
   const users = Route.useLoaderData()
-  const { q, limit, cursor, role_id } = Route.useSearch()
+  const { q, limit, cursor, role_id, deleted } = Route.useSearch()
   const navigate = Route.useNavigate()
   const router = useRouter()
   const [page, setPage] = useState(cursor === undefined ? 1 : 2)
@@ -112,6 +113,18 @@ function Page() {
         searchQuery={q ?? ''}
         onSearchChange={updateQuery}
         roleId={role_id}
+        showDeleted={deleted ?? false}
+        onShowDeletedChange={(show) => {
+          void navigate({
+            resetScroll: false,
+            search: (previous) => ({
+              ...previous,
+              deleted: show ? true : undefined,
+              cursor: undefined,
+            }),
+          })
+          setPage(1)
+        }}
         onRoleChange={updateRole}
         limit={limit ?? DEFAULT_USER_LIMIT}
         onLimitChange={updateLimit}

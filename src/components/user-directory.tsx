@@ -30,7 +30,13 @@ import { UserRowMenu } from './user-row-menu'
 import { UserEditDialog } from './user-edit-dialog'
 import { UserDeleteDialog } from './user-delete-dialog'
 import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
-import { createUser } from '../server/users'
+import {
+  createUser,
+  deleteUser,
+  hardDeleteUser,
+  restoreUser,
+} from '../server/users'
+import type { UserAction } from './user-delete-dialog'
 
 let cachedRoleOptions: { items: Role[]; expiresAt: number } | undefined
 let roleOptionsRequest: Promise<Role[]> | undefined
@@ -127,6 +133,8 @@ export function UserDirectoryView({
   onSearchChange,
   roleId,
   onRoleChange,
+  showDeleted,
+  onShowDeletedChange,
   limit,
   onLimitChange,
   page,
@@ -141,6 +149,8 @@ export function UserDirectoryView({
   onSearchChange: (query: string) => void
   roleId?: number
   onRoleChange: (roleId: number | undefined) => void
+  showDeleted: boolean
+  onShowDeletedChange: (show: boolean) => void
   limit: number
   onLimitChange: (limit: number) => void
   page: number
@@ -156,8 +166,12 @@ export function UserDirectoryView({
   const [rolesLoadFailed, setRolesLoadFailed] = useState(false)
   const [selectedRole, setSelectedRole] = useState(roleId?.toString() ?? '')
   const [query, setQuery] = useDebouncedSearch(searchQuery, onSearchChange)
+  const [userRows, setUserRows] = useState(data.items)
   const showLoading = useMinimumLoading(isFetching)
-  const users = data.items
+  const users = userRows
+  useEffect(() => {
+    setUserRows(data.items)
+  }, [data.items])
   useEffect(() => {
     setSelectedRole(roleId?.toString() ?? '')
   }, [roleId])
@@ -180,7 +194,10 @@ export function UserDirectoryView({
   const [sorting, setSorting] = useState<SortingState>([])
   const [selected, setSelected] = useState<DirectoryUser | null>(null)
   const [editing, setEditing] = useState<DirectoryUser | null>(null)
-  const [deleting, setDeleting] = useState<DirectoryUser | null>(null)
+  const [pendingAction, setPendingAction] = useState<{
+    user: DirectoryUser
+    action: UserAction
+  } | null>(null)
   const columns = useMemo(
     () => [
       column.accessor('name', {
@@ -234,22 +251,35 @@ export function UserDirectoryView({
             </button>
             <button
               type="button"
-              className="scanner-action-icon danger"
-              onClick={() => setDeleting(row.original)}
-              aria-label={`Delete ${row.original.name}`}
-              title="Delete user"
+              className={`scanner-action-icon ${showDeleted ? 'edit' : 'danger'}`}
+              onClick={() =>
+                setPendingAction({
+                  user: row.original,
+                  action: showDeleted ? 'restore' : 'delete',
+                })
+              }
+              aria-label={`${showDeleted ? 'Restore' : 'Delete'} ${row.original.name}`}
+              title={showDeleted ? 'Restore user' : 'Delete user'}
             >
-              <TrashIcon aria-hidden="true" />
+              {showDeleted ? (
+                <ArrowPathIcon aria-hidden="true" />
+              ) : (
+                <TrashIcon aria-hidden="true" />
+              )}
             </button>
             <UserRowMenu
               user={row.original}
+              showDeleted={showDeleted}
               onView={() => setSelected(row.original)}
+              onHardDelete={() =>
+                setPendingAction({ user: row.original, action: 'hard-delete' })
+              }
             />
           </div>
         ),
       }),
     ],
-    [],
+    [showDeleted],
   )
   const table = useReactTable({
     data: users,
@@ -329,6 +359,14 @@ export function UserDirectoryView({
               </option>
             ))}
           </select>
+          <label className="user-deleted-toggle">
+            <input
+              type="checkbox"
+              checked={showDeleted}
+              onChange={(event) => onShowDeletedChange(event.target.checked)}
+            />
+            <span>Show deleted</span>
+          </label>
         </div>
         <div className="user-toolbar-actions">
           <button
@@ -369,7 +407,9 @@ export function UserDirectoryView({
             <span>
               {query
                 ? 'Try a different search.'
-                : 'The directory is currently empty.'}
+                : showDeleted
+                  ? 'There are no deleted users to show.'
+                  : 'The directory is currently empty.'}
             </span>
             {query && (
               <button type="button" onClick={() => setQuery('')}>
@@ -405,8 +445,40 @@ export function UserDirectoryView({
           onClose={() => setEditing(null)}
         />
       )}
-      {deleting && (
-        <UserDeleteDialog user={deleting} onClose={() => setDeleting(null)} />
+      {pendingAction && (
+        <UserDeleteDialog
+          user={pendingAction.user}
+          action={pendingAction.action}
+          onClose={() => setPendingAction(null)}
+          onConfirm={async () => {
+            const { user, action } = pendingAction
+            try {
+              if (action === 'restore') {
+                await restoreUser({ data: { id: user.id } })
+              } else if (action === 'hard-delete') {
+                await hardDeleteUser({ data: { id: user.id } })
+              } else {
+                await deleteUser({ data: { id: user.id } })
+              }
+              setUserRows((current) =>
+                current.filter((item) => item.id !== user.id),
+              )
+              toast.success(
+                action === 'hard-delete'
+                  ? 'User permanently deleted'
+                  : action === 'restore'
+                    ? 'User restored'
+                    : 'User deleted',
+              )
+              void onRefresh()
+            } catch (error) {
+              toast.error(
+                error instanceof Error ? error.message : 'User action failed',
+              )
+              throw error
+            }
+          }}
+        />
       )}
       {showAddForm && (
         <UserFormPreview

@@ -11,6 +11,10 @@ export const userQuerySchema = z.object({
     .regex(/^[A-Za-z0-9_-]+$/)
     .optional(),
   role_id: z.coerce.number().int().positive().optional(),
+  deleted: z.preprocess(
+    (value) => value === true || value === 'true',
+    z.boolean(),
+  ).optional(),
 })
 
 export type UserQuery = z.infer<typeof userQuerySchema>

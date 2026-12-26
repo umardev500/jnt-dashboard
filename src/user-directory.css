@@ -40,6 +40,35 @@
   font-size: 13px;
 }
 
+.user-deleted-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #dfe3ed;
+  border-radius: 9px;
+  background: #fff;
+  color: #60697d;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.user-deleted-toggle input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #5043b8;
+}
+
+[data-theme='dark'] .user-deleted-toggle {
+  border-color: #3a3d4d;
+  background: #1e202c;
+  color: #b1b9cb;
+}
+
 .user-directory-panel .table-scroll {
   margin: 0;
   border: 0;
@@ -48,17 +77,53 @@
 }
 
 .user-directory-panel .table-scroll table {
-  min-width: 760px;
+  width: 100%;
+  min-width: 900px;
+  table-layout: fixed;
 }
 
 .user-directory-panel .table-scroll th {
-  padding: 12px 20px;
+  padding: 11px 16px;
+  background: #f6f7fa;
+  color: #687185;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
 }
 
 .user-directory-panel .table-scroll td {
-  padding: 14px 20px;
+  padding: 12px 16px;
   vertical-align: middle;
+  border-top: 1px solid #edf0f5;
   font-size: 13px;
+}
+
+.user-directory-panel .table-scroll tbody tr {
+  transition: background-color 140ms ease;
+}
+
+.user-directory-panel .table-scroll tbody tr:hover {
+  background: #fafaff;
+}
+
+.user-directory-panel .table-scroll :is(th, td):nth-child(1) {
+  width: 22%;
+}
+
+.user-directory-panel .table-scroll :is(th, td):nth-child(2) {
+  width: 25%;
+}
+
+.user-directory-panel .table-scroll :is(th, td):nth-child(3) {
+  width: 22%;
+}
+
+.user-directory-panel .table-scroll :is(th, td):nth-child(4) {
+  width: 17%;
+}
+
+.user-directory-panel .table-scroll :is(th, td):nth-child(5) {
+  width: 14%;
 }
 
 .user-directory-panel .table-scroll td:nth-child(2) {
@@ -68,11 +133,29 @@
 }
 
 .user-directory-panel .table-scroll .user-roles {
-  max-width: 220px;
+  max-width: 100%;
+  justify-content: flex-start;
+  gap: 5px;
 }
 
 .user-directory-panel .table-scroll :is(th, td):last-child {
   text-align: right;
+  white-space: nowrap;
+}
+
+.user-directory-panel .table-scroll .scanner-row-actions {
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.user-directory-panel .table-scroll .scanner-action-icon {
+  width: 30px;
+  height: 30px;
+  border-color: transparent;
+}
+
+.user-directory-panel .table-scroll .scanner-action-icon:hover {
+  border-color: #dfe2eb;
 }
 
 .user-directory-panel .details-button {
@@ -135,6 +218,23 @@
   border-color: #383b4b;
 }
 
+[data-theme='dark'] .user-directory-panel .table-scroll td {
+  border-color: #343746;
+}
+
+[data-theme='dark'] .user-directory-panel .table-scroll th {
+  background: #252735;
+  color: #b1b9cb;
+}
+
+[data-theme='dark'] .user-directory-panel .table-scroll tbody tr:hover {
+  background: #222431;
+}
+
+[data-theme='dark'] .user-directory-panel .table-scroll .scanner-action-icon:hover {
+  border-color: #514576;
+}
+
 [data-theme='dark'] .user-page-size select,
 [data-theme='dark'] .user-role-filter {
   background: #252735;
@@ -167,6 +267,14 @@
 
   .user-directory-panel .user-role-filter {
     width: 100%;
+  }
+
+  .user-directory-panel .table-scroll table {
+    min-width: 820px;
+  }
+
+  .user-deleted-toggle {
+    justify-content: flex-start;
   }
 
   .user-directory-panel .activity-link {
