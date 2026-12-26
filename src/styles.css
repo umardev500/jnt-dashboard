@@ -72,6 +72,20 @@ svg {
   flex-direction: column;
   min-height: 100vh;
 }
+.persistent-toast-layer[popover] {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
 .topbar {
   background: #fff;
   border-bottom: 1px solid #e7e9f0;

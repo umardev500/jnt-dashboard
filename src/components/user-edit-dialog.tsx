@@ -5,7 +5,7 @@ import {
 } from '@heroicons/react/24/outline'
 import type { DirectoryUser } from '../types/user'
 import type { Role } from '../types/role'
-import { userUpdateSchema } from '../lib/user-update'
+import { userUpdateFormSchema } from '../lib/user-update'
 import type { UserUpdateInput } from '../lib/user-update'
 import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
 import { ChipSelect } from './chip-select'
@@ -52,10 +52,11 @@ export function UserEditDialog({
       job_title: String(formData.get('job_title') ?? '').trim(),
       bio: String(formData.get('bio') ?? '').trim(),
       age: ageValue ? Number(ageValue) : null,
+      role_ids: selectedRoles,
       add_role_ids: selectedRoles.filter((id) => !originalRoleIds.includes(id)),
       remove_role_ids: originalRoleIds.filter((id) => !selectedRoles.includes(id)),
     }
-    const result = userUpdateSchema.safeParse(update)
+    const result = userUpdateFormSchema.safeParse(update)
     if (!result.success) {
       const nextErrors: Record<string, string> = {}
       for (const issue of result.error.issues) {
@@ -72,6 +73,7 @@ export function UserEditDialog({
     setSaving(true)
     let saved = false
     try {
+      console.log(`PATCH /api/users/${user.id} request body:`, result.data)
       await onSave(result.data)
       saved = true
     } catch {
@@ -214,6 +216,7 @@ export function UserEditDialog({
             selectedIds={selectedRoles}
             className="user-edit-roles"
             disabled={saving}
+            error={errors.role_ids}
             onChange={setSelectedRoles}
           />
         </div>

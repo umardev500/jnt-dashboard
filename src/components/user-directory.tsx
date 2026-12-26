@@ -18,7 +18,7 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import toast, { Toaster } from 'react-hot-toast'
+import toast from 'react-hot-toast'
 import type { Role } from '../types/role'
 import type { DirectoryUser, UserResponse } from '../types/user'
 import { getRoles } from '../server/roles'
@@ -298,18 +298,6 @@ export function UserDirectoryView({
       className="panel activity-panel user-directory-panel"
       aria-label="User directory"
     >
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          duration: 3000,
-          style: {
-            borderRadius: '12px',
-            background: '#252938',
-            color: '#fff',
-            boxShadow: '0 8px 28px #171a2b26',
-          },
-        }}
-      />
       <div className="panel-header user-directory-header">
         <div className="history-records-heading">
           <div>

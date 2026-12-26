@@ -6,6 +6,7 @@ import {
   useRouterState,
 } from '@tanstack/react-router'
 import { Workspace } from '../components/workspace'
+import { PersistentToaster } from '../components/persistent-toaster'
 import { themeInitialization } from '../components/theme-toggle'
 
 import appCss from '../styles.css?url'
@@ -49,12 +50,17 @@ function RootLayout() {
   const isLogin = useRouterState({
     select: (state) => state.location.pathname === '/login',
   })
-  return isLogin ? (
-    <Outlet />
-  ) : (
-    <Workspace>
-      <Outlet />
-    </Workspace>
+  return (
+    <>
+      {isLogin ? (
+        <Outlet />
+      ) : (
+        <Workspace>
+          <Outlet />
+        </Workspace>
+      )}
+      <PersistentToaster />
+    </>
   )
 }
 

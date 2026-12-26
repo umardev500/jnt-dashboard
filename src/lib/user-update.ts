@@ -12,4 +12,12 @@ export const userUpdateSchema = z.object({
   remove_role_ids: z.array(z.number().int().positive()),
 })
 
+export const userUpdateFormSchema = userUpdateSchema
+  .extend({
+    role_ids: z
+      .array(z.number().int().positive())
+      .min(1, 'Keep at least one role assigned.'),
+  })
+  .transform(({ role_ids: _roleIds, ...update }) => update)
+
 export type UserUpdateInput = z.infer<typeof userUpdateSchema>
