@@ -465,6 +465,11 @@ export function RbacManagement({ data }: { data: RbacData }) {
         ) : view === 'features' ? (
           filteredFeatures.length ? (
             <div className="rbac-feature-list" role="tabpanel">
+              <div className="rbac-feature-list-head" aria-hidden="true">
+                <span>Feature</span>
+                <span>Permissions</span>
+                <span>Status</span>
+              </div>
               {filteredFeatures.map((feature) => {
                 const pending = pendingFeatureId === feature.id
                 return (
@@ -477,24 +482,6 @@ export function RbacManagement({ data }: { data: RbacData }) {
                         <strong>{feature.name}</strong>
                         <small>{feature.description || 'No description provided'}</small>
                       </div>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={feature.enabled}
-                        aria-label={`${feature.enabled ? 'Disable' : 'Enable'} ${feature.name}`}
-                        className={`rbac-feature-switch${feature.enabled ? ' enabled' : ''}`}
-                        disabled={pendingFeatureId !== null}
-                        onClick={() => void toggleFeature(feature)}
-                      >
-                        <span className="rbac-switch-track">
-                          {pending && isRefreshingFeature ? (
-                            <span className="activity-refresh-spinner" aria-hidden="true" />
-                          ) : (
-                            <span />
-                          )}
-                        </span>
-                        <span>{feature.enabled ? 'Enabled' : 'Disabled'}</span>
-                      </button>
                     </div>
                     <div className="rbac-feature-permissions">
                       {(feature.permissions ?? []).map((permission) => (
@@ -510,6 +497,24 @@ export function RbacManagement({ data }: { data: RbacData }) {
                         <small>No permissions in this feature.</small>
                       )}
                     </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={feature.enabled}
+                      aria-label={`${feature.enabled ? 'Disable' : 'Enable'} ${feature.name}`}
+                      className={`rbac-feature-switch${feature.enabled ? ' enabled' : ''}`}
+                      disabled={pendingFeatureId !== null}
+                      onClick={() => void toggleFeature(feature)}
+                    >
+                      <span className="rbac-switch-track">
+                        {pending && isRefreshingFeature ? (
+                          <span className="activity-refresh-spinner" aria-hidden="true" />
+                        ) : (
+                          <span />
+                        )}
+                      </span>
+                      <span>{feature.enabled ? 'Enabled' : 'Disabled'}</span>
+                    </button>
                   </article>
                 )
               })}
@@ -519,25 +524,40 @@ export function RbacManagement({ data }: { data: RbacData }) {
           )
         ) : filteredPermissions.length ? (
           <div className="rbac-permission-list" role="tabpanel">
+            <div className="rbac-permission-list-head" aria-hidden="true">
+              <span>Permission</span>
+              <span>Feature</span>
+              <span>Assigned roles</span>
+            </div>
             {filteredPermissions.map(({ permission, features: assignedFeatures, roles: assignedRoles }) => (
               <article className="rbac-permission-card" key={permission.id}>
-                <span className="rbac-permission-icon">
-                  <KeyIcon aria-hidden="true" />
-                </span>
-                <div className="rbac-permission-copy">
-                  <strong>{permission.name}</strong>
-                  <p>{permission.description || 'No description provided'}</p>
+                <div className="rbac-permission-primary">
+                  <span className="rbac-permission-icon">
+                    <KeyIcon aria-hidden="true" />
+                  </span>
+                  <div className="rbac-permission-copy">
+                    <strong>{permission.name}</strong>
+                    <p>{permission.description || 'No description provided'}</p>
+                  </div>
+                </div>
+                <div className="rbac-permission-cell">
+                  <small className="rbac-permission-cell-label">Feature</small>
                   <div className="rbac-permission-groups">
-                    {assignedFeatures.map((feature) => (
+                    {assignedFeatures.length ? assignedFeatures.map((feature) => (
                       <span className="rbac-feature-badge" key={`feature-${feature.id}`}>
                         {feature.name}
                       </span>
-                    ))}
-                    {assignedRoles.map((role) => (
+                    )) : <span className="rbac-permission-unassigned">—</span>}
+                  </div>
+                </div>
+                <div className="rbac-permission-cell">
+                  <small className="rbac-permission-cell-label">Assigned roles</small>
+                  <div className="rbac-permission-groups">
+                    {assignedRoles.length ? assignedRoles.map((role) => (
                       <span className="role-badge" key={`role-${role.id}`}>
                         {role.name}
                       </span>
-                    ))}
+                    )) : <span className="rbac-permission-unassigned">No roles</span>}
                   </div>
                 </div>
               </article>

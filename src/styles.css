@@ -1306,13 +1306,41 @@ tbody tr:hover {
   border-radius: 11px;
   background: #fff;
 }
+.rbac-feature-list-head {
+  display: grid;
+  grid-template-columns: minmax(230px, 290px) minmax(0, 1fr) 112px;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px 2px;
+  color: #7b8498;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.rbac-feature-card {
+  display: grid;
+  grid-template-columns: minmax(230px, 290px) minmax(0, 1fr) 112px;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 10px 12px;
+}
 .rbac-feature-heading {
   display: flex;
+  min-width: 0;
   align-items: center;
-  gap: 11px;
+  gap: 9px;
 }
 .rbac-feature-heading .rbac-role-copy {
   flex: 1;
+  min-width: 0;
+}
+.rbac-feature-heading .rbac-role-copy strong {
+  font-size: 12px;
+}
+.rbac-feature-heading .rbac-role-copy small {
+  font-size: 10px;
 }
 .rbac-feature-switch {
   display: inline-flex;
@@ -1326,6 +1354,7 @@ tbody tr:hover {
   color: #687185;
   font-size: 12px;
   font-weight: 500;
+  justify-self: end;
 }
 .rbac-feature-switch:hover:not(:disabled) {
   background: #f5f3ff;
@@ -1365,7 +1394,8 @@ tbody tr:hover {
   gap: 6px;
 }
 .rbac-feature-permissions {
-  margin: 12px 0 0 47px;
+  min-width: 0;
+  margin: 0;
 }
 .rbac-permission-chip,
 .rbac-feature-badge {
@@ -1385,6 +1415,61 @@ tbody tr:hover {
   display: flex;
   align-items: flex-start;
   gap: 12px;
+}
+.rbac-permission-list-head {
+  display: grid;
+  grid-template-columns: minmax(230px, 1fr) minmax(160px, 0.7fr) minmax(220px, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px 2px;
+  color: #7b8498;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.rbac-permission-card {
+  display: grid;
+  grid-template-columns: minmax(230px, 1fr) minmax(160px, 0.7fr) minmax(220px, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 9px 12px;
+}
+.rbac-permission-primary {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+.rbac-permission-primary .rbac-permission-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+.rbac-permission-copy {
+  min-width: 0;
+}
+.rbac-permission-copy > strong {
+  font-size: 12px;
+}
+.rbac-permission-copy > p {
+  margin: 2px 0 0;
+  font-size: 10px;
+  line-height: 1.35;
+}
+.rbac-permission-cell {
+  min-width: 0;
+}
+.rbac-permission-cell .rbac-permission-groups {
+  align-items: center;
+}
+.rbac-permission-cell-label {
+  display: none;
+}
+.rbac-permission-unassigned {
+  color: #7b8498;
+  font-size: 11px;
 }
 .rbac-permission-copy {
   min-width: 0;
@@ -1708,6 +1793,18 @@ tbody tr:hover {
 [data-theme='dark'] .rbac-role-detail-title span {
   color: #a4acc0;
 }
+[data-theme='dark'] .rbac-feature-list-head {
+  color: #929bb0;
+}
+[data-theme='dark'] .rbac-permission-list-head {
+  color: #929bb0;
+}
+[data-theme='dark'] .rbac-permission-unassigned {
+  color: #a4acc0;
+}
+[data-theme='dark'] .rbac-permission-cell-label {
+  color: #929bb0;
+}
 [data-theme='dark'] .rbac-role-copy strong,
 [data-theme='dark'] .rbac-permission-copy > strong {
   color: #e6e8f1;
@@ -1796,6 +1893,16 @@ tbody tr:hover {
   .rbac-role-nav {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .rbac-feature-list-head,
+  .rbac-feature-card {
+    grid-template-columns: minmax(190px, 240px) minmax(0, 1fr) 100px;
+    gap: 10px;
+  }
+  .rbac-permission-list-head,
+  .rbac-permission-card {
+    grid-template-columns: minmax(190px, 1fr) minmax(130px, 0.7fr) minmax(170px, 1fr);
+    gap: 10px;
+  }
 }
 @media (max-width: 720px) {
   .rbac-toolbar {
@@ -1830,6 +1937,44 @@ tbody tr:hover {
   .rbac-role-nav {
     grid-template-columns: 1fr;
   }
+  .rbac-feature-list-head {
+    display: none;
+  }
+  .rbac-feature-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 8px 10px;
+  }
+  .rbac-feature-heading {
+    grid-column: 1;
+  }
+  .rbac-feature-permissions {
+    grid-column: 1 / -1;
+  }
+  .rbac-feature-switch {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .rbac-permission-list-head {
+    display: none;
+  }
+  .rbac-permission-card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 10px 12px;
+  }
+  .rbac-permission-primary {
+    grid-column: 1 / -1;
+  }
+  .rbac-permission-cell-label {
+    display: block;
+    margin-bottom: 5px;
+    color: #7b8498;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
   .rbac-role > summary {
     gap: 7px;
     padding-inline: 9px;
@@ -1853,6 +1998,14 @@ tbody tr:hover {
   .rbac-permission-row {
     grid-template-columns: minmax(82px, 0.55fr) minmax(0, 1.45fr);
     gap: 9px;
+  }
+}
+@media (max-width: 480px) {
+  .rbac-permission-card {
+    grid-template-columns: 1fr;
+  }
+  .rbac-permission-primary {
+    grid-column: 1;
   }
 }
 
