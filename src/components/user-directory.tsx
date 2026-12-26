@@ -404,15 +404,36 @@ export function UserDirectoryView({
           </tbody>
         </table>
         {table.getRowModel().rows.length === 0 && (
-          <div className="user-table-empty">
-            <strong>No users found</strong>
-            <span>
+          <div className="user-table-empty activity-empty-state" role="status">
+            <div className="activity-empty-art" aria-hidden="true">
+              <span className="activity-empty-orbit" />
+              <svg viewBox="0 0 88 72" fill="none">
+                <rect x="14" y="9" width="52" height="54" rx="10" />
+                <path d="M27 25h25M27 35h18M27 45h12" />
+                <circle cx="62" cy="49" r="13" />
+                <path d="m71 58 8 8" />
+              </svg>
+              <span className="activity-empty-spark activity-empty-spark-one">
+                ✦
+              </span>
+              <span className="activity-empty-spark activity-empty-spark-two">
+                ·
+              </span>
+            </div>
+            <h3>
               {query
-                ? 'Try a different search.'
+                ? 'No users found'
                 : showDeleted
-                  ? 'There are no deleted users to show.'
-                  : 'The directory is currently empty.'}
-            </span>
+                  ? 'No deleted users'
+                  : 'No users yet'}
+            </h3>
+            <p>
+              {query
+                ? 'Try a different search or clear the current query.'
+                : showDeleted
+                  ? 'Deleted users will appear here.'
+                  : 'Add a user to start building the directory.'}
+            </p>
             {query && (
               <button type="button" onClick={() => setQuery('')}>
                 Clear search
