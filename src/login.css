@@ -161,12 +161,57 @@
   color: var(--login-ink);
   font-size: 15px;
   font-weight: 400;
+  box-shadow: 0 1px 2px #20283b0a;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+.login-form input:focus {
+  border-color: #7868d8;
+  outline: none;
+  box-shadow:
+    0 0 0 3px #7564d026,
+    0 2px 5px #20283b12;
+}
+.login-password-field {
+  position: relative;
+  display: block;
+}
+.login-password-field input {
+  padding-right: 48px;
+}
+.login-form .login-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  display: grid;
+  width: 34px;
+  min-height: 34px;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--login-muted);
+  transform: translateY(-50%);
+}
+.login-form .login-password-toggle:hover {
+  background: #f1efff;
+  color: #5143b8;
+}
+.login-form .login-password-toggle:disabled {
+  cursor: not-allowed;
+}
+.login-password-toggle svg {
+  width: 19px;
+  height: 19px;
 }
 .login-form input::placeholder {
   color: var(--login-muted);
   opacity: 0.8;
 }
-.login-form button {
+.login-form > button[type='submit'] {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -179,14 +224,14 @@
   font-size: 15px;
   font-weight: 600;
 }
-.login-form button:hover {
+.login-form > button[type='submit']:hover {
   background: #40349f;
 }
-.login-form button:disabled {
+.login-form > button[type='submit']:disabled {
   opacity: 0.8;
   cursor: wait;
 }
-.login-form button svg {
+.login-form > button[type='submit'] svg {
   width: 18px;
   height: 18px;
 }
@@ -230,6 +275,19 @@
   --login-field: #202535;
 }
 [data-theme='dark'] .login-eyebrow {
+  color: #c3b9ff;
+}
+[data-theme='dark'] .login-form input {
+  box-shadow: 0 1px 2px #00000020;
+}
+[data-theme='dark'] .login-form input:focus {
+  border-color: #a99bff;
+  box-shadow:
+    0 0 0 3px #a99bff2b,
+    0 2px 5px #00000030;
+}
+[data-theme='dark'] .login-form .login-password-toggle:hover {
+  background: #332b51;
   color: #c3b9ff;
 }
 @media (max-width: 760px) {

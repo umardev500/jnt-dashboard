@@ -1,6 +1,8 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
   ArrowRightIcon,
+  EyeIcon,
+  EyeSlashIcon,
   RectangleGroupIcon,
 } from '@heroicons/react/24/outline'
 import { useState } from 'react'
@@ -79,6 +81,7 @@ function OperationsIllustration() {
 function LoginPage() {
   const navigate = useNavigate()
   const [submitting, setSubmitting] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   return (
     <main className="login-page">
       <section className="login-story" aria-label="JNT Console">
@@ -143,7 +146,9 @@ function LoginPage() {
                   300 - (performance.now() - startedAt),
                 )
                 if (remaining)
-                  await new Promise((resolve) => window.setTimeout(resolve, remaining))
+                  await new Promise((resolve) =>
+                    window.setTimeout(resolve, remaining),
+                  )
                 setSubmitting(false)
               }
             }}
@@ -160,14 +165,28 @@ function LoginPage() {
             </label>
             <label>
               Password
-              <input
-                name="password"
-                type="password"
-                placeholder="Enter your password"
-                autoComplete="current-password"
-                required
-                disabled={submitting}
-              />
+              <span className="login-password-field">
+                <input
+                  id="login-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  required
+                  disabled={submitting}
+                />
+                <button
+                  type="button"
+                  className="login-password-toggle"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-controls="login-password"
+                  aria-pressed={showPassword}
+                  disabled={submitting}
+                  onClick={() => setShowPassword((visible) => !visible)}
+                >
+                  {showPassword ? <EyeSlashIcon /> : <EyeIcon />}
+                </button>
+              </span>
             </label>
             <button type="submit" disabled={submitting} aria-busy={submitting}>
               {submitting ? (
@@ -176,7 +195,9 @@ function LoginPage() {
                   Signing in…
                 </>
               ) : (
-                <>Sign in <ArrowRightIcon /></>
+                <>
+                  Sign in <ArrowRightIcon />
+                </>
               )}
             </button>
           </form>
