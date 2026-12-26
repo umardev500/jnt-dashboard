@@ -54,36 +54,55 @@ export function UserEditDialog({
       </div>
       <form
         className="scanner-edit-form"
-        onSubmit={(event) => event.preventDefault()}
+        onSubmit={(event) => {
+          event.preventDefault()
+          const formData = new FormData(event.currentTarget)
+          const age = String(formData.get('age') ?? '').trim()
+          console.log('User update form data:', {
+            name: String(formData.get('name') ?? '').trim(),
+            username: String(formData.get('username') ?? '').trim(),
+            email: String(formData.get('email') ?? '').trim(),
+            phone: String(formData.get('phone') ?? '').trim(),
+            job_title: String(formData.get('job_title') ?? '').trim(),
+            age: age ? Number(age) : null,
+            bio: String(formData.get('bio') ?? '').trim(),
+            role_ids: selectedRoles,
+          })
+        }}
       >
         <div className="scanner-edit-grid user-edit-grid">
           <label>
             Name
-            <input defaultValue={user.name} />
+            <input name="name" defaultValue={user.name} />
           </label>
           <label>
             Username
-            <input defaultValue={user.username} />
+            <input name="username" defaultValue={user.username} />
           </label>
           <label>
             Email
-            <input type="email" defaultValue={user.email} />
+            <input name="email" type="email" defaultValue={user.email} />
           </label>
           <label>
             Phone
-            <input defaultValue={user.phone} />
+            <input name="phone" defaultValue={user.phone} />
           </label>
           <label>
             Job title
-            <input defaultValue={user.job_title} />
+            <input name="job_title" defaultValue={user.job_title} />
           </label>
           <label>
             Age
-            <input type="number" min={1} defaultValue={user.age ?? ''} />
+            <input
+              name="age"
+              type="number"
+              min={1}
+              defaultValue={user.age ?? ''}
+            />
           </label>
           <label>
             Bio
-            <textarea rows={3} defaultValue={user.bio} />
+            <textarea name="bio" rows={3} defaultValue={user.bio} />
           </label>
           <ChipSelect
             id="edit-user-role-input"
@@ -96,7 +115,7 @@ export function UserEditDialog({
         </div>
         <div className="user-edit-notice" role="note">
           <InformationCircleIcon aria-hidden="true" />
-          <span>Editing is a preview. Changes can’t be saved yet.</span>
+          <span>Saving is not connected yet. Submit to log the form data.</span>
         </div>
         <div className="scanner-edit-actions">
           <button
@@ -109,8 +128,6 @@ export function UserEditDialog({
           <button
             type="submit"
             className="scanner-save-button"
-            disabled
-            title="User update API is not connected yet"
           >
             Save changes
           </button>
