@@ -3,17 +3,29 @@ import {
   Outlet,
   Scripts,
   createRootRoute,
+  redirect,
   useRouterState,
 } from '@tanstack/react-router'
 import { Workspace } from '../components/workspace'
 import { PersistentToaster } from '../components/persistent-toaster'
 import { themeInitialization } from '../components/theme-toggle'
+import { hasLoginSession } from '../server/auth'
 
 import appCss from '../styles.css?url'
 import loginCss from '../login.css?url'
 import userFormCss from '../user-form.css?url'
 
 export const Route = createRootRoute({
+  beforeLoad: async ({ location }) => {
+    const hasSession = await hasLoginSession()
+    if (location.pathname === '/login') {
+      if (hasSession) throw redirect({ to: '/' })
+      return
+    }
+    if (!hasSession) {
+      throw redirect({ to: '/login' })
+    }
+  },
   head: () => ({
     meta: [
       {

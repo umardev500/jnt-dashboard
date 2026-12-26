@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import type { Role, RoleResponse } from '../types/role'
+import { getAuthToken } from './auth'
 
 const ROLE_CACHE_TTL_MS = 5 * 60 * 1000
 let cachedRoles: { items: Role[]; expiresAt: number } | undefined
@@ -23,7 +24,7 @@ async function fetchAllRoles(): Promise<Role[]> {
     const response = await fetch(url, {
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${process.env.API_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
     })
     if (!response.ok) {

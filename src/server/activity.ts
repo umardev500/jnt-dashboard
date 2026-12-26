@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { RecentActivityItem } from '../types/overview'
 import { toActivityItem } from '../types/activity'
 import type { ActivityApiResponse } from '../types/activity'
+import { getAuthToken } from './auth'
 
 function normalizeActivity(
   data: ActivityApiResponse | RecentActivityItem[],
@@ -107,7 +108,7 @@ export const getScannerHistory = createServerFn({ method: 'GET' })
     const response = await fetch(url, {
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${process.env.API_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
     })
     if (!response.ok) {

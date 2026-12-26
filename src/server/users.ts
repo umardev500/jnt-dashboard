@@ -7,6 +7,7 @@ import type { UserUpdateInput } from '../lib/user-update'
 import { userQuerySchema } from '../lib/user-query'
 import type { UserQuery } from '../lib/user-query'
 import type { UserResponse } from '../types/user'
+import { getAuthToken } from './auth'
 
 export const getUsers = createServerFn({ method: 'GET' })
   .validator((input: UserQuery | undefined) =>
@@ -27,7 +28,7 @@ export const getUsers = createServerFn({ method: 'GET' })
     const response = await fetch(url, {
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${process.env.API_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
     })
     if (!response.ok) {
@@ -48,7 +49,7 @@ export const deleteUser = createServerFn({ method: 'POST' })
       method: 'DELETE',
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${process.env.API_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
     })
     if (!response.ok) throw new Error('Failed to delete user')
@@ -66,7 +67,7 @@ export const restoreUser = createServerFn({ method: 'POST' })
         method: 'PATCH',
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${process.env.API_TOKEN}`,
+          Authorization: `Bearer ${getAuthToken()}`,
         },
       },
     )
@@ -85,7 +86,7 @@ export const hardDeleteUser = createServerFn({ method: 'POST' })
         method: 'DELETE',
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${process.env.API_TOKEN}`,
+          Authorization: `Bearer ${getAuthToken()}`,
         },
       },
     )
@@ -108,7 +109,7 @@ export const updateUser = createServerFn({ method: 'POST' })
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${process.env.API_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       body: JSON.stringify(fields),
     })
@@ -132,7 +133,7 @@ export const createUser = createServerFn({ method: 'POST' })
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${process.env.API_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       body: JSON.stringify(data),
     })

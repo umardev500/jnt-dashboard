@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { scannerQuerySchema } from '../lib/scanner-query'
 import type { ScannerQuery } from '../lib/scanner-query'
 import type { Scanner, ScannerResponse } from '../types/scanner'
+import { getAuthToken } from './auth'
 
 export const getScanners = createServerFn({ method: 'GET' })
   .validator((input: ScannerQuery | undefined) =>
@@ -23,7 +24,7 @@ export const getScanners = createServerFn({ method: 'GET' })
     const response = await fetch(url, {
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${process.env.API_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
     })
     if (!response.ok) throw new Error('Failed to fetch scanners')
@@ -52,7 +53,7 @@ export const updateScannerStatus = createServerFn({ method: 'POST' })
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${process.env.API_TOKEN}`,
+          Authorization: `Bearer ${getAuthToken()}`,
         },
         body: JSON.stringify({ status: data.status }),
       },
@@ -70,7 +71,7 @@ export const deleteScanner = createServerFn({ method: 'POST' })
       method: 'DELETE',
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${process.env.API_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
     })
     if (!response.ok) throw new Error('Failed to delete scanner')
@@ -103,7 +104,7 @@ export const updateScanner = createServerFn({ method: 'POST' })
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${process.env.API_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       body: JSON.stringify(fields),
     })
@@ -122,7 +123,7 @@ export const restoreScanner = createServerFn({ method: 'POST' })
         method: 'PATCH',
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${process.env.API_TOKEN}`,
+          Authorization: `Bearer ${getAuthToken()}`,
         },
       },
     )
@@ -139,7 +140,7 @@ export const hardDeleteScanner = createServerFn({ method: 'POST' })
       new URL(`/api/scanners/${data.id}/hard`, baseUrl),
       {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${process.env.API_TOKEN}` },
+        headers: { Authorization: `Bearer ${getAuthToken()}` },
       },
     )
     if (!response.ok) throw new Error('Failed to permanently delete scanner')
@@ -168,7 +169,7 @@ export const startScannerMaintenance = createServerFn({ method: 'POST' })
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${process.env.API_TOKEN}`,
+          Authorization: `Bearer ${getAuthToken()}`,
         },
         body: JSON.stringify({ issue: data.issue }),
       },
@@ -187,7 +188,7 @@ async function fetchScanner(id: number): Promise<Scanner> {
   const response = await fetch(new URL(`/api/scanners/${id}`, baseUrl), {
     headers: {
       Accept: 'application/json',
-      Authorization: `Bearer ${process.env.API_TOKEN}`,
+      Authorization: `Bearer ${getAuthToken()}`,
     },
   })
   if (!response.ok) throw new Error('Failed to load scanner')

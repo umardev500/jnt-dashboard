@@ -182,9 +182,27 @@
 .login-form button:hover {
   background: #40349f;
 }
+.login-form button:disabled {
+  opacity: 0.8;
+  cursor: wait;
+}
 .login-form button svg {
   width: 18px;
   height: 18px;
+}
+.login-button-spinner {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: login-spinner 650ms linear infinite;
+}
+@keyframes login-spinner {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .login-notice {
   margin: 0;

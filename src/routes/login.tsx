@@ -1,10 +1,12 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
   ArrowRightIcon,
   RectangleGroupIcon,
 } from '@heroicons/react/24/outline'
 import { useState } from 'react'
+import toast from 'react-hot-toast'
 import { ThemeToggle } from '../components/theme-toggle'
+import { login } from '../server/auth'
 
 export const Route = createFileRoute('/login')({
   component: LoginPage,
@@ -75,7 +77,8 @@ function OperationsIllustration() {
 }
 
 function LoginPage() {
-  const [previewNotice, setPreviewNotice] = useState(false)
+  const navigate = useNavigate()
+  const [submitting, setSubmitting] = useState(false)
   return (
     <main className="login-page">
       <section className="login-story" aria-label="JNT Console">
@@ -119,36 +122,63 @@ function LoginPage() {
           </p>
           <form
             className="login-form"
-            onSubmit={(event) => {
+            onSubmit={async (event) => {
               event.preventDefault()
-              setPreviewNotice(true)
+              const formData = new FormData(event.currentTarget)
+              const username = String(formData.get('username') ?? '').trim()
+              const password = String(formData.get('password') ?? '')
+              const startedAt = performance.now()
+              setSubmitting(true)
+              try {
+                await login({ data: { username, password } })
+                toast.success('Signed in successfully')
+                await navigate({ to: '/' })
+              } catch (error) {
+                toast.error(
+                  error instanceof Error ? error.message : 'Sign in failed',
+                )
+              } finally {
+                const remaining = Math.max(
+                  0,
+                  300 - (performance.now() - startedAt),
+                )
+                if (remaining)
+                  await new Promise((resolve) => window.setTimeout(resolve, remaining))
+                setSubmitting(false)
+              }
             }}
           >
             <label>
               Username
               <input
+                name="username"
                 placeholder="Enter your username"
                 autoComplete="username"
                 required
+                disabled={submitting}
               />
             </label>
             <label>
               Password
               <input
+                name="password"
                 type="password"
                 placeholder="Enter your password"
                 autoComplete="current-password"
                 required
+                disabled={submitting}
               />
             </label>
-            <button type="submit">
-              Sign in <ArrowRightIcon />
+            <button type="submit" disabled={submitting} aria-busy={submitting}>
+              {submitting ? (
+                <>
+                  <span className="login-button-spinner" aria-hidden="true" />
+                  Signing in…
+                </>
+              ) : (
+                <>Sign in <ArrowRightIcon /></>
+              )}
             </button>
-            {previewNotice && (
-              <p className="login-notice" role="status">
-                This is a visual preview. Sign-in is not connected.
-              </p>
-            )}
           </form>
         </div>
         <div className="login-main-footer">
