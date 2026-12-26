@@ -1,7 +1,6 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import {
   ClockIcon,
-  KeyIcon,
   QrCodeIcon,
   RectangleGroupIcon,
   ShieldCheckIcon,
@@ -17,8 +16,7 @@ const navigation = [
   { label: 'History', path: '/activity', icon: ClockIcon },
   { label: 'Scanners', path: '/manage/scanners', icon: QrCodeIcon },
   { label: 'Users', path: '/manage/users', icon: UsersIcon },
-  { label: 'Roles', path: '/manage/roles', icon: ShieldCheckIcon },
-  { label: 'Permissions', path: '/manage/permissions', icon: KeyIcon },
+  { label: 'Roles & Permissions', path: '/manage/rbac', icon: ShieldCheckIcon },
 ] as const
 
 export function Workspace({ children }: { children: ReactNode }) {

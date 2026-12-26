@@ -14,8 +14,7 @@ import { Route as ActivityRouteImport } from './routes/activity'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as ProfileRouteImport } from './routes/profile'
-import { Route as ManagePermissionsRouteImport } from './routes/manage.permissions'
-import { Route as ManageRolesRouteImport } from './routes/manage.roles'
+import { Route as ManageRbacRouteImport } from './routes/manage.rbac'
 import { Route as ManageScannersRouteImport } from './routes/manage.scanners'
 import { Route as ManageUsersRouteImport } from './routes/manage.users'
 
@@ -44,14 +43,9 @@ const ProfileRoute = ProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ManagePermissionsRoute = ManagePermissionsRouteImport.update({
-  id: '/manage/permissions',
-  path: '/manage/permissions',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ManageRolesRoute = ManageRolesRouteImport.update({
-  id: '/manage/roles',
-  path: '/manage/roles',
+const ManageRbacRoute = ManageRbacRouteImport.update({
+  id: '/manage/rbac',
+  path: '/manage/rbac',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ManageScannersRoute = ManageScannersRouteImport.update({
@@ -71,8 +65,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/maintenance': typeof MaintenanceRoute
   '/profile': typeof ProfileRoute
-  '/manage/permissions': typeof ManagePermissionsRoute
-  '/manage/roles': typeof ManageRolesRoute
+  '/manage/rbac': typeof ManageRbacRoute
   '/manage/scanners': typeof ManageScannersRoute
   '/manage/users': typeof ManageUsersRoute
 }
@@ -82,8 +75,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/maintenance': typeof MaintenanceRoute
   '/profile': typeof ProfileRoute
-  '/manage/permissions': typeof ManagePermissionsRoute
-  '/manage/roles': typeof ManageRolesRoute
+  '/manage/rbac': typeof ManageRbacRoute
   '/manage/scanners': typeof ManageScannersRoute
   '/manage/users': typeof ManageUsersRoute
 }
@@ -94,8 +86,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/maintenance': typeof MaintenanceRoute
   '/profile': typeof ProfileRoute
-  '/manage/permissions': typeof ManagePermissionsRoute
-  '/manage/roles': typeof ManageRolesRoute
+  '/manage/rbac': typeof ManageRbacRoute
   '/manage/scanners': typeof ManageScannersRoute
   '/manage/users': typeof ManageUsersRoute
 }
@@ -107,8 +98,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/maintenance'
     | '/profile'
-    | '/manage/permissions'
-    | '/manage/roles'
+    | '/manage/rbac'
     | '/manage/scanners'
     | '/manage/users'
   fileRoutesByTo: FileRoutesByTo
@@ -118,8 +108,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/maintenance'
     | '/profile'
-    | '/manage/permissions'
-    | '/manage/roles'
+    | '/manage/rbac'
     | '/manage/scanners'
     | '/manage/users'
   id:
@@ -129,8 +118,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/maintenance'
     | '/profile'
-    | '/manage/permissions'
-    | '/manage/roles'
+    | '/manage/rbac'
     | '/manage/scanners'
     | '/manage/users'
   fileRoutesById: FileRoutesById
@@ -141,8 +129,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MaintenanceRoute: typeof MaintenanceRoute
   ProfileRoute: typeof ProfileRoute
-  ManagePermissionsRoute: typeof ManagePermissionsRoute
-  ManageRolesRoute: typeof ManageRolesRoute
+  ManageRbacRoute: typeof ManageRbacRoute
   ManageScannersRoute: typeof ManageScannersRoute
   ManageUsersRoute: typeof ManageUsersRoute
 }
@@ -184,18 +171,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/manage/permissions': {
-      id: '/manage/permissions'
-      path: '/manage/permissions'
-      fullPath: '/manage/permissions'
-      preLoaderRoute: typeof ManagePermissionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/manage/roles': {
-      id: '/manage/roles'
-      path: '/manage/roles'
-      fullPath: '/manage/roles'
-      preLoaderRoute: typeof ManageRolesRouteImport
+    '/manage/rbac': {
+      id: '/manage/rbac'
+      path: '/manage/rbac'
+      fullPath: '/manage/rbac'
+      preLoaderRoute: typeof ManageRbacRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/manage/scanners': {
@@ -221,8 +201,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MaintenanceRoute: MaintenanceRoute,
   ProfileRoute: ProfileRoute,
-  ManagePermissionsRoute: ManagePermissionsRoute,
-  ManageRolesRoute: ManageRolesRoute,
+  ManageRbacRoute: ManageRbacRoute,
   ManageScannersRoute: ManageScannersRoute,
   ManageUsersRoute: ManageUsersRoute,
 }

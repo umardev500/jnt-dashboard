@@ -7,13 +7,11 @@ import {
 import { useState } from 'react'
 import type { OverviewResponse } from '../types/overview'
 
-type Section = 'scanners' | 'users' | 'roles' | 'permissions'
+type Section = 'scanners' | 'users'
 
 const descriptions: Record<Section, string> = {
   scanners: 'Browse scanners seen in recent checkout activity.',
   users: 'Browse users seen in recent checkout activity.',
-  roles: 'View the roles area of your workspace.',
-  permissions: 'View the permissions area of your workspace.',
 }
 
 export function ManagementView({

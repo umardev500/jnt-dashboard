@@ -1,4 +1,4 @@
-import { createServerFn } from '@tanstack/react-start'
+import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import type { Role, RoleResponse } from '../types/role'
 import { getAuthToken } from './auth'
 
@@ -60,4 +60,9 @@ export const getRoles = createServerFn({ method: 'GET' }).handler(async () => {
   } finally {
     rolesRequest = undefined
   }
+})
+
+export const invalidateRoleOptionsCache = createServerOnlyFn(() => {
+  cachedRoles = undefined
+  rolesRequest = undefined
 })
