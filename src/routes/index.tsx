@@ -82,7 +82,11 @@ function Overview() {
           onClick={refresh}
           disabled={refreshing}
         >
-          <ArrowPathIcon className={refreshing ? 'spinning' : ''} />
+          {refreshing ? (
+            <span className="activity-refresh-spinner" aria-hidden="true" />
+          ) : (
+            <ArrowPathIcon aria-hidden="true" />
+          )}
           {refreshing ? 'Refreshing' : 'Refresh'}
         </button>
       </div>
