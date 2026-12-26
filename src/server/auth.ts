@@ -10,9 +10,48 @@ const loginInputSchema = z.object({
 
 const tokenResponseSchema = z.object({
   access_token: z.string().min(1),
+  refresh_token: z.string().min(1),
   token_type: z.string().min(1),
   expires_at: z.string().datetime({ offset: true }),
 })
+
+const ACCESS_TOKEN_REFRESH_MARGIN_MS = 30_000
+
+function setTokenCookies(token: TokenResponse, maxAge: number) {
+  const sharedOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax' as const,
+    path: '/',
+  }
+  const expiresAt = new Date(token.expires_at)
+  setCookie('jnt_access_token', token.access_token, {
+    ...sharedOptions,
+    maxAge,
+    expires: expiresAt,
+  })
+  // Keep the refresh token in a session cookie; the API owns its validity.
+  setCookie('jnt_refresh_token', token.refresh_token, sharedOptions)
+  setCookie('jnt_access_expires_at', token.expires_at, {
+    ...sharedOptions,
+    maxAge,
+    expires: expiresAt,
+  })
+}
+
+function clearTokenCookies() {
+  const options = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax' as const,
+    path: '/',
+    maxAge: 0,
+    expires: new Date(0),
+  }
+  setCookie('jnt_access_token', '', options)
+  setCookie('jnt_refresh_token', '', options)
+  setCookie('jnt_access_expires_at', '', options)
+}
 
 export const login = createServerFn({ method: 'POST' })
   .validator((input: LoginInput) => loginInputSchema.parse(input))
@@ -38,40 +77,72 @@ export const login = createServerFn({ method: 'POST' })
     }
 
     const token: TokenResponse = tokenResponseSchema.parse(await response.json())
-    const expiresAt = new Date(token.expires_at)
-    const maxAge = Math.floor((expiresAt.getTime() - Date.now()) / 1000)
+    const maxAge = Math.floor(
+      (new Date(token.expires_at).getTime() - Date.now()) / 1000,
+    )
     if (maxAge <= 0) throw new Error('The server returned an expired login token.')
 
-    setCookie('jnt_access_token', token.access_token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge,
-      expires: expiresAt,
-    })
+    setTokenCookies(token, maxAge)
 
     return { token_type: token.token_type, expires_at: token.expires_at }
   })
 
-export const hasLoginSession = createServerFn({ method: 'GET' }).handler(() =>
-  Boolean(getCookie('jnt_access_token')),
+export const hasLoginSession = createServerFn({ method: 'GET' }).handler(
+  async () => {
+    try {
+      await getAuthToken()
+      return true
+    } catch {
+      return false
+    }
+  },
 )
 
 export const logout = createServerFn({ method: 'POST' }).handler(() => {
-  setCookie('jnt_access_token', '', {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 0,
-    expires: new Date(0),
-  })
+  clearTokenCookies()
   return { success: true }
 })
 
-export const getAuthToken = createServerOnlyFn(() => {
+export const getAuthToken = createServerOnlyFn(async () => {
   const token = getCookie('jnt_access_token')
-  if (!token) throw new Error('Not authenticated. Please sign in again.')
-  return token
+  const refreshToken = getCookie('jnt_refresh_token')
+  const expiresAt = getCookie('jnt_access_expires_at')
+  const expiresSoon =
+    !expiresAt ||
+    new Date(expiresAt).getTime() <=
+      Date.now() + ACCESS_TOKEN_REFRESH_MARGIN_MS
+
+  if (token && !expiresSoon) return token
+  if (!refreshToken) {
+    clearTokenCookies()
+    throw new Error('Your session expired. Please sign in again.')
+  }
+
+  const baseUrl = process.env.BASE_URL
+  if (!baseUrl) throw new Error('BASE_URL is not configured')
+  const response = await fetch(new URL('/api/auth/refresh', baseUrl), {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ refresh_token: refreshToken }),
+  })
+  if (!response.ok) {
+    clearTokenCookies()
+    throw new Error('Your session expired. Please sign in again.')
+  }
+
+  const refreshedToken: TokenResponse = tokenResponseSchema.parse(
+    await response.json(),
+  )
+  const maxAge = Math.floor(
+    (new Date(refreshedToken.expires_at).getTime() - Date.now()) / 1000,
+  )
+  if (maxAge <= 0) {
+    clearTokenCookies()
+    throw new Error('The server returned an expired access token.')
+  }
+  setTokenCookies(refreshedToken, maxAge)
+  return refreshedToken.access_token
 })

@@ -24,7 +24,7 @@ async function fetchAllRoles(): Promise<Role[]> {
     const response = await fetch(url, {
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${getAuthToken()}`,
+        Authorization: `Bearer ${await getAuthToken()}`,
       },
     })
     if (!response.ok) {

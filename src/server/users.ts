@@ -28,7 +28,7 @@ export const getUsers = createServerFn({ method: 'GET' })
     const response = await fetch(url, {
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${getAuthToken()}`,
+        Authorization: `Bearer ${await getAuthToken()}`,
       },
     })
     if (!response.ok) {
@@ -49,7 +49,7 @@ export const deleteUser = createServerFn({ method: 'POST' })
       method: 'DELETE',
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${getAuthToken()}`,
+        Authorization: `Bearer ${await getAuthToken()}`,
       },
     })
     if (!response.ok) throw new Error('Failed to delete user')
@@ -67,7 +67,7 @@ export const restoreUser = createServerFn({ method: 'POST' })
         method: 'PATCH',
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${getAuthToken()}`,
+          Authorization: `Bearer ${await getAuthToken()}`,
         },
       },
     )
@@ -86,7 +86,7 @@ export const hardDeleteUser = createServerFn({ method: 'POST' })
         method: 'DELETE',
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${getAuthToken()}`,
+          Authorization: `Bearer ${await getAuthToken()}`,
         },
       },
     )
@@ -109,7 +109,7 @@ export const updateUser = createServerFn({ method: 'POST' })
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${getAuthToken()}`,
+        Authorization: `Bearer ${await getAuthToken()}`,
       },
       body: JSON.stringify(fields),
     })
@@ -133,7 +133,7 @@ export const createUser = createServerFn({ method: 'POST' })
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${getAuthToken()}`,
+        Authorization: `Bearer ${await getAuthToken()}`,
       },
       body: JSON.stringify(data),
     })

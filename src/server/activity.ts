@@ -108,7 +108,7 @@ export const getScannerHistory = createServerFn({ method: 'GET' })
     const response = await fetch(url, {
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${getAuthToken()}`,
+        Authorization: `Bearer ${await getAuthToken()}`,
       },
     })
     if (!response.ok) {
