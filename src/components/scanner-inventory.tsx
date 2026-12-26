@@ -19,7 +19,7 @@ import type { Scanner, ScannerResponse, ScannerStatus } from '../types/scanner'
 import { scannerStatuses } from '../types/scanner'
 import { ScannerEditDialog } from './scanner-edit-dialog'
 import { ScannerStatusDialog } from './scanner-status-dialog'
-import toast, { Toaster } from 'react-hot-toast'
+import toast from 'react-hot-toast'
 import {
   deleteScanner,
   hardDeleteScanner,
@@ -97,18 +97,6 @@ export function ScannerInventory({
   })
   return (
     <section className="panel activity-panel scanner-inventory-panel">
-      <Toaster
-        position="bottom-right"
-        toastOptions={{
-          duration: 3000,
-          style: {
-            borderRadius: '12px',
-            background: '#252938',
-            color: '#fff',
-            boxShadow: '0 8px 28px #171a2b26',
-          },
-        }}
-      />
       <div className="panel-header scanner-inventory-header">
         <div>
           <h2>Scanner inventory</h2>
