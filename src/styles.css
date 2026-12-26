@@ -962,6 +962,95 @@ tbody tr:hover {
 .rbac-panel {
   overflow: hidden;
 }
+.rbac-role-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.rbac-role-browser {
+  display: grid;
+  grid-template-columns: minmax(230px, 270px) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 12px 16px 16px;
+}
+.rbac-role-nav {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.rbac-role-nav-item {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  text-align: left;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.rbac-role-nav-item:hover {
+  background: #f7f6fb;
+}
+.rbac-role-nav-item.selected {
+  border-color: #d9d2ff;
+  background: #f2efff;
+}
+.rbac-role-nav-item .rbac-role-copy strong {
+  font-size: 12px;
+}
+.rbac-role-nav-item .rbac-role-copy small {
+  max-width: 155px;
+  font-size: 10px;
+}
+.rbac-role-nav-item .rbac-count {
+  min-width: 24px;
+  margin: 0;
+  padding-inline: 6px;
+  text-align: center;
+}
+.rbac-role-detail {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e5e7ef;
+  border-radius: 10px;
+  background: #fff;
+}
+.rbac-role-detail-header {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+}
+.rbac-role-detail-title {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+.rbac-role-detail-title strong {
+  color: #30374a;
+  font-size: 13px;
+  font-weight: 600;
+}
+.rbac-role-detail-title span {
+  overflow: hidden;
+  color: #727b8f;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rbac-role-detail .rbac-role-permissions {
+  padding-left: 12px;
+}
+.activity-empty-state.rbac-role-permission-empty {
+  min-height: 0;
+  padding: 12px 10px 16px;
+}
 .rbac-toolbar {
   display: flex;
   align-items: center;
@@ -1021,21 +1110,21 @@ tbody tr:hover {
 .rbac-feature-list,
 .rbac-permission-list {
   display: grid;
-  gap: 10px;
-  padding: 16px 20px 20px;
+  gap: 8px;
+  padding: 12px 16px 16px;
 }
 .rbac-role {
   overflow: hidden;
   border: 1px solid #e5e7ef;
-  border-radius: 11px;
+  border-radius: 10px;
   background: #fff;
 }
 .rbac-role > summary {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 68px;
-  padding: 11px 14px;
+  gap: 8px;
+  min-height: 58px;
+  padding: 8px 10px;
   list-style: none;
   cursor: pointer;
 }
@@ -1046,7 +1135,7 @@ tbody tr:hover {
   width: 8px;
   height: 8px;
   flex: none;
-  margin-left: 4px;
+  margin-left: 3px;
   border-right: 1.5px solid #7c8498;
   border-bottom: 1.5px solid #7c8498;
   content: '';
@@ -1070,6 +1159,10 @@ tbody tr:hover {
   background: #f0edff;
   color: #6252c0;
 }
+.rbac-role-icon {
+  width: 32px;
+  height: 32px;
+}
 .rbac-role-icon svg,
 .rbac-permission-icon svg {
   width: 19px;
@@ -1078,7 +1171,7 @@ tbody tr:hover {
 .rbac-role-copy {
   display: grid;
   min-width: 0;
-  gap: 3px;
+  gap: 2px;
 }
 .rbac-role-copy strong,
 .rbac-permission-copy > strong {
@@ -1086,25 +1179,28 @@ tbody tr:hover {
   font-size: 14px;
   font-weight: 600;
 }
+.rbac-role-copy strong {
+  font-size: 13px;
+}
 .rbac-role-copy small {
   overflow: hidden;
   color: #727b8f;
-  font-size: 12px;
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .rbac-count {
   margin-left: auto;
-  padding: 5px 8px;
+  padding: 4px 7px;
   border-radius: 20px;
   background: #f3f4f8;
   color: #60697d;
-  font-size: 11px;
+  font-size: 10px;
   white-space: nowrap;
 }
 .rbac-role-actions {
   display: inline-flex;
-  gap: 4px;
+  gap: 3px;
 }
 .rbac-role-permissions {
   --user-form-line: #dce1eb;
@@ -1113,17 +1209,17 @@ tbody tr:hover {
   --user-form-ink: #252938;
   --user-form-muted: #687185;
   display: grid;
-  gap: 7px;
-  padding: 10px 14px 12px 60px;
+  gap: 6px;
+  padding: 8px 12px 10px 54px;
   border-top: 1px solid #edf0f5;
 }
 .rbac-role-permission-group > summary {
   display: flex;
-  min-height: 42px;
+  min-height: 38px;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 7px 10px;
+  padding: 6px 9px;
   background: var(--user-form-soft);
   cursor: pointer;
   list-style: none;
@@ -1163,13 +1259,16 @@ tbody tr:hover {
   transform: rotate(180deg);
 }
 .rbac-role-permission-items {
+  display: grid;
+  grid-template-columns: 1fr;
   padding: 0 9px;
 }
 .rbac-permission-row {
   display: grid;
-  grid-template-columns: minmax(110px, 0.7fr) minmax(0, 1.7fr);
-  gap: 14px;
-  padding: 10px 0;
+  grid-template-columns: minmax(90px, 0.55fr) minmax(0, 1.45fr);
+  gap: 12px;
+  min-width: 0;
+  padding: 7px 0;
   border-bottom: 1px solid #f0f1f5;
   color: #687185;
   font-size: 12px;
@@ -1592,6 +1691,23 @@ tbody tr:hover {
 [data-theme='dark'] .rbac-role > summary:hover {
   background: #252735;
 }
+[data-theme='dark'] .rbac-role-nav-item:hover {
+  background: #252735;
+}
+[data-theme='dark'] .rbac-role-nav-item.selected {
+  border-color: #514675;
+  background: #30294c;
+}
+[data-theme='dark'] .rbac-role-detail {
+  border-color: #383b4b;
+  background: #1e202c;
+}
+[data-theme='dark'] .rbac-role-detail-title strong {
+  color: #e6e8f1;
+}
+[data-theme='dark'] .rbac-role-detail-title span {
+  color: #a4acc0;
+}
 [data-theme='dark'] .rbac-role-copy strong,
 [data-theme='dark'] .rbac-permission-copy > strong {
   color: #e6e8f1;
@@ -1670,6 +1786,17 @@ tbody tr:hover {
     transition: none;
   }
 }
+@media (max-width: 900px) {
+  .rbac-role-list {
+    grid-template-columns: 1fr;
+  }
+  .rbac-role-browser {
+    grid-template-columns: 1fr;
+  }
+  .rbac-role-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 720px) {
   .rbac-toolbar {
     align-items: stretch;
@@ -1694,6 +1821,15 @@ tbody tr:hover {
   .rbac-permission-list {
     padding-inline: 12px;
   }
+  .rbac-role-list {
+    grid-template-columns: 1fr;
+  }
+  .rbac-role-browser {
+    padding-inline: 12px;
+  }
+  .rbac-role-nav {
+    grid-template-columns: 1fr;
+  }
   .rbac-role > summary {
     gap: 7px;
     padding-inline: 9px;
@@ -1715,8 +1851,8 @@ tbody tr:hover {
     height: 30px;
   }
   .rbac-permission-row {
-    grid-template-columns: 1fr;
-    gap: 3px;
+    grid-template-columns: minmax(82px, 0.55fr) minmax(0, 1.45fr);
+    gap: 9px;
   }
 }
 

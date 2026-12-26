@@ -46,6 +46,10 @@ export function RbacManagement({ data }: { data: RbacData }) {
   const [view, setView] = useState<RbacView>('roles')
   const [query, setQuery] = useState('')
   const [roles, setRoles] = useState(data.roles)
+  const [selectedRoleId, setSelectedRoleId] = useState<number | null>(
+    () => data.roles[0]?.id ?? null,
+  )
+  const [expandedRoleFeatures, setExpandedRoleFeatures] = useState<Record<number, number[]>>({})
   const [features, setFeatures] = useState(data.features)
   const [editingRole, setEditingRole] = useState<Role | null | undefined>()
   const [deletingRoleId, setDeletingRoleId] = useState<number | null>(null)
@@ -115,6 +119,8 @@ export function RbacManagement({ data }: { data: RbacData }) {
       .filter(Boolean)
       .some((value) => value?.toLowerCase().includes(normalizedQuery)),
   )
+  const selectedRole =
+    filteredRoles.find((role) => role.id === selectedRoleId) ?? filteredRoles[0] ?? null
   const filteredFeatures = features.filter((feature) =>
     [
       feature.name,
@@ -277,10 +283,6 @@ export function RbacManagement({ data }: { data: RbacData }) {
         Back to overview
       </Link>
       <div className="management-title">
-        <div className="hero-kicker">
-          <span />
-          Access control
-        </div>
         <h1>Roles &amp; Permissions</h1>
         <p>Manage roles, feature access, and permission assignments.</p>
       </div>
@@ -348,59 +350,74 @@ export function RbacManagement({ data }: { data: RbacData }) {
 
         {view === 'roles' ? (
           filteredRoles.length ? (
-            <div className="rbac-role-list" role="tabpanel">
-              {filteredRoles.map((role) => (
-                <details
-                  className="rbac-role"
-                  key={role.id}
-                  open={deletingRoleId === role.id}
-                >
-                  <summary>
-                    <span className="rbac-role-icon">
-                      <ShieldCheckIcon aria-hidden="true" />
-                    </span>
-                    <span className="rbac-role-copy">
-                      <strong>{role.name}</strong>
-                      <small>{role.description || 'No description provided'}</small>
-                    </span>
+            <div className="rbac-role-browser" role="tabpanel">
+              <nav className="rbac-role-nav" aria-label="Roles">
+                {filteredRoles.map((role) => {
+                  const isSelected = role.id === selectedRole?.id
+                  return (
+                    <button
+                      type="button"
+                      key={role.id}
+                      className={`rbac-role-nav-item${isSelected ? ' selected' : ''}`}
+                      aria-pressed={isSelected}
+                      onClick={() => {
+                        setSelectedRoleId(role.id)
+                        setDeletingRoleId(null)
+                      }}
+                    >
+                      <span className="rbac-role-icon">
+                        <ShieldCheckIcon aria-hidden="true" />
+                      </span>
+                      <span className="rbac-role-copy">
+                        <strong>{role.name}</strong>
+                        <small>{role.description || 'No description provided'}</small>
+                      </span>
+                      <span className="rbac-count" aria-label={`${role.permissions?.length ?? 0} permissions`}>
+                        {role.permissions?.length ?? 0}
+                      </span>
+                    </button>
+                  )
+                })}
+              </nav>
+              {selectedRole && (
+                <section className="rbac-role-detail" aria-label={`${selectedRole.name} role details`}>
+                  <header className="rbac-role-detail-header">
+                    <div className="rbac-role-detail-title">
+                      <strong>{selectedRole.name}</strong>
+                      <span>{selectedRole.description || 'No description provided'}</span>
+                    </div>
                     <span className="rbac-count">
-                      {(role.permissions ?? []).length}{' '}
-                      {(role.permissions ?? []).length === 1
-                        ? 'permission'
-                        : 'permissions'}
+                      {selectedRole.permissions?.length ?? 0}{' '}
+                      {(selectedRole.permissions?.length ?? 0) === 1 ? 'permission' : 'permissions'}
                     </span>
-                    <span className="rbac-role-actions">
+                    <div className="rbac-role-actions">
                       <button
                         type="button"
                         className="scanner-action-icon edit"
-                        aria-label={`Edit ${role.name}`}
+                        aria-label={`Edit ${selectedRole.name}`}
                         title="Edit role"
-                        onClick={(event) => {
-                          event.preventDefault()
-                          setEditingRole(role)
-                        }}
+                        onClick={() => setEditingRole(selectedRole)}
                       >
                         <PencilSquareIcon aria-hidden="true" />
                       </button>
                       <button
                         type="button"
                         className="scanner-action-icon danger"
-                        aria-label={`Delete ${role.name}`}
+                        aria-label={`Delete ${selectedRole.name}`}
                         title="Delete role"
-                        onClick={(event) => {
-                          event.preventDefault()
+                        onClick={() =>
                           setDeletingRoleId((current) =>
-                            current === role.id ? null : role.id,
+                            current === selectedRole.id ? null : selectedRole.id,
                           )
-                        }}
+                        }
                       >
                         <TrashIcon aria-hidden="true" />
                       </button>
-                    </span>
-                  </summary>
-                  {deletingRoleId === role.id && (
+                    </div>
+                  </header>
+                  {deletingRoleId === selectedRole.id && (
                     <div className="rbac-delete-confirm" role="group">
-                      <span>Delete {role.name}? This can’t be undone.</span>
+                      <span>Delete {selectedRole.name}? This can’t be undone.</span>
                       <button
                         type="button"
                         className="details-button"
@@ -413,7 +430,7 @@ export function RbacManagement({ data }: { data: RbacData }) {
                         type="button"
                         className="scanner-danger-button"
                         disabled={deletingRole}
-                        onClick={() => void removeRole(role)}
+                        onClick={() => void removeRole(selectedRole)}
                       >
                         {deletingRole && (
                           <span className="scanner-button-spinner" aria-hidden="true" />
@@ -423,11 +440,24 @@ export function RbacManagement({ data }: { data: RbacData }) {
                     </div>
                   )}
                   <RolePermissionGroups
-                    permissions={role.permissions ?? []}
+                    roleId={selectedRole.id}
+                    permissions={selectedRole.permissions ?? []}
                     features={features}
+                    expandedGroupIds={expandedRoleFeatures[selectedRole.id] ?? []}
+                    onExpandedChange={(featureId, expanded) => {
+                      setExpandedRoleFeatures((current) => {
+                        const currentIds = current[selectedRole.id] ?? []
+                        const isExpanded = currentIds.includes(featureId)
+                        if (isExpanded === expanded) return current
+                        const nextIds = expanded
+                          ? [...currentIds, featureId]
+                          : currentIds.filter((id) => id !== featureId)
+                        return { ...current, [selectedRole.id]: nextIds }
+                      })
+                    }}
                   />
-                </details>
-              ))}
+                </section>
+              )}
             </div>
           ) : (
             <RbacEmpty query={query} subject="roles" />
@@ -712,11 +742,17 @@ function RoleDialog({
 }
 
 function RolePermissionGroups({
+  roleId,
   permissions,
   features,
+  expandedGroupIds,
+  onExpandedChange,
 }: {
+  roleId: number
   permissions: Permission[]
   features: Feature[]
+  expandedGroupIds: number[]
+  onExpandedChange: (featureId: number, expanded: boolean) => void
 }) {
   const assignedIds = new Set(permissions.map((permission) => permission.id))
   const groupedIds = new Set<number>()
@@ -742,7 +778,12 @@ function RolePermissionGroups({
     <div className="rbac-role-permissions">
       {permissions.length ? (
         groups.map((group) => (
-          <details className="rbac-picker-group rbac-role-permission-group" key={group.id}>
+          <details
+            className="rbac-picker-group rbac-role-permission-group"
+            key={`${roleId}-${group.id}`}
+            open={expandedGroupIds.includes(group.id)}
+            onToggle={(event) => onExpandedChange(group.id, event.currentTarget.open)}
+          >
             <summary>
               <span className="rbac-role-permission-group-copy">
                 <strong>{group.name}</strong>
@@ -761,7 +802,21 @@ function RolePermissionGroups({
           </details>
         ))
       ) : (
-        <p className="rbac-no-permissions">This role has no permissions assigned.</p>
+        <div className="activity-empty-state rbac-role-permission-empty" role="status">
+          <div className="activity-empty-art" aria-hidden="true">
+            <span className="activity-empty-orbit" />
+            <svg viewBox="0 0 88 72" fill="none">
+              <rect x="14" y="9" width="52" height="54" rx="10" />
+              <path d="M27 25h25M27 35h18M27 45h12" />
+              <circle cx="62" cy="49" r="13" />
+              <path d="m71 58 8 8" />
+            </svg>
+            <span className="activity-empty-spark activity-empty-spark-one">✦</span>
+            <span className="activity-empty-spark activity-empty-spark-two">·</span>
+          </div>
+          <h3>No permissions assigned</h3>
+          <p>This role does not have any permissions yet.</p>
+        </div>
       )}
     </div>
   )
