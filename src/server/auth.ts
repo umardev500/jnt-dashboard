@@ -1,8 +1,8 @@
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import { getCookie, setCookie } from '@tanstack/react-start/server'
 import { z } from 'zod'
-import type { LoginInput, TokenResponse } from '../types/auth'
-import { getApiBaseUrl } from './http'
+import type { AuthProfile, LoginInput, TokenResponse } from '../types/auth'
+import { buildHttpError, getApiBaseUrl } from './http'
 
 const loginInputSchema = z.object({
   username: z.string().trim().min(1).max(50),
@@ -101,6 +101,26 @@ export const hasLoginSession = createServerFn({ method: 'GET' }).handler(
     } catch {
       return false
     }
+  },
+)
+
+/** Loads the signed-in user's profile and effective access from the API. */
+export const getAuthProfile = createServerFn({ method: 'GET' }).handler(
+  async (): Promise<AuthProfile> => {
+    const baseUrl = getApiBaseUrl()
+    const token = await getAuthToken()
+    const response = await fetch(new URL('/api/auth/me', baseUrl), {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    if (!response.ok) {
+      throw await buildHttpError('Failed to fetch profile', response)
+    }
+
+    return (await response.json()) as AuthProfile
   },
 )
 
