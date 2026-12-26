@@ -151,7 +151,7 @@
 .user-directory-panel .table-scroll .scanner-action-icon {
   width: 30px;
   height: 30px;
-  border-color: transparent;
+  border-color: #dfe2eb;
 }
 
 .user-directory-panel .table-scroll .scanner-action-icon:hover {
@@ -234,6 +234,10 @@
 
 [data-theme='dark'] .user-directory-panel .table-scroll tbody tr:hover {
   background: #222431;
+}
+
+[data-theme='dark'] .user-directory-panel .table-scroll .scanner-action-icon {
+  border-color: #343746;
 }
 
 [data-theme='dark'] .user-directory-panel .table-scroll .scanner-action-icon:hover {
