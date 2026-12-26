@@ -422,22 +422,10 @@ export function RbacManagement({ data }: { data: RbacData }) {
                       </button>
                     </div>
                   )}
-                  <div className="rbac-role-permissions">
-                    {(role.permissions ?? []).length ? (
-                      (role.permissions ?? []).map((permission) => (
-                        <div className="rbac-permission-row" key={permission.id}>
-                          <span className="rbac-permission-name">
-                            {permission.name}
-                          </span>
-                          <span>{permission.description || '—'}</span>
-                        </div>
-                      ))
-                    ) : (
-                      <p className="rbac-no-permissions">
-                        This role has no permissions assigned.
-                      </p>
-                    )}
-                  </div>
+                  <RolePermissionGroups
+                    permissions={role.permissions ?? []}
+                    features={features}
+                  />
                 </details>
               ))}
             </div>
@@ -720,6 +708,62 @@ function RoleDialog({
         </div>
       </form>
     </dialog>
+  )
+}
+
+function RolePermissionGroups({
+  permissions,
+  features,
+}: {
+  permissions: Permission[]
+  features: Feature[]
+}) {
+  const assignedIds = new Set(permissions.map((permission) => permission.id))
+  const groupedIds = new Set<number>()
+  const groups = features
+    .map((feature) => {
+      const groupedPermissions = (feature.permissions ?? []).flatMap((permission) => {
+        const assigned = permissions.find((item) => item.id === permission.id)
+        if (!assigned) return []
+        groupedIds.add(assigned.id)
+        return [assigned]
+      })
+      return { id: feature.id, name: feature.name, permissions: groupedPermissions }
+    })
+    .filter((group) => group.permissions.length > 0)
+  const ungroupedPermissions = permissions.filter(
+    (permission) => assignedIds.has(permission.id) && !groupedIds.has(permission.id),
+  )
+  if (ungroupedPermissions.length) {
+    groups.push({ id: -1, name: 'Other permissions', permissions: ungroupedPermissions })
+  }
+
+  return (
+    <div className="rbac-role-permissions">
+      {permissions.length ? (
+        groups.map((group) => (
+          <details className="rbac-picker-group rbac-role-permission-group" key={group.id}>
+            <summary>
+              <span className="rbac-role-permission-group-copy">
+                <strong>{group.name}</strong>
+                <small>{group.permissions.length} assigned</small>
+              </span>
+              <ChevronDownIcon aria-hidden="true" />
+            </summary>
+            <div className="rbac-role-permission-items">
+              {group.permissions.map((permission) => (
+                <div className="rbac-permission-row" key={permission.id}>
+                  <span className="rbac-permission-name">{permission.name}</span>
+                  <span>{permission.description || '—'}</span>
+                </div>
+              ))}
+            </div>
+          </details>
+        ))
+      ) : (
+        <p className="rbac-no-permissions">This role has no permissions assigned.</p>
+      )}
+    </div>
   )
 }
 

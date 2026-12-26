@@ -1030,7 +1030,7 @@ tbody tr:hover {
   border-radius: 11px;
   background: #fff;
 }
-.rbac-role summary {
+.rbac-role > summary {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1039,10 +1039,10 @@ tbody tr:hover {
   list-style: none;
   cursor: pointer;
 }
-.rbac-role summary::-webkit-details-marker {
+.rbac-role > summary::-webkit-details-marker {
   display: none;
 }
-.rbac-role summary::after {
+.rbac-role > summary::after {
   width: 8px;
   height: 8px;
   flex: none;
@@ -1053,10 +1053,10 @@ tbody tr:hover {
   transform: rotate(45deg) translateY(-2px);
   transition: transform 150ms ease;
 }
-.rbac-role[open] summary::after {
+.rbac-role[open] > summary::after {
   transform: rotate(225deg) translate(-1px, -1px);
 }
-.rbac-role summary:hover {
+.rbac-role > summary:hover {
   background: #fbfaff;
 }
 .rbac-role-icon,
@@ -1107,8 +1107,63 @@ tbody tr:hover {
   gap: 4px;
 }
 .rbac-role-permissions {
-  padding: 0 14px 10px 60px;
+  --user-form-line: #dce1eb;
+  --user-form-surface: #ffffff;
+  --user-form-soft: #f5f6f9;
+  --user-form-ink: #252938;
+  --user-form-muted: #687185;
+  display: grid;
+  gap: 7px;
+  padding: 10px 14px 12px 60px;
   border-top: 1px solid #edf0f5;
+}
+.rbac-role-permission-group > summary {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  background: var(--user-form-soft);
+  cursor: pointer;
+  list-style: none;
+}
+.rbac-role-permission-group > summary:hover {
+  background: color-mix(in srgb, var(--user-form-soft) 78%, #7861d8);
+}
+.rbac-role-permission-group > summary:focus-visible {
+  outline: 2px solid #7861d8;
+  outline-offset: -2px;
+}
+.rbac-role-permission-group > summary::-webkit-details-marker {
+  display: none;
+}
+.rbac-role-permission-group-copy {
+  display: grid;
+  gap: 2px;
+}
+.rbac-role-permission-group-copy strong {
+  color: var(--user-form-ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.rbac-role-permission-group-copy small {
+  color: var(--user-form-muted);
+  font-size: 10px;
+}
+.rbac-role-permission-group > summary svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--user-form-muted);
+  transition: transform 150ms ease;
+}
+.rbac-role-permission-group[open] > summary svg {
+  transform: rotate(180deg);
+}
+.rbac-role-permission-items {
+  padding: 0 9px;
 }
 .rbac-permission-row {
   display: grid;
@@ -1534,7 +1589,7 @@ tbody tr:hover {
   background: #30294c;
   color: #c7b8ff;
 }
-[data-theme='dark'] .rbac-role summary:hover {
+[data-theme='dark'] .rbac-role > summary:hover {
   background: #252735;
 }
 [data-theme='dark'] .rbac-role-copy strong,
@@ -1557,6 +1612,16 @@ tbody tr:hover {
 [data-theme='dark'] .rbac-role-permissions,
 [data-theme='dark'] .rbac-permission-row {
   border-color: #303341;
+}
+[data-theme='dark'] .rbac-role-permissions {
+  --user-form-line: #393b4c;
+  --user-form-surface: #20222e;
+  --user-form-soft: #252735;
+  --user-form-ink: #e6e8f1;
+  --user-form-muted: #a4acc0;
+}
+[data-theme='dark'] .rbac-role-permission-group > summary:hover {
+  background: #30294c;
 }
 [data-theme='dark'] .rbac-permission-name {
   color: #c7b8ff;
@@ -1600,7 +1665,8 @@ tbody tr:hover {
   color: #e1d9ff;
 }
 @media (prefers-reduced-motion: reduce) {
-  .rbac-picker-group-toggle svg {
+  .rbac-picker-group-toggle svg,
+  .rbac-role-permission-group > summary svg {
     transition: none;
   }
 }
@@ -1628,7 +1694,7 @@ tbody tr:hover {
   .rbac-permission-list {
     padding-inline: 12px;
   }
-  .rbac-role summary {
+  .rbac-role > summary {
     gap: 7px;
     padding-inline: 9px;
   }
