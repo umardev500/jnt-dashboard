@@ -18,7 +18,7 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import toast from 'react-hot-toast'
+import toast, { Toaster } from 'react-hot-toast'
 import type { Role } from '../types/role'
 import type { DirectoryUser, UserResponse } from '../types/user'
 import { getRoles } from '../server/roles'
@@ -35,7 +35,9 @@ import {
   deleteUser,
   hardDeleteUser,
   restoreUser,
+  updateUser,
 } from '../server/users'
+import type { UserUpdateInput } from '../lib/user-update'
 import type { UserAction } from './user-delete-dialog'
 
 let cachedRoleOptions: { items: Role[]; expiresAt: number } | undefined
@@ -157,7 +159,7 @@ export function UserDirectoryView({
   hasPrevious: boolean
   onNextPage: () => void
   onPreviousPage: () => void
-  onRefresh: () => void
+  onRefresh: () => Promise<unknown> | void
   isFetching: boolean
 }) {
   const [showAddForm, setShowAddForm] = useState(false)
@@ -296,6 +298,18 @@ export function UserDirectoryView({
       className="panel activity-panel user-directory-panel"
       aria-label="User directory"
     >
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 3000,
+          style: {
+            borderRadius: '12px',
+            background: '#252938',
+            color: '#fff',
+            boxShadow: '0 8px 28px #171a2b26',
+          },
+        }}
+      />
       <div className="panel-header user-directory-header">
         <div className="history-records-heading">
           <div>
@@ -443,6 +457,18 @@ export function UserDirectoryView({
           user={editing}
           roles={roles}
           onClose={() => setEditing(null)}
+          onSave={async (update: UserUpdateInput) => {
+            try {
+              await updateUser({ data: { id: editing.id, ...update } })
+              await onRefresh()
+              toast.success('User updated successfully')
+            } catch (error) {
+              toast.error(
+                error instanceof Error ? error.message : 'Failed to update user',
+              )
+              throw error
+            }
+          }}
         />
       )}
       {pendingAction && (

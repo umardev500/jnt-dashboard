@@ -2,6 +2,8 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { userCreateSchema } from '../lib/user-create'
 import type { UserCreateInput } from '../lib/user-create'
+import { userUpdateSchema } from '../lib/user-update'
+import type { UserUpdateInput } from '../lib/user-update'
 import { userQuerySchema } from '../lib/user-query'
 import type { UserQuery } from '../lib/user-query'
 import type { UserResponse } from '../types/user'
@@ -89,6 +91,34 @@ export const hardDeleteUser = createServerFn({ method: 'POST' })
     )
     if (!response.ok) throw new Error('Failed to permanently delete user')
     return { id: data.id }
+  })
+
+export const updateUser = createServerFn({ method: 'POST' })
+  .validator((input: UserUpdateInput & { id: number }) =>
+    userUpdateSchema
+      .extend({ id: z.number().int().positive() })
+      .parse(input),
+  )
+  .handler(async ({ data }) => {
+    const baseUrl = process.env.BASE_URL
+    if (!baseUrl) throw new Error('BASE_URL is not configured')
+    const { id, ...fields } = data
+    const response = await fetch(new URL(`/api/users/${id}`, baseUrl), {
+      method: 'PATCH',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${process.env.API_TOKEN}`,
+      },
+      body: JSON.stringify(fields),
+    })
+    if (!response.ok) {
+      const details = (await response.text()).slice(0, 500)
+      throw new Error(
+        `Failed to update user (${response.status} ${response.statusText})${details ? `: ${details}` : ''}`,
+      )
+    }
+    return { id }
   })
 
 export const createUser = createServerFn({ method: 'POST' })

@@ -5,10 +5,12 @@ export function Chip({
   children,
   onRemove,
   removeLabel,
+  disabled = false,
 }: {
   children: ReactNode
   onRemove?: () => void
   removeLabel?: string
+  disabled?: boolean
 }) {
   return (
     <span className="chip">
@@ -18,6 +20,7 @@ export function Chip({
           className="chip-remove"
           type="button"
           aria-label={removeLabel ?? 'Remove item'}
+          disabled={disabled}
           onClick={onRemove}
         >
           <XMarkIcon aria-hidden="true" />

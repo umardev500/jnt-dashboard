@@ -12,6 +12,7 @@ export function ChipSelect({
   onChange,
   error,
   className = '',
+  disabled = false,
 }: {
   id: string
   label: string
@@ -20,6 +21,7 @@ export function ChipSelect({
   onChange: (ids: number[]) => void
   error?: string
   className?: string
+  disabled?: boolean
 }) {
   const control = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -100,6 +102,7 @@ export function ChipSelect({
             <Chip
               key={option.id}
               removeLabel={`Remove ${option.name}`}
+              disabled={disabled}
               onRemove={() => toggleOption(option.id)}
             >
               {option.name}
@@ -121,7 +124,7 @@ export function ChipSelect({
           aria-describedby={error ? errorId : undefined}
           placeholder={selectedIds.length ? '' : 'Select options'}
           value={query}
-          disabled={!options.length}
+          disabled={disabled || !options.length}
           onFocus={() => setOpen(true)}
           onClick={() => setOpen(true)}
           onChange={(event) => {

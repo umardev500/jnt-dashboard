@@ -169,6 +169,14 @@
   outline: none;
   box-shadow: 0 0 0 3px #7464d626;
 }
+.scanner-edit-grid :is(input, textarea).user-input-error {
+  border-color: #c34c52;
+  box-shadow: 0 0 0 3px #c34c5226;
+}
+.scanner-edit-grid :is(input, textarea).user-input-error:focus {
+  border-color: #c34c52;
+  box-shadow: 0 0 0 3px #c34c5233;
+}
 .user-edit-preview .user-role-control input:focus {
   border: 0;
   outline: none;

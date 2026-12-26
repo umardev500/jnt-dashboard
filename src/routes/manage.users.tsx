@@ -132,7 +132,7 @@ function Page() {
         hasPrevious={cursor !== undefined && !!users.meta.prev_cursor}
         onNextPage={nextPage}
         onPreviousPage={previousPage}
-        onRefresh={() => void router.invalidate()}
+        onRefresh={() => router.invalidate()}
         isFetching={isFetching}
       />
     </div>

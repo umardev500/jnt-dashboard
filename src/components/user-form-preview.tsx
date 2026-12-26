@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { XMarkIcon } from '@heroicons/react/24/outline'
-import { Toaster } from 'react-hot-toast'
 import { userCreateSchema } from '../lib/user-create'
 import type { UserCreateInput } from '../lib/user-create'
 import { ChipSelect } from './chip-select'
@@ -35,18 +34,6 @@ export function UserFormPreview({
       onClose={onClose}
       aria-labelledby="add-user-title"
     >
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          duration: 3000,
-          style: {
-            borderRadius: '12px',
-            background: '#252938',
-            color: '#fff',
-            boxShadow: '0 8px 28px #171a2b26',
-          },
-        }}
-      />
       <div className="user-form-dialog-header">
         <div>
           <h2 id="add-user-title">Add user</h2>
