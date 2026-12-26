@@ -1,5 +1,6 @@
 import type { Role } from './role'
 
+/** User profile fields displayed in the management directory. */
 export interface DirectoryUser {
   id: number
   name: string
@@ -13,6 +14,7 @@ export interface DirectoryUser {
   roles: Role[]
 }
 
+/** Cursor page returned by the user directory endpoint. */
 export interface UserResponse {
   items: DirectoryUser[]
   meta: {

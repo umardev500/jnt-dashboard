@@ -2,6 +2,7 @@ import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import { getCookie, setCookie } from '@tanstack/react-start/server'
 import { z } from 'zod'
 import type { LoginInput, TokenResponse } from '../types/auth'
+import { getApiBaseUrl } from './http'
 
 const loginInputSchema = z.object({
   username: z.string().trim().min(1).max(50),
@@ -16,6 +17,7 @@ const tokenResponseSchema = z.object({
 })
 
 const ACCESS_TOKEN_REFRESH_MARGIN_MS = 30_000
+const LOGIN_ERROR_DETAIL_LIMIT = 300
 
 function setTokenCookies(token: TokenResponse, maxAge: number) {
   const sharedOptions = {
@@ -53,11 +55,11 @@ function clearTokenCookies() {
   setCookie('jnt_access_expires_at', '', options)
 }
 
+/** Authenticates the user and stores the returned tokens in secure cookies. */
 export const login = createServerFn({ method: 'POST' })
   .validator((input: LoginInput) => loginInputSchema.parse(input))
   .handler(async ({ data }) => {
-    const baseUrl = process.env.BASE_URL
-    if (!baseUrl) throw new Error('BASE_URL is not configured')
+    const baseUrl = getApiBaseUrl()
 
     const response = await fetch(new URL('/api/auth/login', baseUrl), {
       method: 'POST',
@@ -70,23 +72,27 @@ export const login = createServerFn({ method: 'POST' })
     if (!response.ok) {
       if (response.status === 401 || response.status === 403)
         throw new Error('Username or password is incorrect.')
-      const details = (await response.text()).slice(0, 300)
+      const details = (await response.text()).slice(0, LOGIN_ERROR_DETAIL_LIMIT)
       throw new Error(
         `Sign in failed (${response.status})${details ? `: ${details}` : ''}`,
       )
     }
 
-    const token: TokenResponse = tokenResponseSchema.parse(await response.json())
+    const token: TokenResponse = tokenResponseSchema.parse(
+      await response.json(),
+    )
     const maxAge = Math.floor(
       (new Date(token.expires_at).getTime() - Date.now()) / 1000,
     )
-    if (maxAge <= 0) throw new Error('The server returned an expired login token.')
+    if (maxAge <= 0)
+      throw new Error('The server returned an expired login token.')
 
     setTokenCookies(token, maxAge)
 
     return { token_type: token.token_type, expires_at: token.expires_at }
   })
 
+/** Checks whether the request has a valid access or refresh session. */
 export const hasLoginSession = createServerFn({ method: 'GET' }).handler(
   async () => {
     try {
@@ -98,19 +104,20 @@ export const hasLoginSession = createServerFn({ method: 'GET' }).handler(
   },
 )
 
+/** Removes the authentication cookies for the current session. */
 export const logout = createServerFn({ method: 'POST' }).handler(() => {
   clearTokenCookies()
   return { success: true }
 })
 
+/** Returns a usable access token, refreshing it when required. */
 export const getAuthToken = createServerOnlyFn(async () => {
   const token = getCookie('jnt_access_token')
   const refreshToken = getCookie('jnt_refresh_token')
   const expiresAt = getCookie('jnt_access_expires_at')
   const expiresSoon =
     !expiresAt ||
-    new Date(expiresAt).getTime() <=
-      Date.now() + ACCESS_TOKEN_REFRESH_MARGIN_MS
+    new Date(expiresAt).getTime() <= Date.now() + ACCESS_TOKEN_REFRESH_MARGIN_MS
 
   if (token && !expiresSoon) return token
   if (!refreshToken) {
@@ -118,8 +125,7 @@ export const getAuthToken = createServerOnlyFn(async () => {
     throw new Error('Your session expired. Please sign in again.')
   }
 
-  const baseUrl = process.env.BASE_URL
-  if (!baseUrl) throw new Error('BASE_URL is not configured')
+  const baseUrl = getApiBaseUrl()
   console.info('[auth] Refreshing access token')
   let response: Response
   try {

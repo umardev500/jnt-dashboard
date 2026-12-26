@@ -1,5 +1,6 @@
 import type { RecentActivityItem } from './overview'
 
+/** Checkout and return record as returned by the scanner history API. */
 export interface ActivityApiItem {
   id: number
   scanner_id: number
@@ -9,6 +10,7 @@ export interface ActivityApiItem {
   returned_at?: string | null
 }
 
+/** A cursor page of scanner activity records. */
 export interface ActivityApiResponse {
   items: ActivityApiItem[]
   meta: {
@@ -18,6 +20,8 @@ export interface ActivityApiResponse {
     has_more: boolean
   }
 }
+
+/** Converts dashboard activity into the history table's API item shape. */
 export function toActivityItem(item: RecentActivityItem): ActivityApiItem {
   return {
     id: item.id,

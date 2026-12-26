@@ -1,3 +1,4 @@
+/** Recent checkout activity embedded in the dashboard response. */
 export interface RecentActivityItem {
   id: number
   scanner_id: number
@@ -11,6 +12,7 @@ export interface RecentActivityItem {
   returned_at?: string | null
 }
 
+/** Summary counts and recent activity shown on the dashboard. */
 export interface OverviewResponse {
   users: {
     total: number

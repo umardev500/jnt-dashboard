@@ -12,6 +12,10 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { ActivityTable } from '../components/activity-table'
 import { useMinimumLoading } from '../components/use-minimum-loading'
+import {
+  DEFAULT_ACTIVITY_PAGE_LIMIT,
+  MAX_ACTIVITY_PAGE_LIMIT,
+} from '../lib/activity-query'
 import { getScannerHistory } from '../server/activity'
 
 type ActivitySearch = {
@@ -43,7 +47,7 @@ export const Route = createFileRoute('/activity')({
         : search.active === false || search.active === 'false'
           ? false
           : undefined,
-    limit: positiveInteger(search.limit, 100),
+    limit: positiveInteger(search.limit, MAX_ACTIVITY_PAGE_LIMIT),
     q:
       typeof search.q === 'string' && search.q.trim()
         ? search.q.trim()
@@ -68,7 +72,7 @@ export const Route = createFileRoute('/activity')({
         data: {
           scannerId: deps.scanner_id,
           active: deps.active,
-          limit: deps.limit ?? 20,
+          limit: deps.limit ?? DEFAULT_ACTIVITY_PAGE_LIMIT,
           q: deps.q,
           cursor: deps.cursor,
         },
@@ -265,7 +269,7 @@ function ActivityPage() {
           paginated
           pageIndex={0}
           currentPage={page}
-          pageSize={limit ?? 20}
+          pageSize={limit ?? DEFAULT_ACTIVITY_PAGE_LIMIT}
           onPageChange={changeCursorPage}
           canPreviousPage={cursor !== undefined}
           canNextPage={meta.has_more && items.length > 0}

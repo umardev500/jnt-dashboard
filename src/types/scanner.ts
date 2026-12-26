@@ -1,19 +1,27 @@
+/** All scanner states that may be returned by the API. */
 export const scannerStatuses = [
   'available',
   'in_use',
   'maintenance',
   'broken',
 ] as const
+/** Scanner status values returned by the API. */
 export type ScannerStatus = (typeof scannerStatuses)[number]
+
+/** States an administrator can set directly. */
 export const manualScannerStatuses = [
   'available',
   'maintenance',
   'broken',
 ] as const
+/** Status values accepted by the manual status action. */
 export type ManualScannerStatus = (typeof manualScannerStatuses)[number]
+
+/** Request body variants supported by the scanner status endpoint. */
 export type ScannerStatusChange =
   { status: 'available' | 'broken' } | { status: 'maintenance'; issue: string }
 
+/** Scanner record returned by the inventory API. */
 export interface Scanner {
   id: number
   asset_tag: string
@@ -32,6 +40,7 @@ export interface Scanner {
   last_used_by?: { id: number; name: string; username: string } | null
 }
 
+/** Cursor-paginated scanner inventory response. */
 export interface ScannerResponse {
   items: Scanner[]
   meta: {

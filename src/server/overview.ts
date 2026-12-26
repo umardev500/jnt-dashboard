@@ -1,24 +1,26 @@
 import { createServerFn } from '@tanstack/react-start'
 import type { OverviewResponse } from '../types/overview'
 import { getAuthToken } from './auth'
+import { buildHttpError, getApiBaseUrl } from './http'
 
+/** Loads dashboard summary counts and recent scanner activity. */
 export const getOverview = createServerFn({ method: 'GET' }).handler(
   async (): Promise<OverviewResponse> => {
-    const baseUrl = process.env.BASE_URL
-    if (!baseUrl) throw new Error('BASE_URL is not configured')
+    const baseUrl = getApiBaseUrl()
+    const endpoint = new URL('/api/overview', baseUrl)
+    const token = await getAuthToken()
 
-    const response = await fetch(new URL('/api/overview', baseUrl), {
+    const response = await fetch(endpoint, {
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${await getAuthToken()}`,
+        Authorization: `Bearer ${token}`,
       },
     })
+
     if (!response.ok) {
-      const details = (await response.text()).slice(0, 500)
-      throw new Error(
-        `Failed to fetch overview (${response.status} ${response.statusText})${details ? `: ${details}` : ''}`,
-      )
+      throw await buildHttpError('Failed to fetch overview', response)
     }
+
     return (await response.json()) as OverviewResponse
   },
 )

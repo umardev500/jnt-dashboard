@@ -16,6 +16,7 @@ import toast from 'react-hot-toast'
 import { z } from 'zod'
 import { useMinimumLoading } from './use-minimum-loading'
 import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
+import { EmptyStateArt } from './empty-state-art'
 import type { Feature, Permission, RbacData, Role } from '../types/rbac'
 import {
   createRbacRole,
@@ -49,7 +50,9 @@ export function RbacManagement({ data }: { data: RbacData }) {
   const [selectedRoleId, setSelectedRoleId] = useState<number | null>(
     () => data.roles[0]?.id ?? null,
   )
-  const [expandedRoleFeatures, setExpandedRoleFeatures] = useState<Record<number, number[]>>({})
+  const [expandedRoleFeatures, setExpandedRoleFeatures] = useState<
+    Record<number, number[]>
+  >({})
   const [features, setFeatures] = useState(data.features)
   const [editingRole, setEditingRole] = useState<Role | null | undefined>()
   const [deletingRoleId, setDeletingRoleId] = useState<number | null>(null)
@@ -67,7 +70,8 @@ export function RbacManagement({ data }: { data: RbacData }) {
       await router.invalidate()
     } finally {
       const remaining = Math.max(0, 250 - (performance.now() - startedAt))
-      if (remaining) await new Promise((resolve) => window.setTimeout(resolve, remaining))
+      if (remaining)
+        await new Promise((resolve) => window.setTimeout(resolve, remaining))
       setRefreshing(false)
     }
   }
@@ -120,7 +124,9 @@ export function RbacManagement({ data }: { data: RbacData }) {
       .some((value) => value?.toLowerCase().includes(normalizedQuery)),
   )
   const selectedRole =
-    filteredRoles.find((role) => role.id === selectedRoleId) ?? filteredRoles[0] ?? null
+    filteredRoles.find((role) => role.id === selectedRoleId) ??
+    filteredRoles[0] ??
+    null
   const filteredFeatures = features.filter((feature) =>
     [
       feature.name,
@@ -160,10 +166,13 @@ export function RbacManagement({ data }: { data: RbacData }) {
       )
       toast.success(`${feature.name} ${nextEnabled ? 'enabled' : 'disabled'}`)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not update feature')
+      toast.error(
+        error instanceof Error ? error.message : 'Could not update feature',
+      )
     } finally {
       const remaining = Math.max(0, 250 - (performance.now() - startedAt))
-      if (remaining) await new Promise((resolve) => window.setTimeout(resolve, remaining))
+      if (remaining)
+        await new Promise((resolve) => window.setTimeout(resolve, remaining))
       setPendingFeatureId(null)
     }
   }
@@ -198,7 +207,9 @@ export function RbacManagement({ data }: { data: RbacData }) {
         const nextPermissionIds = [...permissionIds].sort((a, b) => a - b)
         permissionsChanged =
           currentPermissionIds.length !== nextPermissionIds.length ||
-          currentPermissionIds.some((id, index) => id !== nextPermissionIds[index])
+          currentPermissionIds.some(
+            (id, index) => id !== nextPermissionIds[index],
+          )
         if (permissionsChanged)
           await setRbacRolePermissions({
             data: {
@@ -251,7 +262,10 @@ export function RbacManagement({ data }: { data: RbacData }) {
                 : role,
             ),
           )
-          setEditingRole({ ...roleWithNoPermissions, permissions: createdPermissions })
+          setEditingRole({
+            ...roleWithNoPermissions,
+            permissions: createdPermissions,
+          })
         }
       }
       toast.success(
@@ -270,7 +284,9 @@ export function RbacManagement({ data }: { data: RbacData }) {
       setDeletingRoleId(null)
       toast.success('Role deleted')
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not delete role')
+      toast.error(
+        error instanceof Error ? error.message : 'Could not delete role',
+      )
     } finally {
       setDeletingRole(false)
     }
@@ -290,11 +306,18 @@ export function RbacManagement({ data }: { data: RbacData }) {
       <section className="panel rbac-panel" aria-label="Roles and permissions">
         <div className="panel-header rbac-toolbar">
           <div className="rbac-tabs" role="tablist" aria-label="RBAC sections">
-            {([
-              ['roles', 'Roles', ShieldCheckIcon, roles.length],
-              ['features', 'Features', Squares2X2Icon, features.length],
-              ['permissions', 'Permissions', KeyIcon, permissionAssignments.length],
-            ] as const).map(([id, label, Icon, count]) => (
+            {(
+              [
+                ['roles', 'Roles', ShieldCheckIcon, roles.length],
+                ['features', 'Features', Squares2X2Icon, features.length],
+                [
+                  'permissions',
+                  'Permissions',
+                  KeyIcon,
+                  permissionAssignments.length,
+                ],
+              ] as const
+            ).map(([id, label, Icon, count]) => (
               <button
                 key={id}
                 type="button"
@@ -316,7 +339,9 @@ export function RbacManagement({ data }: { data: RbacData }) {
               type="button"
               className="refresh-button"
               disabled={refreshing}
-              aria-label={refreshing ? 'Refreshing RBAC data' : 'Refresh RBAC data'}
+              aria-label={
+                refreshing ? 'Refreshing RBAC data' : 'Refresh RBAC data'
+              }
               onClick={() => void refresh()}
             >
               {refreshing ? (
@@ -370,9 +395,14 @@ export function RbacManagement({ data }: { data: RbacData }) {
                       </span>
                       <span className="rbac-role-copy">
                         <strong>{role.name}</strong>
-                        <small>{role.description || 'No description provided'}</small>
+                        <small>
+                          {role.description || 'No description provided'}
+                        </small>
                       </span>
-                      <span className="rbac-count" aria-label={`${role.permissions?.length ?? 0} permissions`}>
+                      <span
+                        className="rbac-count"
+                        aria-label={`${role.permissions?.length ?? 0} permissions`}
+                      >
                         {role.permissions?.length ?? 0}
                       </span>
                     </button>
@@ -380,15 +410,22 @@ export function RbacManagement({ data }: { data: RbacData }) {
                 })}
               </nav>
               {selectedRole && (
-                <section className="rbac-role-detail" aria-label={`${selectedRole.name} role details`}>
+                <section
+                  className="rbac-role-detail"
+                  aria-label={`${selectedRole.name} role details`}
+                >
                   <header className="rbac-role-detail-header">
                     <div className="rbac-role-detail-title">
                       <strong>{selectedRole.name}</strong>
-                      <span>{selectedRole.description || 'No description provided'}</span>
+                      <span>
+                        {selectedRole.description || 'No description provided'}
+                      </span>
                     </div>
                     <span className="rbac-count">
                       {selectedRole.permissions?.length ?? 0}{' '}
-                      {(selectedRole.permissions?.length ?? 0) === 1 ? 'permission' : 'permissions'}
+                      {(selectedRole.permissions?.length ?? 0) === 1
+                        ? 'permission'
+                        : 'permissions'}
                     </span>
                     <div className="rbac-role-actions">
                       <button
@@ -407,7 +444,9 @@ export function RbacManagement({ data }: { data: RbacData }) {
                         title="Delete role"
                         onClick={() =>
                           setDeletingRoleId((current) =>
-                            current === selectedRole.id ? null : selectedRole.id,
+                            current === selectedRole.id
+                              ? null
+                              : selectedRole.id,
                           )
                         }
                       >
@@ -417,7 +456,9 @@ export function RbacManagement({ data }: { data: RbacData }) {
                   </header>
                   {deletingRoleId === selectedRole.id && (
                     <div className="rbac-delete-confirm" role="group">
-                      <span>Delete {selectedRole.name}? This can’t be undone.</span>
+                      <span>
+                        Delete {selectedRole.name}? This can’t be undone.
+                      </span>
                       <button
                         type="button"
                         className="details-button"
@@ -433,7 +474,10 @@ export function RbacManagement({ data }: { data: RbacData }) {
                         onClick={() => void removeRole(selectedRole)}
                       >
                         {deletingRole && (
-                          <span className="scanner-button-spinner" aria-hidden="true" />
+                          <span
+                            className="scanner-button-spinner"
+                            aria-hidden="true"
+                          />
                         )}
                         {deletingRole ? 'Deleting…' : 'Delete role'}
                       </button>
@@ -443,7 +487,9 @@ export function RbacManagement({ data }: { data: RbacData }) {
                     roleId={selectedRole.id}
                     permissions={selectedRole.permissions ?? []}
                     features={features}
-                    expandedGroupIds={expandedRoleFeatures[selectedRole.id] ?? []}
+                    expandedGroupIds={
+                      expandedRoleFeatures[selectedRole.id] ?? []
+                    }
                     onExpandedChange={(featureId, expanded) => {
                       setExpandedRoleFeatures((current) => {
                         const currentIds = current[selectedRole.id] ?? []
@@ -480,7 +526,9 @@ export function RbacManagement({ data }: { data: RbacData }) {
                       </span>
                       <div className="rbac-role-copy">
                         <strong>{feature.name}</strong>
-                        <small>{feature.description || 'No description provided'}</small>
+                        <small>
+                          {feature.description || 'No description provided'}
+                        </small>
                       </div>
                     </div>
                     <div className="rbac-feature-permissions">
@@ -508,7 +556,10 @@ export function RbacManagement({ data }: { data: RbacData }) {
                     >
                       <span className="rbac-switch-track">
                         {pending && isRefreshingFeature ? (
-                          <span className="activity-refresh-spinner" aria-hidden="true" />
+                          <span
+                            className="activity-refresh-spinner"
+                            aria-hidden="true"
+                          />
                         ) : (
                           <span />
                         )}
@@ -529,39 +580,64 @@ export function RbacManagement({ data }: { data: RbacData }) {
               <span>Feature</span>
               <span>Assigned roles</span>
             </div>
-            {filteredPermissions.map(({ permission, features: assignedFeatures, roles: assignedRoles }) => (
-              <article className="rbac-permission-card" key={permission.id}>
-                <div className="rbac-permission-primary">
-                  <span className="rbac-permission-icon">
-                    <KeyIcon aria-hidden="true" />
-                  </span>
-                  <div className="rbac-permission-copy">
-                    <strong>{permission.name}</strong>
-                    <p>{permission.description || 'No description provided'}</p>
+            {filteredPermissions.map(
+              ({
+                permission,
+                features: assignedFeatures,
+                roles: assignedRoles,
+              }) => (
+                <article className="rbac-permission-card" key={permission.id}>
+                  <div className="rbac-permission-primary">
+                    <span className="rbac-permission-icon">
+                      <KeyIcon aria-hidden="true" />
+                    </span>
+                    <div className="rbac-permission-copy">
+                      <strong>{permission.name}</strong>
+                      <p>
+                        {permission.description || 'No description provided'}
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <div className="rbac-permission-cell">
-                  <small className="rbac-permission-cell-label">Feature</small>
-                  <div className="rbac-permission-groups">
-                    {assignedFeatures.length ? assignedFeatures.map((feature) => (
-                      <span className="rbac-feature-badge" key={`feature-${feature.id}`}>
-                        {feature.name}
-                      </span>
-                    )) : <span className="rbac-permission-unassigned">—</span>}
+                  <div className="rbac-permission-cell">
+                    <small className="rbac-permission-cell-label">
+                      Feature
+                    </small>
+                    <div className="rbac-permission-groups">
+                      {assignedFeatures.length ? (
+                        assignedFeatures.map((feature) => (
+                          <span
+                            className="rbac-feature-badge"
+                            key={`feature-${feature.id}`}
+                          >
+                            {feature.name}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="rbac-permission-unassigned">—</span>
+                      )}
+                    </div>
                   </div>
-                </div>
-                <div className="rbac-permission-cell">
-                  <small className="rbac-permission-cell-label">Assigned roles</small>
-                  <div className="rbac-permission-groups">
-                    {assignedRoles.length ? assignedRoles.map((role) => (
-                      <span className="role-badge" key={`role-${role.id}`}>
-                        {role.name}
-                      </span>
-                    )) : <span className="rbac-permission-unassigned">No roles</span>}
+                  <div className="rbac-permission-cell">
+                    <small className="rbac-permission-cell-label">
+                      Assigned roles
+                    </small>
+                    <div className="rbac-permission-groups">
+                      {assignedRoles.length ? (
+                        assignedRoles.map((role) => (
+                          <span className="role-badge" key={`role-${role.id}`}>
+                            {role.name}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="rbac-permission-unassigned">
+                          No roles
+                        </span>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              ),
+            )}
           </div>
         ) : (
           <RbacEmpty query={query} subject="permissions" />
@@ -645,10 +721,13 @@ function RoleDialog({
       await onSave(parsed.data)
       saved = true
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'Could not save role')
+      setError(
+        saveError instanceof Error ? saveError.message : 'Could not save role',
+      )
     }
     const remaining = Math.max(0, 250 - (performance.now() - startedAt))
-    if (remaining) await new Promise((resolve) => window.setTimeout(resolve, remaining))
+    if (remaining)
+      await new Promise((resolve) => window.setTimeout(resolve, remaining))
     setSaving(false)
     if (saved) dialog.current?.close()
   }
@@ -674,7 +753,11 @@ function RoleDialog({
       </div>
       <form onSubmit={(event) => void submit(event)} noValidate>
         <div className="rbac-role-dialog-body">
-          <div className="rbac-edit-modes" role="group" aria-label="What to edit">
+          <div
+            className="rbac-edit-modes"
+            role="group"
+            aria-label="What to edit"
+          >
             <button
               type="button"
               aria-pressed={mode === 'role-only'}
@@ -732,7 +815,11 @@ function RoleDialog({
               onChange={setPermissionIds}
             />
           )}
-          {error && <p className="scanner-status-error" role="alert">{error}</p>}
+          {error && (
+            <p className="scanner-status-error" role="alert">
+              {error}
+            </p>
+          )}
         </div>
         <div className="scanner-edit-actions">
           <button
@@ -743,8 +830,14 @@ function RoleDialog({
           >
             Cancel
           </button>
-          <button type="submit" className="scanner-save-button" disabled={saving}>
-            {saving && <span className="scanner-button-spinner" aria-hidden="true" />}
+          <button
+            type="submit"
+            className="scanner-save-button"
+            disabled={saving}
+          >
+            {saving && (
+              <span className="scanner-button-spinner" aria-hidden="true" />
+            )}
             {saving
               ? 'Logging…'
               : role
@@ -774,25 +867,7 @@ function RolePermissionGroups({
   expandedGroupIds: number[]
   onExpandedChange: (featureId: number, expanded: boolean) => void
 }) {
-  const assignedIds = new Set(permissions.map((permission) => permission.id))
-  const groupedIds = new Set<number>()
-  const groups = features
-    .map((feature) => {
-      const groupedPermissions = (feature.permissions ?? []).flatMap((permission) => {
-        const assigned = permissions.find((item) => item.id === permission.id)
-        if (!assigned) return []
-        groupedIds.add(assigned.id)
-        return [assigned]
-      })
-      return { id: feature.id, name: feature.name, permissions: groupedPermissions }
-    })
-    .filter((group) => group.permissions.length > 0)
-  const ungroupedPermissions = permissions.filter(
-    (permission) => assignedIds.has(permission.id) && !groupedIds.has(permission.id),
-  )
-  if (ungroupedPermissions.length) {
-    groups.push({ id: -1, name: 'Other permissions', permissions: ungroupedPermissions })
-  }
+  const groups = groupAssignedPermissions(permissions, features)
 
   return (
     <div className="rbac-role-permissions">
@@ -802,7 +877,9 @@ function RolePermissionGroups({
             className="rbac-picker-group rbac-role-permission-group"
             key={`${roleId}-${group.id}`}
             open={expandedGroupIds.includes(group.id)}
-            onToggle={(event) => onExpandedChange(group.id, event.currentTarget.open)}
+            onToggle={(event) =>
+              onExpandedChange(group.id, event.currentTarget.open)
+            }
           >
             <summary>
               <span className="rbac-role-permission-group-copy">
@@ -814,7 +891,9 @@ function RolePermissionGroups({
             <div className="rbac-role-permission-items">
               {group.permissions.map((permission) => (
                 <div className="rbac-permission-row" key={permission.id}>
-                  <span className="rbac-permission-name">{permission.name}</span>
+                  <span className="rbac-permission-name">
+                    {permission.name}
+                  </span>
                   <span>{permission.description || '—'}</span>
                 </div>
               ))}
@@ -822,24 +901,52 @@ function RolePermissionGroups({
           </details>
         ))
       ) : (
-        <div className="activity-empty-state rbac-role-permission-empty" role="status">
-          <div className="activity-empty-art" aria-hidden="true">
-            <span className="activity-empty-orbit" />
-            <svg viewBox="0 0 88 72" fill="none">
-              <rect x="14" y="9" width="52" height="54" rx="10" />
-              <path d="M27 25h25M27 35h18M27 45h12" />
-              <circle cx="62" cy="49" r="13" />
-              <path d="m71 58 8 8" />
-            </svg>
-            <span className="activity-empty-spark activity-empty-spark-one">✦</span>
-            <span className="activity-empty-spark activity-empty-spark-two">·</span>
-          </div>
+        <div
+          className="activity-empty-state rbac-role-permission-empty"
+          role="status"
+        >
+          <EmptyStateArt />
           <h3>No permissions assigned</h3>
           <p>This role does not have any permissions yet.</p>
         </div>
       )}
     </div>
   )
+}
+
+/** Groups assigned permissions by feature and retains permissions without a feature. */
+function groupAssignedPermissions(
+  permissions: Permission[],
+  features: Feature[],
+) {
+  const permissionById = new Map(
+    permissions.map((permission) => [permission.id, permission]),
+  )
+  const groupedIds = new Set<number>()
+  const groups = features.flatMap((feature) => {
+    const assigned = (feature.permissions ?? []).flatMap((permission) => {
+      const rolePermission = permissionById.get(permission.id)
+      if (!rolePermission) return []
+      groupedIds.add(permission.id)
+      return [rolePermission]
+    })
+    return assigned.length
+      ? [{ id: feature.id, name: feature.name, permissions: assigned }]
+      : []
+  })
+
+  const ungroupedPermissions = permissions.filter(
+    (permission) => !groupedIds.has(permission.id),
+  )
+  if (ungroupedPermissions.length) {
+    groups.push({
+      id: -1,
+      name: 'Other permissions',
+      permissions: ungroupedPermissions,
+    })
+  }
+
+  return groups
 }
 
 function PermissionPicker({
@@ -859,7 +966,9 @@ function PermissionPicker({
       new Set(
         features
           .filter((feature) =>
-            feature.permissions?.some((permission) => selectedIds.includes(permission.id)),
+            feature.permissions?.some((permission) =>
+              selectedIds.includes(permission.id),
+            ),
           )
           .map((feature) => feature.id),
       ),
@@ -915,7 +1024,8 @@ function PermissionPicker({
           onChange={(event) => {
             const value = event.target.value
             setQuery(value)
-            if (value.trim()) setExpandedGroups(new Set(features.map((feature) => feature.id)))
+            if (value.trim())
+              setExpandedGroups(new Set(features.map((feature) => feature.id)))
           }}
           placeholder="Find a permission"
           aria-label="Find a permission"
@@ -926,7 +1036,9 @@ function PermissionPicker({
         {groups.length ? (
           groups.map((group) => {
             const ids = group.permissions.map((permission) => permission.id)
-            const selectedInGroup = ids.filter((id) => selectedIds.includes(id)).length
+            const selectedInGroup = ids.filter((id) =>
+              selectedIds.includes(id),
+            ).length
             const expanded = expandedGroups.has(group.id)
             return (
               <section className="rbac-picker-group" key={group.id}>
@@ -946,7 +1058,9 @@ function PermissionPicker({
                   >
                     <span>
                       <strong>{group.name}</strong>
-                      <small>{selectedInGroup}/{ids.length} selected</small>
+                      <small>
+                        {selectedInGroup}/{ids.length} selected
+                      </small>
                     </span>
                     <ChevronDownIcon aria-hidden="true" />
                   </button>
@@ -954,7 +1068,9 @@ function PermissionPicker({
                     type="button"
                     className="rbac-picker-select-all"
                     disabled={disabled}
-                    onClick={() => setGroupSelected(ids, selectedInGroup !== ids.length)}
+                    onClick={() =>
+                      setGroupSelected(ids, selectedInGroup !== ids.length)
+                    }
                   >
                     {selectedInGroup === ids.length ? 'Clear' : 'Select all'}
                   </button>
@@ -976,7 +1092,9 @@ function PermissionPicker({
                         />
                         <span>
                           <strong>{permission.name}</strong>
-                          {permission.description && <small>{permission.description}</small>}
+                          {permission.description && (
+                            <small>{permission.description}</small>
+                          )}
                         </span>
                       </label>
                     ))}
@@ -1006,9 +1124,13 @@ function RbacEmpty({ query, subject }: { query: string; subject: string }) {
   return (
     <div className="directory-empty" role="status">
       <KeyIcon aria-hidden="true" />
-      <strong>{query ? `No matching ${subject}` : `No ${subject} available`}</strong>
+      <strong>
+        {query ? `No matching ${subject}` : `No ${subject} available`}
+      </strong>
       <p>
-        {query ? 'Try another search.' : 'There is no RBAC data to display yet.'}
+        {query
+          ? 'Try another search.'
+          : 'There is no RBAC data to display yet.'}
       </p>
     </div>
   )

@@ -19,6 +19,7 @@ import type { Scanner, ScannerResponse, ScannerStatus } from '../types/scanner'
 import { scannerStatuses } from '../types/scanner'
 import { ScannerEditDialog } from './scanner-edit-dialog'
 import { ScannerStatusDialog } from './scanner-status-dialog'
+import { EmptyStateArt } from './empty-state-art'
 import toast from 'react-hot-toast'
 import {
   deleteScanner,
@@ -182,21 +183,7 @@ export function ScannerInventory({
         </table>
         {table.getRowModel().rows.length === 0 && (
           <div className="activity-empty-state" role="status">
-            <div className="activity-empty-art" aria-hidden="true">
-              <span className="activity-empty-orbit" />
-              <svg viewBox="0 0 88 72" fill="none">
-                <rect x="14" y="9" width="52" height="54" rx="10" />
-                <path d="M27 25h25M27 35h18M27 45h12" />
-                <circle cx="62" cy="49" r="13" />
-                <path d="m71 58 8 8" />
-              </svg>
-              <span className="activity-empty-spark activity-empty-spark-one">
-                ✦
-              </span>
-              <span className="activity-empty-spark activity-empty-spark-two">
-                ·
-              </span>
-            </div>
+            <EmptyStateArt />
             <h3>No scanners found</h3>
             <p>No scanners match your current search or filters.</p>
           </div>

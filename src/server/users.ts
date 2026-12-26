@@ -1,147 +1,191 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
+import { DEFAULT_USER_LIMIT, userQuerySchema } from '../lib/user-query'
+import type { UserQuery } from '../lib/user-query'
 import { userCreateSchema } from '../lib/user-create'
 import type { UserCreateInput } from '../lib/user-create'
 import { userUpdateSchema } from '../lib/user-update'
 import type { UserUpdateInput } from '../lib/user-update'
-import { userQuerySchema } from '../lib/user-query'
-import type { UserQuery } from '../lib/user-query'
 import type { UserResponse } from '../types/user'
 import { getAuthToken } from './auth'
+import { buildHttpError, getApiBaseUrl } from './http'
 
+const userIdSchema = z.object({ id: z.number().int().positive() })
+const userUpdateRequestSchema = userUpdateSchema.extend({
+  id: z.number().int().positive(),
+})
+
+/** Builds the user list URL from the validated query values. */
+function buildUsersUrl(baseUrl: string, query: UserQuery): URL {
+  const url = new URL('/api/users', baseUrl)
+  const params = url.searchParams
+
+  params.set('limit', String(query.limit ?? DEFAULT_USER_LIMIT))
+
+  if (query.cursor) {
+    params.set('cursor', query.cursor)
+  }
+
+  if (query.q) {
+    params.set('q', query.q)
+  }
+
+  // Keep omission distinct from an explicitly supplied role filter.
+  if (query.role_id !== undefined) {
+    params.set('role_id', String(query.role_id))
+  }
+
+  if (query.deleted) {
+    params.set('deleted', 'true')
+  }
+
+  return url
+}
+
+/** Lists users with the API's cursor, search, role, and deletion filters. */
 export const getUsers = createServerFn({ method: 'GET' })
   .validator((input: UserQuery | undefined) =>
     userQuerySchema.parse(input ?? {}),
   )
   .handler(async ({ data }): Promise<UserResponse> => {
-    const baseUrl = process.env.BASE_URL
-    if (!baseUrl) throw new Error('BASE_URL is not configured')
+    const baseUrl = getApiBaseUrl()
+    const endpoint = buildUsersUrl(baseUrl, data)
+    const token = await getAuthToken()
 
-    const url = new URL('/api/users', baseUrl)
-    url.searchParams.set('limit', String(data.limit ?? 10))
-    if (data.cursor) url.searchParams.set('cursor', data.cursor)
-    if (data.q) url.searchParams.set('q', data.q)
-    if (data.role_id !== undefined)
-      url.searchParams.set('role_id', String(data.role_id))
-    if (data.deleted) url.searchParams.set('deleted', 'true')
-
-    const response = await fetch(url, {
+    const response = await fetch(endpoint, {
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${await getAuthToken()}`,
+        Authorization: `Bearer ${token}`,
       },
     })
+
     if (!response.ok) {
-      const details = (await response.text()).slice(0, 500)
-      throw new Error(
-        `Failed to fetch users (${response.status} ${response.statusText})${details ? `: ${details}` : ''}`,
-      )
+      throw await buildHttpError('Failed to fetch users', response)
     }
+
     return (await response.json()) as UserResponse
   })
 
+/** Soft-deletes a user account. */
 export const deleteUser = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number().int().positive() }))
+  .validator((input: unknown) => userIdSchema.parse(input))
   .handler(async ({ data }) => {
-    const baseUrl = process.env.BASE_URL
-    if (!baseUrl) throw new Error('BASE_URL is not configured')
-    const response = await fetch(new URL(`/api/users/${data.id}`, baseUrl), {
+    const baseUrl = getApiBaseUrl()
+    const endpoint = new URL(`/api/users/${data.id}`, baseUrl)
+    const token = await getAuthToken()
+
+    const response = await fetch(endpoint, {
       method: 'DELETE',
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${await getAuthToken()}`,
+        Authorization: `Bearer ${token}`,
       },
     })
-    if (!response.ok) throw new Error('Failed to delete user')
+
+    if (!response.ok) {
+      throw new Error('Failed to delete user')
+    }
+
     return { id: data.id }
   })
 
+/** Restores a soft-deleted user account. */
 export const restoreUser = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number().int().positive() }))
+  .validator((input: unknown) => userIdSchema.parse(input))
   .handler(async ({ data }) => {
-    const baseUrl = process.env.BASE_URL
-    if (!baseUrl) throw new Error('BASE_URL is not configured')
-    const response = await fetch(
-      new URL(`/api/users/${data.id}/restore`, baseUrl),
-      {
-        method: 'PATCH',
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${await getAuthToken()}`,
-        },
+    const baseUrl = getApiBaseUrl()
+    const endpoint = new URL(`/api/users/${data.id}/restore`, baseUrl)
+    const token = await getAuthToken()
+
+    const response = await fetch(endpoint, {
+      method: 'PATCH',
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
       },
-    )
-    if (!response.ok) throw new Error('Failed to restore user')
+    })
+
+    if (!response.ok) {
+      throw new Error('Failed to restore user')
+    }
+
     return { id: data.id }
   })
 
+/** Permanently deletes a user account. */
 export const hardDeleteUser = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number().int().positive() }))
+  .validator((input: unknown) => userIdSchema.parse(input))
   .handler(async ({ data }) => {
-    const baseUrl = process.env.BASE_URL
-    if (!baseUrl) throw new Error('BASE_URL is not configured')
-    const response = await fetch(
-      new URL(`/api/users/${data.id}/hard`, baseUrl),
-      {
-        method: 'DELETE',
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${await getAuthToken()}`,
-        },
+    const baseUrl = getApiBaseUrl()
+    const endpoint = new URL(`/api/users/${data.id}/hard`, baseUrl)
+    const token = await getAuthToken()
+
+    const response = await fetch(endpoint, {
+      method: 'DELETE',
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
       },
-    )
-    if (!response.ok) throw new Error('Failed to permanently delete user')
+    })
+
+    if (!response.ok) {
+      throw new Error('Failed to permanently delete user')
+    }
+
     return { id: data.id }
   })
 
+/** Applies profile field changes and role additions/removals for a user. */
 export const updateUser = createServerFn({ method: 'POST' })
   .validator((input: UserUpdateInput & { id: number }) =>
-    userUpdateSchema
-      .extend({ id: z.number().int().positive() })
-      .parse(input),
+    userUpdateRequestSchema.parse(input),
   )
   .handler(async ({ data }) => {
-    const baseUrl = process.env.BASE_URL
-    if (!baseUrl) throw new Error('BASE_URL is not configured')
+    const baseUrl = getApiBaseUrl()
     const { id, ...fields } = data
-    const response = await fetch(new URL(`/api/users/${id}`, baseUrl), {
+    const endpoint = new URL(`/api/users/${id}`, baseUrl)
+    const token = await getAuthToken()
+
+    const response = await fetch(endpoint, {
       method: 'PATCH',
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${await getAuthToken()}`,
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(fields),
     })
+
     if (!response.ok) {
-      const details = (await response.text()).slice(0, 500)
-      throw new Error(
-        `Failed to update user (${response.status} ${response.statusText})${details ? `: ${details}` : ''}`,
-      )
+      throw await buildHttpError('Failed to update user', response)
     }
+
     return { id }
   })
 
+/**
+ * Creates a user and returns the validated input for the existing caller contract.
+ */
 export const createUser = createServerFn({ method: 'POST' })
   .validator((input: UserCreateInput) => userCreateSchema.parse(input))
   .handler(async ({ data }): Promise<UserCreateInput> => {
-    const baseUrl = process.env.BASE_URL
-    if (!baseUrl) throw new Error('BASE_URL is not configured')
+    const baseUrl = getApiBaseUrl()
+    const endpoint = new URL('/api/users', baseUrl)
+    const token = await getAuthToken()
 
-    const response = await fetch(new URL('/api/users', baseUrl), {
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${await getAuthToken()}`,
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(data),
     })
+
     if (!response.ok) {
-      const details = (await response.text()).slice(0, 500)
-      throw new Error(
-        `Failed to create user (${response.status} ${response.statusText})${details ? `: ${details}` : ''}`,
-      )
+      throw await buildHttpError('Failed to create user', response)
     }
+
     return data
   })

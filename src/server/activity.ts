@@ -1,10 +1,13 @@
 import { createServerFn } from '@tanstack/react-start'
-import { z } from 'zod'
+import { scannerHistoryQuerySchema } from '../lib/activity-query'
+import type { ScannerHistoryQuery } from '../lib/activity-query'
 import type { RecentActivityItem } from '../types/overview'
 import { toActivityItem } from '../types/activity'
 import type { ActivityApiResponse } from '../types/activity'
 import { getAuthToken } from './auth'
+import { buildHttpError, getApiBaseUrl } from './http'
 
+/** Normalizes the legacy array payload to the cursor page shape used by the UI. */
 function normalizeActivity(
   data: ActivityApiResponse | RecentActivityItem[],
 ): ActivityApiResponse {
@@ -15,6 +18,39 @@ function normalizeActivity(
     }
   }
   return data
+}
+
+/** Builds the scanner history URL using the API's snake_case query keys. */
+function buildScannerHistoryUrl(
+  baseUrl: string,
+  query: ScannerHistoryQuery,
+): URL {
+  const url = new URL('/api/scanners/history', baseUrl)
+  const params = url.searchParams
+
+  params.set('limit', String(query.limit))
+
+  if (query.cursor) {
+    params.set('cursor', query.cursor)
+  }
+
+  if (query.scannerId !== undefined) {
+    params.set('scanner_id', String(query.scannerId))
+  }
+
+  if (query.active !== undefined) {
+    params.set('active', String(query.active))
+  }
+
+  if (query.q?.trim()) {
+    params.set('q', query.q.trim())
+  }
+
+  if (query.userId !== undefined) {
+    params.set('user_id', String(query.userId))
+  }
+
+  return url
 }
 
 const exampleActivity: ActivityApiResponse = {
@@ -62,6 +98,7 @@ const exampleActivity: ActivityApiResponse = {
   meta: { per_page: 20, has_more: false },
 }
 
+/** Loads recent activity for the overview page. */
 export const getActivity = createServerFn({ method: 'GET' }).handler(
   async (): Promise<ActivityApiResponse> => {
     const endpoint = process.env.ACTIVITY_API_URL
@@ -76,46 +113,24 @@ export const getActivity = createServerFn({ method: 'GET' }).handler(
   },
 )
 
+/** Lists scanner history using the API's cursor and optional filters. */
 export const getScannerHistory = createServerFn({ method: 'GET' })
-  .validator(
-    z.object({
-      scannerId: z.number().int().positive().optional(),
-      limit: z.number().int().min(1).max(100),
-      cursor: z
-        .string()
-        .min(1)
-        .max(2048)
-        .regex(/^[A-Za-z0-9_-]+$/)
-        .optional(),
-      active: z.boolean().optional(),
-      q: z.string().trim().optional(),
-      userId: z.number().int().positive().optional(),
-    }),
-  )
+  .validator(scannerHistoryQuerySchema)
   .handler(async ({ data }): Promise<ActivityApiResponse> => {
-    const baseUrl = process.env.BASE_URL
-    if (!baseUrl) throw new Error('BASE_URL is not configured')
-    const url = new URL('/api/scanners/history', baseUrl)
-    url.searchParams.set('limit', String(data.limit))
-    if (data.cursor) url.searchParams.set('cursor', data.cursor)
-    if (data.scannerId !== undefined)
-      url.searchParams.set('scanner_id', String(data.scannerId))
-    if (data.active !== undefined)
-      url.searchParams.set('active', String(data.active))
-    if (data.q?.trim()) url.searchParams.set('q', data.q.trim())
-    if (data.userId !== undefined)
-      url.searchParams.set('user_id', String(data.userId))
-    const response = await fetch(url, {
+    const baseUrl = getApiBaseUrl()
+    const endpoint = buildScannerHistoryUrl(baseUrl, data)
+    const token = await getAuthToken()
+
+    const response = await fetch(endpoint, {
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${await getAuthToken()}`,
+        Authorization: `Bearer ${token}`,
       },
     })
+
     if (!response.ok) {
-      const details = (await response.text()).slice(0, 500)
-      throw new Error(
-        `Failed to fetch scanner history (${response.status} ${response.statusText})${details ? `: ${details}` : ''}`,
-      )
+      throw await buildHttpError('Failed to fetch scanner history', response)
     }
+
     return (await response.json()) as ActivityApiResponse
   })

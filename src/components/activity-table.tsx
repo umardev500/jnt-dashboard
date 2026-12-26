@@ -12,6 +12,7 @@ import type { PaginationState, SortingState } from '@tanstack/react-table'
 import { useState } from 'react'
 import type { ActivityApiItem } from '../types/activity'
 import { TableIdentity } from './table-identity'
+import { EmptyStateArt } from './empty-state-art'
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
@@ -198,21 +199,7 @@ export function ActivityTable({
         </table>
         {table.getRowModel().rows.length === 0 && (
           <div className="activity-empty-state" role="status">
-            <div className="activity-empty-art" aria-hidden="true">
-              <span className="activity-empty-orbit" />
-              <svg viewBox="0 0 88 72" fill="none">
-                <rect x="14" y="9" width="52" height="54" rx="10" />
-                <path d="M27 25h25M27 35h18M27 45h12" />
-                <circle cx="62" cy="49" r="13" />
-                <path d="m71 58 8 8" />
-              </svg>
-              <span className="activity-empty-spark activity-empty-spark-one">
-                ✦
-              </span>
-              <span className="activity-empty-spark activity-empty-spark-two">
-                ·
-              </span>
-            </div>
+            <EmptyStateArt />
             <h3>No activity found</h3>
             <p>There are no checkout or return records matching this view.</p>
           </div>
