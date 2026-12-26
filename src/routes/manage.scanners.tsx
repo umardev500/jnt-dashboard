@@ -1,4 +1,9 @@
-import { createFileRoute, Link, useRouterState } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  Link,
+  useRouter,
+  useRouterState,
+} from '@tanstack/react-router'
 import { ArrowLeftIcon } from '@heroicons/react/24/outline'
 import { useCallback, useState } from 'react'
 import { ScannerInventory } from '../components/scanner-inventory'
@@ -27,6 +32,7 @@ function Page() {
   const data = Route.useLoaderData()
   const { q, status, limit, cursor, deleted } = Route.useSearch()
   const [page, setPage] = useState(cursor === undefined ? 1 : 2)
+  const router = useRouter()
   const navigate = Route.useNavigate()
   const isFetching = useRouterState({
     select: (state) =>
@@ -133,6 +139,7 @@ function Page() {
         hasPrevious={cursor !== undefined && !!data.meta.prev_cursor}
         onNextPage={nextPage}
         onPreviousPage={previousPage}
+        onRefresh={() => router.invalidate()}
         isFetching={isFetching}
       />
     </div>

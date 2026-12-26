@@ -6,6 +6,11 @@
   padding: 20px 22px;
   border-bottom: 1px solid #e8ebf2;
 }
+.scanner-inventory-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
 .scanner-loaded-count {
   flex: none;
   padding: 5px 10px;
@@ -35,26 +40,6 @@
   min-width: 220px;
   min-height: 38px;
   background: #fff;
-}
-.scanner-search-spinner {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 14px;
-  margin-inline-start: auto;
-  border: 1.75px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: scanner-search-spin 700ms linear infinite;
-}
-@keyframes scanner-search-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .scanner-search-spinner {
-    animation: none;
-  }
 }
 .scanner-inventory-toolbar .inventory-filter {
   min-width: 140px;

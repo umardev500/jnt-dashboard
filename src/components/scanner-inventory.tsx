@@ -10,7 +10,7 @@ import {
   useReactTable,
 } from '@tanstack/react-table'
 import type { SortingState } from '@tanstack/react-table'
-import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
+import { ArrowPathIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline'
 import { useEffect, useState } from 'react'
 import { useMinimumLoading } from './use-minimum-loading'
 import { useDebouncedSearch } from './use-debounced-search'
@@ -44,6 +44,7 @@ export function ScannerInventory({
   hasPrevious,
   onNextPage,
   onPreviousPage,
+  onRefresh,
   isFetching,
 }: {
   data: ScannerResponse
@@ -59,6 +60,7 @@ export function ScannerInventory({
   hasPrevious: boolean
   onNextPage: () => void
   onPreviousPage: () => void
+  onRefresh: () => Promise<unknown> | void
   isFetching: boolean
 }) {
   const navigate = useNavigate()
@@ -103,7 +105,25 @@ export function ScannerInventory({
           <h2>Scanner inventory</h2>
           <p>Select a scanner to view its history.</p>
         </div>
-        <span className="scanner-loaded-count">{scanners.length} loaded</span>
+        <div className="scanner-inventory-header-actions">
+          <button
+            type="button"
+            className="refresh-button"
+            disabled={isFetching}
+            aria-label={
+              showLoading ? 'Refreshing scanners' : 'Refresh scanners'
+            }
+            onClick={onRefresh}
+          >
+            {showLoading ? (
+              <span className="activity-refresh-spinner" aria-hidden="true" />
+            ) : (
+              <ArrowPathIcon aria-hidden="true" />
+            )}
+            {showLoading ? 'Refreshing' : 'Refresh'}
+          </button>
+          <span className="scanner-loaded-count">{scanners.length} loaded</span>
+        </div>
       </div>
       <div className="activity-toolbar scanner-inventory-toolbar">
         <div className="scanner-toolbar-filters">
@@ -115,13 +135,6 @@ export function ScannerInventory({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
-            {showLoading && (
-              <span
-                className="scanner-search-spinner"
-                role="status"
-                aria-label="Loading scanners"
-              />
-            )}
           </label>
           <select
             className="inventory-filter"
