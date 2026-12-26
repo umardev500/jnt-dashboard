@@ -58,8 +58,20 @@ export const hasLoginSession = createServerFn({ method: 'GET' }).handler(() =>
   Boolean(getCookie('jnt_access_token')),
 )
 
+export const logout = createServerFn({ method: 'POST' }).handler(() => {
+  setCookie('jnt_access_token', '', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 0,
+    expires: new Date(0),
+  })
+  return { success: true }
+})
+
 export const getAuthToken = createServerOnlyFn(() => {
-  const token = getCookie('jnt_access_token') || process.env.API_TOKEN
+  const token = getCookie('jnt_access_token')
   if (!token) throw new Error('Not authenticated. Please sign in again.')
   return token
 })

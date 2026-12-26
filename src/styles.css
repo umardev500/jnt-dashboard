@@ -207,7 +207,7 @@ svg {
   right: 0;
   top: calc(100% + 9px);
   z-index: 10;
-  width: 210px;
+  width: 250px;
   padding: 6px;
   border: 1px solid #e4e7ef;
   border-radius: 13px;
@@ -1241,6 +1241,101 @@ tbody tr:hover {
 }
 [data-theme='dark'] .recharts-tooltip-label {
   color: #e6e8f1;
+}
+
+.profile-logout-confirmation {
+  margin: 7px 0 2px;
+  padding: 11px;
+  overflow: hidden;
+  border: 1px solid #e5e7ef;
+  border-radius: 9px;
+  background: #f8f8fc;
+  animation: profile-confirm-expand 180ms ease-out both;
+}
+.profile-logout-confirmation p {
+  margin: 0 0 9px;
+  color: #555d71;
+  font-size: 12px;
+}
+.profile-logout-confirmation > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+}
+.profile-logout-confirmation button {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 9px;
+  border: 1px solid #dfe2eb;
+  border-radius: 7px;
+  background: #fff;
+  color: #535b70;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.profile-logout-confirmation button:hover:not(:disabled) {
+  background: #f0eff8;
+}
+.profile-logout-confirmation .profile-logout-confirm {
+  border-color: #b9384e;
+  background: #c74359;
+  color: #fff;
+}
+.profile-logout-confirmation .profile-logout-confirm:hover:not(:disabled) {
+  background: #ad3045;
+}
+.profile-logout-confirmation button:disabled {
+  opacity: 0.7;
+}
+.profile-logout-spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #ffffff70;
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: profile-logout-spin 0.7s linear infinite;
+}
+@keyframes profile-confirm-expand {
+  from {
+    max-height: 0;
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    max-height: 100px;
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes profile-logout-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+[data-theme='dark'] .profile-logout-confirmation {
+  border-color: #393b4c;
+  background: #252735;
+}
+[data-theme='dark'] .profile-logout-confirmation p {
+  color: #c2c7d5;
+}
+[data-theme='dark'] .profile-logout-confirmation .profile-logout-cancel {
+  border-color: #414457;
+  background: #1e202c;
+  color: #e6e8f1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-logout-confirmation,
+  .profile-logout-spinner {
+    animation-duration: 0.01ms;
+  }
 }
 [data-theme='dark'] :is(.scanner-dialog, .inventory-filter, .details-button) {
   background: #1e202c;

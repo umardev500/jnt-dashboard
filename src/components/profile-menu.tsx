@@ -1,15 +1,19 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import {
   ClockIcon,
   ArrowRightOnRectangleIcon,
   UserCircleIcon,
 } from '@heroicons/react/24/outline'
 import { useEffect, useRef, useState } from 'react'
+import toast from 'react-hot-toast'
+import { logout } from '../server/auth'
 import profilePicture from '../../pp.jpeg'
 
-export function ProfileMenu({ onLogout }: { onLogout?: () => void }) {
+export function ProfileMenu() {
+  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
-  const [logoutNotice, setLogoutNotice] = useState(false)
+  const [loggingOut, setLoggingOut] = useState(false)
+  const [confirmingLogout, setConfirmingLogout] = useState(false)
   const container = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
 
@@ -52,7 +56,6 @@ export function ProfileMenu({ onLogout }: { onLogout?: () => void }) {
         aria-controls="account-dropdown"
         onClick={() => {
           setOpen(!open)
-          setLogoutNotice(false)
         }}
       >
         <img src={profilePicture} alt="" />
@@ -74,21 +77,63 @@ export function ProfileMenu({ onLogout }: { onLogout?: () => void }) {
           <button
             className="logout-action"
             onClick={() => {
-              if (onLogout) {
-                setOpen(false)
-                onLogout()
-              } else {
-                setLogoutNotice(true)
-              }
+              setConfirmingLogout((current) => !current)
             }}
+            aria-expanded={confirmingLogout}
+            aria-controls="logout-confirmation"
           >
             <ArrowRightOnRectangleIcon />
             Log out
           </button>
-          {logoutNotice && (
-            <p className="logout-notice" role="status">
-              Logout is not connected yet.
-            </p>
+          {confirmingLogout && (
+            <div
+              className="profile-logout-confirmation"
+              id="logout-confirmation"
+              role="region"
+              aria-label="Confirm logout"
+            >
+              <p>Are you sure you want to log out?</p>
+              <div>
+                <button
+                  type="button"
+                  className="profile-logout-cancel"
+                  disabled={loggingOut}
+                  onClick={() => setConfirmingLogout(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="profile-logout-confirm"
+                  disabled={loggingOut}
+                  onClick={async () => {
+                    setLoggingOut(true)
+                    try {
+                      await logout()
+                      setOpen(false)
+                      toast.success('Signed out successfully')
+                      await navigate({ to: '/login' })
+                    } catch (error) {
+                      toast.error(
+                        error instanceof Error
+                          ? error.message
+                          : 'Could not sign out',
+                      )
+                    } finally {
+                      setLoggingOut(false)
+                    }
+                  }}
+                >
+                  {loggingOut && (
+                    <span
+                      className="profile-logout-spinner"
+                      aria-hidden="true"
+                    />
+                  )}
+                  {loggingOut ? 'Signing out…' : 'Yes, log out'}
+                </button>
+              </div>
+            </div>
           )}
         </div>
       )}
