@@ -10,8 +10,15 @@ import { ScannerInventory } from '../components/scanner-inventory'
 import { getScanners } from '../server/scanners'
 import { DEFAULT_SCANNER_LIMIT, scannerQuerySchema } from '../lib/scanner-query'
 import type { ScannerStatus } from '../types/scanner'
+import { requirePermission } from '../lib/permission-guard'
 
 export const Route = createFileRoute('/manage/scanners')({
+  beforeLoad: ({ context }) =>
+    requirePermission(
+      context.authProfile,
+      'scanners.read',
+      context.authProfileError,
+    ),
   validateSearch: scannerQuerySchema,
   // Only filters used by the API should trigger a scanner list request.
   loaderDeps: ({ search: { q, status, cursor, limit, deleted } }) => ({

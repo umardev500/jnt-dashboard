@@ -12,8 +12,15 @@ import { ScannerChart } from '../components/scanner-chart'
 import { ActivityTable } from '../components/activity-table'
 import { getOverview } from '../server/overview'
 import { toActivityItem } from '../types/activity'
+import { requirePermission } from '../lib/permission-guard'
 
 export const Route = createFileRoute('/')({
+  beforeLoad: ({ context }) =>
+    requirePermission(
+      context.authProfile,
+      'dashboard.read',
+      context.authProfileError,
+    ),
   loader: () => getOverview(),
   component: Overview,
 })

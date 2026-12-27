@@ -31,6 +31,7 @@ import { UserRowMenu } from './user-row-menu'
 import { UserEditDialog } from './user-edit-dialog'
 import { UserDeleteDialog } from './user-delete-dialog'
 import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
+import { Can } from './permission-guards'
 import {
   createUser,
   deleteUser,
@@ -243,33 +244,45 @@ export function UserDirectoryView({
         header: 'Actions',
         cell: ({ row }) => (
           <div className="scanner-row-actions">
-            <button
-              type="button"
-              className="scanner-action-icon edit"
-              onClick={() => setEditing(row.original)}
-              aria-label={`Edit ${row.original.name}`}
-              title="Edit user"
+            <Can
+              I="users.update"
+              mode="disable"
+              tooltip="Requires users.update"
             >
-              <PencilSquareIcon aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className={`scanner-action-icon ${showDeleted ? 'edit' : 'danger'}`}
-              onClick={() =>
-                setPendingAction({
-                  user: row.original,
-                  action: showDeleted ? 'restore' : 'delete',
-                })
-              }
-              aria-label={`${showDeleted ? 'Restore' : 'Delete'} ${row.original.name}`}
-              title={showDeleted ? 'Restore user' : 'Delete user'}
+              <button
+                type="button"
+                className="scanner-action-icon edit"
+                onClick={() => setEditing(row.original)}
+                aria-label={`Edit ${row.original.name}`}
+                title="Edit user"
+              >
+                <PencilSquareIcon aria-hidden="true" />
+              </button>
+            </Can>
+            <Can
+              I="users.delete"
+              mode="disable"
+              tooltip="Requires users.delete"
             >
-              {showDeleted ? (
-                <ArrowPathIcon aria-hidden="true" />
-              ) : (
-                <TrashIcon aria-hidden="true" />
-              )}
-            </button>
+              <button
+                type="button"
+                className={`scanner-action-icon ${showDeleted ? 'edit' : 'danger'}`}
+                onClick={() =>
+                  setPendingAction({
+                    user: row.original,
+                    action: showDeleted ? 'restore' : 'delete',
+                  })
+                }
+                aria-label={`${showDeleted ? 'Restore' : 'Delete'} ${row.original.name}`}
+                title={showDeleted ? 'Restore user' : 'Delete user'}
+              >
+                {showDeleted ? (
+                  <ArrowPathIcon aria-hidden="true" />
+                ) : (
+                  <TrashIcon aria-hidden="true" />
+                )}
+              </button>
+            </Can>
             <UserRowMenu
               user={row.original}
               showDeleted={showDeleted}
@@ -381,12 +394,14 @@ export function UserDirectoryView({
           >
             <ArrowUpTrayIcon aria-hidden="true" /> Import CSV
           </button>
-          <button
-            className="activity-link"
-            onClick={() => setShowAddForm(true)}
-          >
-            Add user <PlusIcon aria-hidden="true" />
-          </button>
+          <Can I="users.create">
+            <button
+              className="activity-link"
+              onClick={() => setShowAddForm(true)}
+            >
+              Add user <PlusIcon aria-hidden="true" />
+            </button>
+          </Can>
         </div>
       </div>
       <div className="table-scroll">

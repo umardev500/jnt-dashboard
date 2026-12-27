@@ -8,9 +8,11 @@ import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { logout } from '../server/auth'
 import profilePicture from '../../pp.jpeg'
+import { usePermission } from './permission-provider'
 
 export function ProfileMenu() {
   const navigate = useNavigate()
+  const { reset } = usePermission()
   const [open, setOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const [confirmingLogout, setConfirmingLogout] = useState(false)
@@ -110,6 +112,7 @@ export function ProfileMenu() {
                     setLoggingOut(true)
                     try {
                       await logout()
+                      reset()
                       setOpen(false)
                       toast.success('Signed out successfully')
                       await navigate({ to: '/login' })

@@ -10,8 +10,15 @@ import { UserDirectoryView } from '../components/user-directory'
 import { getUsers } from '../server/users'
 import { DEFAULT_USER_LIMIT, userQuerySchema } from '../lib/user-query'
 import userDirectoryCss from '../user-directory.css?url'
+import { requirePermission } from '../lib/permission-guard'
 
 export const Route = createFileRoute('/manage/users')({
+  beforeLoad: ({ context }) =>
+    requirePermission(
+      context.authProfile,
+      'users.read',
+      context.authProfileError,
+    ),
   head: () => ({ links: [{ rel: 'stylesheet', href: userDirectoryCss }] }),
   validateSearch: userQuerySchema,
   loaderDeps: ({ search: { q, limit, cursor, role_id, deleted } }) => ({

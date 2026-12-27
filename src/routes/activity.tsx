@@ -17,6 +17,7 @@ import {
   MAX_ACTIVITY_PAGE_LIMIT,
 } from '../lib/activity-query'
 import { getScannerHistory } from '../server/activity'
+import { requirePermission } from '../lib/permission-guard'
 
 type ActivitySearch = {
   scanner_id?: number
@@ -39,6 +40,12 @@ function positiveInteger(value: unknown, max: number) {
 }
 
 export const Route = createFileRoute('/activity')({
+  beforeLoad: ({ context }) =>
+    requirePermission(
+      context.authProfile,
+      'scanners.read',
+      context.authProfileError,
+    ),
   validateSearch: (search: Record<string, unknown>): ActivitySearch => ({
     scanner_id: positiveInteger(search.scanner_id, Number.MAX_SAFE_INTEGER),
     active:

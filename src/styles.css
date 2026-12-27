@@ -566,6 +566,171 @@ svg {
   margin: 0 auto;
   padding: 42px clamp(24px, 3.3vw, 52px);
 }
+.permission-state-page {
+  display: grid;
+  min-height: min(68vh, 680px);
+  align-content: start;
+  justify-items: center;
+  padding-top: clamp(64px, 15vh, 150px);
+}
+.permission-state {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: min(100%, 820px);
+  padding: 32px 36px;
+  border-color: #e5e2f2;
+  background:
+    radial-gradient(ellipse at 10% 50%, #f1efff 0, transparent 46%),
+    #fff;
+}
+.permission-state.failed {
+  background:
+    radial-gradient(ellipse at 10% 50%, #fff4eb 0, transparent 46%),
+    #fff;
+}
+.permission-state-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 68px;
+  height: 68px;
+  place-items: center;
+  border: 1px solid #ded9f6;
+  border-radius: 20px;
+  background: #f3f1ff;
+  color: #6252c0;
+}
+.permission-state-icon svg {
+  width: 34px;
+  height: 34px;
+  stroke-width: 1.7;
+}
+.permission-state.failed .permission-state-icon {
+  border-color: #f1ddcb;
+  background: #fff6ee;
+  color: #aa5a2e;
+}
+.permission-state-copy {
+  min-width: 0;
+}
+.permission-state-eyebrow {
+  color: #6252c0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.permission-state.failed .permission-state-eyebrow {
+  color: #aa5a2e;
+}
+.permission-state-copy h1 {
+  margin: 6px 0 7px;
+  color: #252938;
+  font-size: clamp(20px, 2.2vw, 25px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+.permission-state-copy p {
+  max-width: 540px;
+  margin: 0;
+  color: #687185;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.permission-state-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 19px;
+  padding: 9px 12px;
+  border: 1px solid #dedaf4;
+  border-radius: 9px;
+  background: #f7f5ff;
+  color: #5546b1;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease,
+    color 140ms ease;
+}
+.permission-state-action:hover {
+  border-color: #c9c2ef;
+  background: #efecff;
+  color: #3f3299;
+}
+.permission-state-action svg {
+  width: 16px;
+  height: 16px;
+}
+[data-theme='dark'] .permission-state {
+  border-color: #3b3b50;
+  background:
+    radial-gradient(ellipse at 10% 50%, #302c4a 0, transparent 48%),
+    #1f222d;
+}
+[data-theme='dark'] .permission-state.failed {
+  background:
+    radial-gradient(ellipse at 10% 50%, #3a2d2b 0, transparent 48%),
+    #1f222d;
+}
+[data-theme='dark'] .permission-state-icon {
+  border-color: #4a416f;
+  background: #302848;
+  color: #c8bcff;
+}
+[data-theme='dark'] .permission-state.failed .permission-state-icon {
+  border-color: #63493e;
+  background: #392c29;
+  color: #ffba8d;
+}
+[data-theme='dark'] .permission-state-eyebrow {
+  color: #c8bcff;
+}
+[data-theme='dark'] .permission-state.failed .permission-state-eyebrow {
+  color: #ffba8d;
+}
+[data-theme='dark'] .permission-state-copy h1 {
+  color: #eef0f6;
+}
+[data-theme='dark'] .permission-state-copy p {
+  color: #b1b9cb;
+}
+[data-theme='dark'] .permission-state-action {
+  border-color: #4a416f;
+  background: #302848;
+  color: #d0c6ff;
+}
+[data-theme='dark'] .permission-state-action:hover {
+  border-color: #61568d;
+  background: #3a3159;
+  color: #e2dcff;
+}
+@media (max-width: 600px) {
+  .permission-state {
+    align-items: flex-start;
+    gap: 16px;
+    padding: 24px 20px;
+  }
+  .permission-state-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+  .permission-state-icon svg {
+    width: 25px;
+    height: 25px;
+  }
+}
+.permission-guard-disabled {
+  display: inline-flex;
+  cursor: not-allowed;
+}
+.permission-guard-disabled > * {
+  pointer-events: none;
+  opacity: 0.48;
+}
 .site-footer {
   padding: 20px 16px 24px;
 }

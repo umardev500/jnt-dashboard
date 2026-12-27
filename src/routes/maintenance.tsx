@@ -3,8 +3,15 @@ import { ArrowLeftIcon } from '@heroicons/react/24/outline'
 import { z } from 'zod'
 import { getScanner } from '../server/scanners'
 import { ScannerStatusBadge } from '../components/scanner-details'
+import { requirePermission } from '../lib/permission-guard'
 
 export const Route = createFileRoute('/maintenance')({
+  beforeLoad: ({ context }) =>
+    requirePermission(
+      context.authProfile,
+      'scanners.maintenance',
+      context.authProfileError,
+    ),
   validateSearch: z.object({ scannerId: z.coerce.number().int().positive() }),
   loaderDeps: ({ search }) => ({ scannerId: search.scannerId }),
   loader: ({ deps }) => getScanner({ data: { id: deps.scannerId } }),

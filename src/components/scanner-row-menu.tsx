@@ -9,6 +9,7 @@ import {
   TrashIcon,
 } from '@heroicons/react/24/outline'
 import type { Scanner } from '../types/scanner'
+import { Can } from './permission-guards'
 
 export function ScannerRowMenu({
   scanner,
@@ -133,27 +134,33 @@ export function ScannerRowMenu({
               <EyeIcon /> View details
             </button>
             {scanner.status === 'maintenance' ? (
-              <Link
-                role="menuitem"
-                to="/maintenance"
-                search={{ scannerId: scanner.id }}
-                onClick={() => close(false)}
-              >
-                <WrenchScrewdriverIcon /> View maintenance
-              </Link>
+              <Can I="scanners.maintenance">
+                <Link
+                  role="menuitem"
+                  to="/maintenance"
+                  search={{ scannerId: scanner.id }}
+                  onClick={() => close(false)}
+                >
+                  <WrenchScrewdriverIcon /> View maintenance
+                </Link>
+              </Can>
             ) : (
-              <button role="menuitem" onClick={() => run(onSetStatus)}>
-                <ArrowsRightLeftIcon /> Set status
-              </button>
+              <Can I="scanners.update">
+                <button role="menuitem" onClick={() => run(onSetStatus)}>
+                  <ArrowsRightLeftIcon /> Set status
+                </button>
+              </Can>
             )}
             {showDeleted && (
-              <button
-                role="menuitem"
-                className="danger"
-                onClick={() => run(onHardDelete)}
-              >
-                <TrashIcon /> Hard delete
-              </button>
+              <Can I="scanners.hard_delete">
+                <button
+                  role="menuitem"
+                  className="danger"
+                  onClick={() => run(onHardDelete)}
+                >
+                  <TrashIcon /> Hard delete
+                </button>
+              </Can>
             )}
           </div>,
           document.body,

@@ -6,6 +6,7 @@ import {
   TrashIcon,
 } from '@heroicons/react/24/outline'
 import type { DirectoryUser } from '../types/user'
+import { Can } from './permission-guards'
 
 export function UserRowMenu({
   user,
@@ -125,16 +126,18 @@ export function UserRowMenu({
               <EyeIcon /> View details
             </button>
             {showDeleted && (
-              <button
-                role="menuitem"
-                className="danger"
-                onClick={() => {
-                  close()
-                  onHardDelete()
-                }}
-              >
-                <TrashIcon /> Permanently delete
-              </button>
+              <Can I="users.hard_delete">
+                <button
+                  role="menuitem"
+                  className="danger"
+                  onClick={() => {
+                    close()
+                    onHardDelete()
+                  }}
+                >
+                  <TrashIcon /> Permanently delete
+                </button>
+              </Can>
             )}
           </div>,
           document.body,

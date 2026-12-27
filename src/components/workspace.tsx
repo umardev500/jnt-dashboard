@@ -9,14 +9,40 @@ import {
 } from '@heroicons/react/24/outline'
 import type { ReactNode } from 'react'
 import { ProfileMenu } from './profile-menu'
+import { Can } from './permission-guards'
 import { ThemeToggle } from './theme-toggle'
 
 const navigation = [
-  { label: 'Overview', path: '/', icon: Squares2X2Icon },
-  { label: 'History', path: '/activity', icon: ClockIcon },
-  { label: 'Scanners', path: '/manage/scanners', icon: QrCodeIcon },
-  { label: 'Users', path: '/manage/users', icon: UsersIcon },
-  { label: 'Roles & Permissions', path: '/manage/rbac', icon: ShieldCheckIcon },
+  {
+    label: 'Overview',
+    path: '/',
+    icon: Squares2X2Icon,
+    permission: 'dashboard.read',
+  },
+  {
+    label: 'History',
+    path: '/activity',
+    icon: ClockIcon,
+    permission: 'scanners.read',
+  },
+  {
+    label: 'Scanners',
+    path: '/manage/scanners',
+    icon: QrCodeIcon,
+    permission: 'scanners.read',
+  },
+  {
+    label: 'Users',
+    path: '/manage/users',
+    icon: UsersIcon,
+    permission: 'users.read',
+  },
+  {
+    label: 'Roles & Permissions',
+    path: '/manage/rbac',
+    icon: ShieldCheckIcon,
+    permission: 'rbac.manage',
+  },
 ] as const
 
 export function Workspace({ children }: { children: ReactNode }) {
@@ -36,14 +62,15 @@ export function Workspace({ children }: { children: ReactNode }) {
           </Link>
           <nav className="top-nav" aria-label="Main navigation">
             {navigation.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`top-nav-link ${pathname === item.path ? 'selected' : ''}`}
-              >
-                <item.icon />
-                <span>{item.label}</span>
-              </Link>
+              <Can key={item.path} I={item.permission}>
+                <Link
+                  to={item.path}
+                  className={`top-nav-link ${pathname === item.path ? 'selected' : ''}`}
+                >
+                  <item.icon />
+                  <span>{item.label}</span>
+                </Link>
+              </Can>
             ))}
           </nav>
           <div className="nav-actions">

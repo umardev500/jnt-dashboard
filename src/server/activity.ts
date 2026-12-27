@@ -14,7 +14,12 @@ function normalizeActivity(
   if (Array.isArray(data)) {
     return {
       items: data.map(toActivityItem),
-      meta: { per_page: data.length, has_more: false },
+      meta: {
+        per_page: data.length,
+        next_cursor: '',
+        prev_cursor: '',
+        has_more: false,
+      },
     }
   }
   return data
@@ -95,7 +100,7 @@ const exampleActivity: ActivityApiResponse = {
       returned_at: '2026-12-19T02:47:17.100116+07:00',
     },
   ],
-  meta: { per_page: 20, has_more: false },
+  meta: { per_page: 20, next_cursor: '', prev_cursor: '', has_more: false },
 }
 
 /** Loads recent activity for the overview page. */

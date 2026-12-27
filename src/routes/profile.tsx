@@ -10,7 +10,6 @@ import {
 } from '@heroicons/react/24/outline'
 import type { ReactNode } from 'react'
 import profilePicture from '../../pp.jpeg'
-import type { AuthProfile } from '../types/auth'
 import { getAuthProfile } from '../server/auth'
 
 export const Route = createFileRoute('/profile')({

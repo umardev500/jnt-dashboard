@@ -10,6 +10,7 @@ import type { Scanner } from '../types/scanner'
 import { TableIdentity } from './table-identity'
 import { ScannerStatusBadge } from './scanner-details'
 import { ScannerRowMenu } from './scanner-row-menu'
+import { Can } from './permission-guards'
 
 export type ScannerEditor = {
   scanner: Scanner
@@ -77,42 +78,60 @@ export function useScannerColumns(
         header: 'Actions',
         cell: ({ row }) => (
           <div className="scanner-row-actions">
-            <button
-              className="scanner-action-icon edit"
-              aria-label={`Edit ${row.original.name}`}
-              title="Edit scanner"
-              onClick={() =>
-                setEditor({ scanner: row.original, deleting: false })
-              }
+            <Can
+              I="scanners.update"
+              mode="disable"
+              tooltip="Requires scanners.update"
             >
-              <PencilSquareIcon />
-            </button>
-            {showDeleted ? (
               <button
                 className="scanner-action-icon edit"
-                aria-label={`Restore ${row.original.name}`}
-                title="Restore scanner"
+                aria-label={`Edit ${row.original.name}`}
+                title="Edit scanner"
                 onClick={() =>
-                  setEditor({
-                    scanner: row.original,
-                    deleting: false,
-                    restoring: true,
-                  })
+                  setEditor({ scanner: row.original, deleting: false })
                 }
               >
-                <ArrowPathIcon />
+                <PencilSquareIcon />
               </button>
+            </Can>
+            {showDeleted ? (
+              <Can
+                I="scanners.delete"
+                mode="disable"
+                tooltip="Requires scanners.delete"
+              >
+                <button
+                  className="scanner-action-icon edit"
+                  aria-label={`Restore ${row.original.name}`}
+                  title="Restore scanner"
+                  onClick={() =>
+                    setEditor({
+                      scanner: row.original,
+                      deleting: false,
+                      restoring: true,
+                    })
+                  }
+                >
+                  <ArrowPathIcon />
+                </button>
+              </Can>
             ) : (
-              <button
-                className="scanner-action-icon danger"
-                aria-label={`Delete ${row.original.name}`}
-                title="Delete scanner"
-                onClick={() =>
-                  setEditor({ scanner: row.original, deleting: true })
-                }
+              <Can
+                I="scanners.delete"
+                mode="disable"
+                tooltip="Requires scanners.delete"
               >
-                <TrashIcon />
-              </button>
+                <button
+                  className="scanner-action-icon danger"
+                  aria-label={`Delete ${row.original.name}`}
+                  title="Delete scanner"
+                  onClick={() =>
+                    setEditor({ scanner: row.original, deleting: true })
+                  }
+                >
+                  <TrashIcon />
+                </button>
+              </Can>
             )}
             <ScannerRowMenu
               scanner={row.original}
