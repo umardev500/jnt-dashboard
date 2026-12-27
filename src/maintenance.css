@@ -249,6 +249,22 @@
   font-size: 11px;
 }
 
+.maintenance-reporter {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 4px;
+}
+
+.maintenance-reporter strong {
+  color: #434c60;
+  font-weight: 600;
+}
+
+.maintenance-reporter > span {
+  color: #81899b;
+}
+
 .maintenance-asset-chip {
   padding: 3px 7px;
   border-radius: 6px;
@@ -470,7 +486,20 @@
 }
 
 .maintenance-timeline-entry .maintenance-actor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 5px;
   color: var(--maintenance-muted);
+}
+
+.maintenance-timeline-entry .maintenance-actor strong {
+  color: #535d72;
+  font-weight: 600;
+}
+
+.maintenance-timeline-entry .maintenance-actor span:last-child {
+  color: #81899b;
 }
 
 .maintenance-timeline-empty {
@@ -529,25 +558,10 @@
 .maintenance-empty-state {
   display: grid;
   justify-items: center;
-  padding: 38px 20px;
+  min-height: 190px;
+  padding: 24px 20px 28px;
+  color: var(--maintenance-muted);
   text-align: center;
-}
-
-.maintenance-empty-icon {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 11px;
-  place-items: center;
-  border: 1px solid #e3defa;
-  border-radius: 13px;
-  background: #f2efff;
-  color: #6252c0;
-}
-
-.maintenance-empty-icon svg {
-  width: 23px;
-  height: 23px;
 }
 
 .maintenance-empty-state h3,
@@ -649,6 +663,19 @@
   color: #c1c7d5;
 }
 
+[data-theme='dark'] .maintenance-reporter strong,
+[data-theme='dark'] .maintenance-timeline-entry .maintenance-actor strong {
+  color: #d9dcef;
+}
+
+[data-theme='dark'] .maintenance-reporter > span,
+[data-theme='dark']
+  .maintenance-timeline-entry
+  .maintenance-actor
+  span:last-child {
+  color: #a4acc0;
+}
+
 [data-theme='dark'] .maintenance-issue-block,
 [data-theme='dark'] .maintenance-fact-grid > div,
 [data-theme='dark'] .maintenance-progress,
@@ -708,12 +735,6 @@
 
 [data-theme='dark'] .maintenance-dialog-issue p {
   color: #e6e8f1;
-}
-
-[data-theme='dark'] .maintenance-empty-icon {
-  border-color: #4a416f;
-  background: #302848;
-  color: #c8bcff;
 }
 
 [data-theme='dark'] .maintenance-empty-state h3 {

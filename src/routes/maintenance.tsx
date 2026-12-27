@@ -23,6 +23,7 @@ import {
   getScannerMaintenance,
   updateScannerMaintenance,
 } from '../server/maintenance'
+import { EmptyStateArt } from '../components/empty-state-art'
 import type { MaintenanceRecord, MaintenanceStatus } from '../types/maintenance'
 
 const DEFAULT_MAINTENANCE_LIMIT = 100
@@ -232,7 +233,7 @@ function MaintenancePage() {
           ) : (
             <ArrowPathIcon aria-hidden="true" />
           )}
-          Refresh
+          {refreshing || isFetching ? 'Refreshing' : 'Refresh'}
         </button>
       </header>
 
@@ -361,7 +362,12 @@ function MaintenanceDetail({
           <div className="maintenance-detail-meta">
             <span className="maintenance-asset-chip">{record.asset_tag}</span>
             <span>Reported {formatMaintenanceDate(record.reported_at)}</span>
-            <span>By user #{record.reported_by_id}</span>
+            <span className="maintenance-reporter">
+              Reported by <strong>{record.reported_by.name}</strong>
+              {record.reported_by.username && (
+                <span>@{record.reported_by.username}</span>
+              )}
+            </span>
           </div>
         </div>
         <MaintenanceStatusBadge status={record.status} />
@@ -502,7 +508,9 @@ function MaintenanceTimeline({
                   </time>
                 </div>
                 <p className="maintenance-actor">
-                  Updated by user #{step.actor_id}
+                  <span>Updated by</span>
+                  <strong>{step.actor.name}</strong>
+                  {step.actor.username && <span>@{step.actor.username}</span>}
                 </p>
                 {step.diagnosis && <p>{step.diagnosis}</p>}
                 {step.service_provider && <p>{step.service_provider}</p>}
@@ -704,10 +712,8 @@ function MaintenanceEmptyState({
         : 'This scanner has no maintenance records yet.'
 
   return (
-    <div className="maintenance-empty-state">
-      <span className="maintenance-empty-icon" aria-hidden="true">
-        <WrenchScrewdriverIcon />
-      </span>
+    <div className="activity-empty-state maintenance-empty-state" role="status">
+      <EmptyStateArt />
       <h3>No maintenance records</h3>
       <p>{detail}</p>
     </div>

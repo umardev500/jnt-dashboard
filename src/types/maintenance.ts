@@ -9,12 +9,20 @@ export const maintenanceStatuses = [
 
 export type MaintenanceStatus = (typeof maintenanceStatuses)[number]
 
+/** Public user fields embedded in maintenance records and activity steps. */
+export interface MaintenanceUserSummary {
+  id: number
+  name: string
+  username?: string
+}
+
 /** A single state change recorded in a maintenance timeline. */
 export interface MaintenanceStep {
   id: number
   maintenance_id: number
   status: MaintenanceStatus
   actor_id: number
+  actor: MaintenanceUserSummary
   created_at: string
   diagnosis: string
   repair_notes: string
@@ -29,6 +37,7 @@ export interface MaintenanceRecord {
   asset_tag: string
   scanner_name: string
   reported_by_id: number
+  reported_by: MaintenanceUserSummary
   issue: string
   status: MaintenanceStatus
   diagnosis?: string
