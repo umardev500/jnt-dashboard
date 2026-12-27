@@ -30,12 +30,14 @@ import { UserFormPreview } from './user-form-preview'
 import { UserRowMenu } from './user-row-menu'
 import { UserEditDialog } from './user-edit-dialog'
 import { UserDeleteDialog } from './user-delete-dialog'
+import { UserCsvImport } from './user-csv-import'
 import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
 import { Can } from './permission-guards'
 import {
   createUser,
   deleteUser,
   hardDeleteUser,
+  importUsersCsv,
   restoreUser,
   updateUser,
 } from '../server/users'
@@ -165,6 +167,7 @@ export function UserDirectoryView({
   isFetching: boolean
 }) {
   const [showAddForm, setShowAddForm] = useState(false)
+  const [showCsvImport, setShowCsvImport] = useState(false)
   const [roles, setRoles] = useState<Role[]>([])
   const [rolesLoading, setRolesLoading] = useState(true)
   const [rolesLoadFailed, setRolesLoadFailed] = useState(false)
@@ -288,7 +291,10 @@ export function UserDirectoryView({
               showDeleted={showDeleted}
               onView={() => setSelected(row.original)}
               onHardDelete={() =>
-                setPendingAction({ user: row.original, action: 'hard-delete' })
+                setPendingAction({
+                  user: row.original,
+                  action: 'hard-delete',
+                })
               }
             />
           </div>
@@ -385,15 +391,15 @@ export function UserDirectoryView({
           </label>
         </div>
         <div className="user-toolbar-actions">
-          <button
-            type="button"
-            className="activity-link"
-            disabled
-            title="CSV import is not available yet"
-            aria-label="Import CSV (not available yet)"
-          >
-            <ArrowUpTrayIcon aria-hidden="true" /> Import CSV
-          </button>
+          <Can I="users.create">
+            <button
+              type="button"
+              className="activity-link"
+              onClick={() => setShowCsvImport(true)}
+            >
+              <ArrowUpTrayIcon aria-hidden="true" /> Import CSV
+            </button>
+          </Can>
           <Can I="users.create">
             <button
               className="activity-link"
@@ -536,6 +542,27 @@ export function UserDirectoryView({
               )
               throw error
             }
+          }}
+        />
+      )}
+      {showCsvImport && (
+        <UserCsvImport
+          onClose={() => setShowCsvImport(false)}
+          onImport={async (file) => {
+            const formData = new FormData()
+            formData.append('file', file, file.name)
+
+            const result = await importUsersCsv({ data: formData })
+
+            try {
+              await onRefresh()
+            } catch {
+              toast.error(
+                'Import succeeded, but the user list could not refresh',
+              )
+            }
+
+            return result
           }}
         />
       )}

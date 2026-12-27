@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpTrayIcon, XMarkIcon } from '@heroicons/react/24/outline'
-import type { DirectoryUser } from '../types/user'
+import toast from 'react-hot-toast'
+import type { UserImportResult } from '../types/user-import'
 import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
+
+const MINIMUM_IMPORT_LOADING_MS = 250
 
 function parseCsv(text: string): string[][] {
   const rows: string[][] = []
@@ -9,8 +12,10 @@ function parseCsv(text: string): string[][] {
   let field = ''
   let quoted = false
   const input = text.replace(/^\uFEFF/, '')
+
   for (let index = 0; index < input.length; index++) {
     const char = input[index]
+
     if (char === '"') {
       if (quoted && input[index + 1] === '"') {
         field += '"'
@@ -31,50 +36,35 @@ function parseCsv(text: string): string[][] {
       field += char
     }
   }
+
   if (quoted) throw new Error('The CSV contains an unclosed quoted field.')
+
   row.push(field)
   if (row.some((value) => value.trim())) rows.push(row)
+
   return rows
 }
 
-type CsvUser = Omit<DirectoryUser, 'id' | 'roles'> & { roleNames: string[] }
-
-function readUsers(text: string): CsvUser[] {
+function readCsvRowCount(text: string): number {
   const parsed = parseCsv(text)
-  if (parsed.length < 2)
+
+  if (parsed.length < 2) {
     throw new Error('The CSV needs a header and at least one user.')
-  const [headers, ...rows] = parsed
-  const keys = headers.map((header) =>
+  }
+
+  const headers = parsed[0].map((header) =>
     header.trim().toLowerCase().replace(/\s+/g, '_'),
   )
-  if (!['name', 'username', 'email'].every((key) => keys.includes(key))) {
+  if (!['name', 'username', 'email'].every((key) => headers.includes(key))) {
     throw new Error('Required columns are name, username, and email.')
   }
-  return rows.map((row, index) => {
-    const get = (key: string) => (row[keys.indexOf(key)] ?? '').trim()
-    if (
-      !get('name') ||
-      !get('username') ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(get('email'))
-    ) {
-      throw new Error(
-        `Check the name, username, and email on row ${index + 2}.`,
-      )
-    }
-    return {
-      name: get('name'),
-      username: get('username'),
-      email: get('email'),
-      phone: get('phone'),
-      job_title: get('job_title'),
-      bio: get('bio'),
-      age: null,
-      roleNames: get('roles')
-        .split(';')
-        .map((role) => role.trim())
-        .filter(Boolean),
-    }
-  })
+
+  // Keep row validation on the server so skipped rows include the API's reasons.
+  return parsed.length - 1
+}
+
+function wait(ms: number) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms))
 }
 
 export function UserCsvImport({
@@ -82,36 +72,93 @@ export function UserCsvImport({
   onImport,
 }: {
   onClose: () => void
-  onImport: (users: Omit<DirectoryUser, 'id'>[]) => void
+  onImport: (file: File) => Promise<UserImportResult>
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const backdropDismiss = useDialogBackdropDismiss()
-  const [fileName, setFileName] = useState('')
-  const [users, setUsers] = useState<CsvUser[]>([])
-  const [error, setError] = useState('')
   const request = useRef(0)
+  const backdropDismiss = useDialogBackdropDismiss()
+  const [file, setFile] = useState<File | null>(null)
+  const [fileName, setFileName] = useState('')
+  const [rowCount, setRowCount] = useState(0)
+  const [result, setResult] = useState<UserImportResult | null>(null)
+  const [error, setError] = useState('')
+  const [importing, setImporting] = useState(false)
+
   useEffect(() => {
     dialog.current?.showModal()
   }, [])
 
-  async function loadFile(file?: File) {
-    const current = ++request.current
-    setUsers([])
+  async function loadFile(nextFile?: File) {
+    const currentRequest = ++request.current
+    setFile(null)
+    setFileName(nextFile?.name ?? '')
+    setRowCount(0)
+    setResult(null)
     setError('')
-    setFileName(file?.name ?? '')
-    if (!file) return
-    if (!file.name.toLowerCase().endsWith('.csv')) {
+
+    if (!nextFile) return
+
+    if (!nextFile.name.toLowerCase().endsWith('.csv')) {
       setError('Choose a CSV file.')
       return
     }
+
     try {
-      const parsed = readUsers(await file.text())
-      if (current === request.current) setUsers(parsed)
-    } catch (err) {
-      if (current === request.current)
-        setError(err instanceof Error ? err.message : 'Unable to read the CSV.')
+      const count = readCsvRowCount(await nextFile.text())
+      if (currentRequest !== request.current) return
+      setFile(nextFile)
+      setRowCount(count)
+    } catch (loadError) {
+      if (currentRequest !== request.current) return
+      setError(
+        loadError instanceof Error
+          ? loadError.message
+          : 'Unable to read the CSV file.',
+      )
     }
   }
+
+  async function submitImport() {
+    if (!file || importing) return
+
+    const startedAt = performance.now()
+    setImporting(true)
+    setError('')
+
+    try {
+      const importResult = await onImport(file)
+      const remainingLoadingTime = Math.max(
+        0,
+        MINIMUM_IMPORT_LOADING_MS - (performance.now() - startedAt),
+      )
+      if (remainingLoadingTime > 0) await wait(remainingLoadingTime)
+
+      setResult(importResult)
+      toast.success(
+        `${importResult.summary.created_count} users imported${
+          importResult.summary.skipped_count
+            ? ` · ${importResult.summary.skipped_count} skipped`
+            : ''
+        }`,
+      )
+    } catch (importError) {
+      const remainingLoadingTime = Math.max(
+        0,
+        MINIMUM_IMPORT_LOADING_MS - (performance.now() - startedAt),
+      )
+      if (remainingLoadingTime > 0) await wait(remainingLoadingTime)
+
+      const message =
+        importError instanceof Error
+          ? importError.message
+          : 'Failed to import users.'
+      setError(message)
+      toast.error(message)
+    } finally {
+      setImporting(false)
+    }
+  }
+
   return (
     <dialog
       {...backdropDismiss}
@@ -124,102 +171,170 @@ export function UserCsvImport({
         <div>
           <h2 id="csv-import-title">Import users</h2>
           <p className="user-form-description">
-            Preview a CSV file in the directory.
+            Review a CSV file and import its valid user rows.
           </p>
         </div>
         <button
           className="user-form-close"
           aria-label="Close import"
+          disabled={importing}
           onClick={() => dialog.current?.close()}
         >
           <XMarkIcon />
         </button>
       </div>
+
       <div className="user-form-body">
-        <label
-          className="user-csv-file"
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={(event) => {
-            event.preventDefault()
-            void loadFile(event.dataTransfer.files[0])
-          }}
-        >
-          <ArrowUpTrayIcon aria-hidden="true" />
-          <strong>{fileName || 'Choose or drop a CSV file'}</strong>
-          <span>CSV files only</span>
-          <input
-            type="file"
-            accept=".csv,text/csv"
-            onChange={(event) => void loadFile(event.target.files?.[0])}
-          />
-        </label>
-        <p className="user-form-description user-csv-help">
-          Required columns are name, username, and email. Optional columns are
-          phone, job_title, bio, and roles. Separate role labels with
-          semicolons.
-        </p>
+        {!result && (
+          <>
+            <label
+              className="user-csv-file"
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault()
+                if (!importing) void loadFile(event.dataTransfer.files[0])
+              }}
+            >
+              <ArrowUpTrayIcon aria-hidden="true" />
+              <strong>{fileName || 'Choose or drop a CSV file'}</strong>
+              <span>CSV files only</span>
+              <input
+                type="file"
+                accept=".csv,text/csv"
+                disabled={importing}
+                onChange={(event) => void loadFile(event.target.files?.[0])}
+              />
+            </label>
+
+            <p className="user-form-description user-csv-help">
+              Required columns: name, username, and email. Optional columns:
+              phone, job_title, bio, and roles. Separate role names with
+              semicolons.
+            </p>
+
+            {rowCount > 0 && (
+              <div className="user-csv-preview user-csv-ready" role="status">
+                <strong>{rowCount} rows ready to import</strong>
+                <span>
+                  The server will report any rows it cannot create and why.
+                </span>
+              </div>
+            )}
+          </>
+        )}
+
         {error && (
           <p className="user-csv-error" role="alert">
             {error}
           </p>
         )}
-        {users.length > 0 && (
-          <div className="user-csv-preview">
-            <strong>Preview · {users.length} users</strong>
-            <div className="user-csv-preview-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Username</th>
-                    <th>Email</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {users.slice(0, 5).map((user, index) => (
-                    <tr key={index}>
-                      <td>{user.name}</td>
-                      <td>{user.username}</td>
-                      <td>{user.email}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+
+        {result && (
+          <div className="user-csv-result">
+            <div className="user-csv-summary" aria-label="Import summary">
+              <div>
+                <strong>{result.summary.total_rows}</strong>
+                <span>Total rows</span>
+              </div>
+              <div>
+                <strong>{result.summary.created_count}</strong>
+                <span>Created</span>
+              </div>
+              <div>
+                <strong>{result.summary.skipped_count}</strong>
+                <span>Skipped</span>
+              </div>
             </div>
-            {users.length > 5 && (
-              <p className="user-form-description">Showing the first 5 rows.</p>
+
+            {result.items.length > 0 && (
+              <section className="user-csv-result-section">
+                <h3>Created users</h3>
+                <p className="user-form-description">
+                  Save temporary passwords before closing. They will not be
+                  shown again.
+                </p>
+                <div className="user-csv-preview-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>User</th>
+                        <th>Username</th>
+                        <th>Temporary password</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {result.items.map((user) => (
+                        <tr key={user.id}>
+                          <td>{user.name}</td>
+                          <td>{user.username}</td>
+                          <td>
+                            <code>{user.temporary_password}</code>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+
+            {result.skipped.length > 0 && (
+              <section className="user-csv-result-section">
+                <h3>Skipped rows</h3>
+                <div className="user-csv-preview-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Row</th>
+                        <th>User</th>
+                        <th>Reason</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {result.skipped.map((skipped) => (
+                        <tr key={`${skipped.row_number}-${skipped.username}`}>
+                          <td>{skipped.row_number}</td>
+                          <td>{skipped.username || skipped.email || '—'}</td>
+                          <td>{skipped.reasons.join(', ')}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
             )}
           </div>
         )}
-        <p className="user-form-description user-csv-help">
-          Imported rows are available for this page session only.
-        </p>
+
         <div className="user-form-actions">
-          <button
-            className="user-form-secondary"
-            onClick={() => dialog.current?.close()}
-          >
-            Cancel
-          </button>
-          <button
-            className="user-form-primary"
-            disabled={!users.length}
-            onClick={() => {
-              onImport(
-                users.map(({ roleNames, ...user }) => ({
-                  ...user,
-                  roles: roleNames.map((name, index) => ({
-                    id: -index - 1,
-                    name,
-                    description: '',
-                  })),
-                })),
-              )
-              dialog.current?.close()
-            }}
-          >
-            Import {users.length || ''} users
-          </button>
+          {result ? (
+            <button
+              className="user-form-primary"
+              onClick={() => dialog.current?.close()}
+            >
+              Done
+            </button>
+          ) : (
+            <>
+              <button
+                className="user-form-secondary"
+                disabled={importing}
+                onClick={() => dialog.current?.close()}
+              >
+                Cancel
+              </button>
+              <button
+                className="user-form-primary"
+                disabled={!file || importing}
+                onClick={() => void submitImport()}
+              >
+                {importing && (
+                  <span className="scanner-button-spinner" aria-hidden="true" />
+                )}
+                {importing ? 'Importing' : `Import ${rowCount || ''} users`}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </dialog>

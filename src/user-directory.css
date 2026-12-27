@@ -240,7 +240,10 @@
   border-color: #343746;
 }
 
-[data-theme='dark'] .user-directory-panel .table-scroll .scanner-action-icon:hover {
+[data-theme='dark']
+  .user-directory-panel
+  .table-scroll
+  .scanner-action-icon:hover {
   border-color: #514576;
 }
 

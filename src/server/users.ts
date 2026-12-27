@@ -7,6 +7,7 @@ import type { UserCreateInput } from '../lib/user-create'
 import { userUpdateSchema } from '../lib/user-update'
 import type { UserUpdateInput } from '../lib/user-update'
 import type { UserResponse } from '../types/user'
+import type { UserImportResult } from '../types/user-import'
 import { getAuthToken } from './auth'
 import { buildHttpError, getApiBaseUrl } from './http'
 
@@ -188,4 +189,43 @@ export const createUser = createServerFn({ method: 'POST' })
     }
 
     return data
+  })
+
+/** Imports a CSV upload and returns created users plus any rejected rows. */
+export const importUsersCsv = createServerFn({ method: 'POST' })
+  .validator((input: FormData) => {
+    if (!(input instanceof FormData)) {
+      throw new Error('Choose a CSV file to import.')
+    }
+
+    const file = input.get('file')
+    if (!file || typeof file === 'string') {
+      throw new Error('Choose a CSV file to import.')
+    }
+
+    if (!file.name.toLowerCase().endsWith('.csv')) {
+      throw new Error('Choose a CSV file.')
+    }
+
+    const upload = new FormData()
+    upload.append('file', file, file.name)
+    return upload
+  })
+  .handler(async ({ data }): Promise<UserImportResult> => {
+    const endpoint = new URL('/api/users/import', getApiBaseUrl())
+    const token = await getAuthToken()
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: data,
+    })
+
+    if (!response.ok) {
+      throw await buildHttpError('Failed to import users', response)
+    }
+
+    return (await response.json()) as UserImportResult
   })
