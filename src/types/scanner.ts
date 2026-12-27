@@ -1,3 +1,5 @@
+import type { CursorMeta } from './pagination'
+
 /** All scanner states that may be returned by the API. */
 export const scannerStatuses = [
   'available',
@@ -43,10 +45,5 @@ export interface Scanner {
 /** Cursor-paginated scanner inventory response. */
 export interface ScannerResponse {
   items: Scanner[]
-  meta: {
-    per_page: number
-    next_cursor?: string
-    prev_cursor?: string
-    has_more: boolean
-  }
+  meta: CursorMeta
 }

@@ -1,4 +1,5 @@
 import type { Role } from './role'
+import type { CursorMeta } from './pagination'
 
 /** User profile fields displayed in the management directory. */
 export interface DirectoryUser {
@@ -17,10 +18,5 @@ export interface DirectoryUser {
 /** Cursor page returned by the user directory endpoint. */
 export interface UserResponse {
   items: DirectoryUser[]
-  meta: {
-    per_page: number
-    next_cursor?: string
-    prev_cursor?: string
-    has_more: boolean
-  }
+  meta: CursorMeta
 }

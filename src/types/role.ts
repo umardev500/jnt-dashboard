@@ -1,3 +1,5 @@
+import type { CursorMeta } from './pagination'
+
 /** A permission summary embedded in role responses. */
 export interface Permission {
   id: number
@@ -16,10 +18,5 @@ export interface Role {
 /** Cursor-paginated role options returned by the roles endpoint. */
 export interface RoleResponse {
   items: Role[]
-  meta: {
-    per_page: number
-    next_cursor?: string
-    prev_cursor?: string
-    has_more: boolean
-  }
+  meta: CursorMeta
 }

@@ -9,7 +9,7 @@ interface CursorPage<T> {
   items: T[]
   meta: {
     has_more: boolean
-    next_cursor?: string
+    next_cursor: string
   }
 }
 

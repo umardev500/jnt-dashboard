@@ -1,4 +1,5 @@
 import type { RecentActivityItem } from './overview'
+import type { CursorMeta } from './pagination'
 
 /** Checkout and return record as returned by the scanner history API. */
 export interface ActivityApiItem {
@@ -13,12 +14,7 @@ export interface ActivityApiItem {
 /** A cursor page of scanner activity records. */
 export interface ActivityApiResponse {
   items: ActivityApiItem[]
-  meta: {
-    per_page: number
-    next_cursor?: string
-    prev_cursor?: string
-    has_more: boolean
-  }
+  meta: CursorMeta
 }
 
 /** Converts dashboard activity into the history table's API item shape. */

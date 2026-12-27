@@ -1,3 +1,5 @@
+import type { CursorMeta } from './pagination'
+
 /** Permission metadata used by role and feature management. */
 export interface Permission {
   id: number
@@ -20,14 +22,6 @@ export interface Role {
   name: string
   description?: string
   permissions: Permission[]
-}
-
-/** Cursor metadata returned by list endpoints. */
-export interface CursorMeta {
-  per_page: number
-  next_cursor?: string
-  prev_cursor?: string
-  has_more: boolean
 }
 
 /** Generic cursor-paginated response shape used by RBAC endpoints. */
