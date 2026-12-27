@@ -67,6 +67,7 @@ export function ScannerInventory({
   const [scanners, setScanners] = useState(data.items)
   const [editor, setEditor] = useState<ScannerEditor | null>(null)
   const [query, setQuery] = useDebouncedSearch(searchQuery, onSearchChange)
+  const [selectedStatus, setSelectedStatus] = useState(status ?? 'all')
   const [sorting, setSorting] = useState<SortingState>([])
   const [selected, setSelected] = useState<Scanner | null>(null)
   const [statusScanner, setStatusScanner] = useState<Scanner | null>(null)
@@ -75,6 +76,9 @@ export function ScannerInventory({
     // A new API page replaces any local preview edits.
     setScanners(data.items)
   }, [data.items])
+  useEffect(() => {
+    setSelectedStatus(status ?? 'all')
+  }, [status])
   const items = scanners
   const columns = useScannerColumns(
     setSelected,
@@ -139,14 +143,14 @@ export function ScannerInventory({
           <select
             className="inventory-filter"
             aria-label="Filter scanner status"
-            value={status ?? 'all'}
-            onChange={(event) =>
+            value={selectedStatus}
+            onChange={(event) => {
+              const value = event.target.value
+              setSelectedStatus(value)
               onStatusChange(
-                event.target.value === 'all'
-                  ? undefined
-                  : (event.target.value as ScannerStatus),
+                value === 'all' ? undefined : (value as ScannerStatus),
               )
-            }
+            }}
           >
             <option value="all">All statuses</option>
             {scannerStatuses.map((value) => (
