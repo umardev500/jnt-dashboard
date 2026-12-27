@@ -1,22 +1,17 @@
 import {
   HeadContent,
-  Link,
   Outlet,
   Scripts,
   createRootRoute,
   redirect,
   useRouterState,
 } from '@tanstack/react-router'
-import {
-  ArrowRightIcon,
-  ShieldExclamationIcon,
-} from '@heroicons/react/24/outline'
 import { Workspace } from '../components/workspace'
 import { PermissionProvider } from '../components/permission-provider'
 import { PersistentToaster } from '../components/persistent-toaster'
+import { RouteErrorScreen } from '../components/route-error-state'
 import { themeInitialization } from '../components/theme-toggle'
 import { getAuthProfile, hasLoginSession } from '../server/auth'
-import { PermissionGuardError } from '../lib/permission-guard'
 
 import appCss from '../styles.css?url'
 import loginCss from '../login.css?url'
@@ -29,6 +24,7 @@ export const Route = createRootRoute({
       if (hasSession) throw redirect({ to: '/' })
       return { authProfile: null, authProfileError: null }
     }
+
     if (!hasSession) {
       throw redirect({ to: '/login' })
     }
@@ -47,30 +43,14 @@ export const Route = createRootRoute({
   },
   head: () => ({
     meta: [
-      {
-        charSet: 'utf-8',
-      },
-      {
-        name: 'viewport',
-        content: 'width=device-width, initial-scale=1',
-      },
-      {
-        title: 'JNT Console · Operations workspace',
-      },
+      { charSet: 'utf-8' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { title: 'JNT Console · Operations workspace' },
     ],
     links: [
-      {
-        rel: 'stylesheet',
-        href: appCss,
-      },
-      {
-        rel: 'stylesheet',
-        href: loginCss,
-      },
-      {
-        rel: 'stylesheet',
-        href: userFormCss,
-      },
+      { rel: 'stylesheet', href: appCss },
+      { rel: 'stylesheet', href: loginCss },
+      { rel: 'stylesheet', href: userFormCss },
     ],
   }),
   component: RootLayout,
@@ -83,6 +63,7 @@ function RootLayout() {
   const isLogin = useRouterState({
     select: (state) => state.location.pathname === '/login',
   })
+
   return (
     <>
       {isLogin ? (
@@ -103,39 +84,7 @@ function RootLayout() {
 }
 
 function RootError({ error }: { error: unknown }) {
-  const isPermissionError = error instanceof PermissionGuardError
-
-  return (
-    <main className="main-content permission-state-page">
-      <section
-        className={`panel permission-state ${isPermissionError ? 'denied' : 'failed'}`}
-        role="alert"
-      >
-        <div className="permission-state-icon" aria-hidden="true">
-          <ShieldExclamationIcon />
-        </div>
-        <div className="permission-state-copy">
-          <span className="permission-state-eyebrow">
-            {isPermissionError ? 'Access check' : 'Page error'}
-          </span>
-          <h1>
-            {isPermissionError
-              ? 'You don’t have access to this page'
-              : 'We couldn’t load this page'}
-          </h1>
-          <p>
-            {isPermissionError
-              ? 'Your current role doesn’t include this section. Ask an administrator to review your access.'
-              : 'Something went wrong while loading this page. Please try again.'}
-          </p>
-          <Link to="/profile" className="permission-state-action">
-            Review my profile
-            <ArrowRightIcon aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
-    </main>
-  )
+  return <RouteErrorScreen error={error} />
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {

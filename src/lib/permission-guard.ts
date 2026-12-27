@@ -1,7 +1,7 @@
 import type { AuthProfile } from '../types/auth'
 import type { Permission } from './permissions'
 
-/** Error thrown by route loaders when the signed-in user lacks a permission. */
+/** Error raised before a protected route can load without the required access. */
 export class PermissionGuardError extends Error {
   constructor(message: string) {
     super(message)
@@ -9,7 +9,7 @@ export class PermissionGuardError extends Error {
   }
 }
 
-/** Stops a route before its loader runs when access cannot be verified. */
+/** Blocks a protected route and sends the failure to the shared router boundary. */
 export function requirePermission(
   profile: AuthProfile | null,
   permission: Permission,

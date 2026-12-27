@@ -87,29 +87,7 @@ export const Route = createFileRoute('/activity')({
     staleReloadMode: 'blocking',
   },
   component: ActivityPage,
-  errorComponent: HistoryError,
 })
-
-function HistoryError() {
-  const router = useRouter()
-  return (
-    <section className="panel panel-header">
-      <h2>History could not be loaded</h2>
-      <p>Please try again or return to the scanner inventory.</p>
-      <div className="scanner-row-actions">
-        <button
-          className="details-button"
-          onClick={() => void router.invalidate()}
-        >
-          Retry
-        </button>
-        <Link to="/manage/scanners" className="details-button">
-          Scanners
-        </Link>
-      </div>
-    </section>
-  )
-}
 
 function ActivityPage() {
   const { items, meta } = Route.useLoaderData()
