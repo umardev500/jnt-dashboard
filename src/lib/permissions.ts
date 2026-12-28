@@ -15,6 +15,7 @@ export const permissionCatalog = [
   'users.create',
   'users.delete',
   'users.hard_delete',
+  'users.manage_sessions',
   'users.read',
   'users.update',
 ] as const

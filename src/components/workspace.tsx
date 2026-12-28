@@ -1,6 +1,7 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import {
   ClockIcon,
+  KeyIcon,
   QrCodeIcon,
   RectangleGroupIcon,
   ShieldCheckIcon,
@@ -36,6 +37,12 @@ const navigation = [
     path: '/manage/users',
     icon: UsersIcon,
     permission: 'users.read',
+  },
+  {
+    label: 'Sessions',
+    path: '/manage/sessions',
+    icon: KeyIcon,
+    permission: 'users.manage_sessions',
   },
   {
     label: 'Roles & Permissions',

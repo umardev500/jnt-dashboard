@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
+  ClockIcon,
   EllipsisVerticalIcon,
   EyeIcon,
   TrashIcon,
@@ -13,11 +14,13 @@ export function UserRowMenu({
   onView,
   showDeleted,
   onHardDelete,
+  onManageSessions,
 }: {
   user: DirectoryUser
   onView: () => void
   showDeleted: boolean
   onHardDelete: () => void
+  onManageSessions: () => void
 }) {
   const trigger = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
@@ -125,6 +128,17 @@ export function UserRowMenu({
             >
               <EyeIcon /> View details
             </button>
+            <Can I="users.manage_sessions">
+              <button
+                role="menuitem"
+                onClick={() => {
+                  close()
+                  onManageSessions()
+                }}
+              >
+                <ClockIcon /> Manage sessions
+              </button>
+            </Can>
             {showDeleted && (
               <Can I="users.hard_delete">
                 <button

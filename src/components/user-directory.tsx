@@ -148,6 +148,7 @@ export function UserDirectoryView({
   onNextPage,
   onPreviousPage,
   onRefresh,
+  onManageSessions,
   isFetching,
 }: {
   data: UserResponse
@@ -164,6 +165,7 @@ export function UserDirectoryView({
   onNextPage: () => void
   onPreviousPage: () => void
   onRefresh: () => Promise<unknown> | void
+  onManageSessions: (userId: number) => void
   isFetching: boolean
 }) {
   const [showAddForm, setShowAddForm] = useState(false)
@@ -296,6 +298,7 @@ export function UserDirectoryView({
                   action: 'hard-delete',
                 })
               }
+              onManageSessions={() => onManageSessions(row.original.id)}
             />
           </div>
         ),

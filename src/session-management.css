@@ -1,0 +1,264 @@
+.session-management-panel {
+  overflow: hidden;
+}
+
+.session-management-toolbar {
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-top: 1px solid #edf0f5;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.session-search-input {
+  width: min(300px, 40%);
+  min-width: 210px;
+}
+
+.session-search-input input {
+  width: 100%;
+}
+
+.session-user-scope {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 0;
+  color: #687185;
+  font-size: 12px;
+}
+
+.session-user-scope button {
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #5848b6;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.session-user-scope button:hover {
+  background: #f0edff;
+}
+
+.session-management-panel .session-table-scroll table {
+  width: 100%;
+  min-width: 980px;
+  table-layout: fixed;
+}
+
+.session-management-panel .session-table-scroll :is(th, td):nth-child(1) {
+  width: 24%;
+}
+
+.session-management-panel .session-table-scroll :is(th, td):nth-child(2) {
+  width: 11%;
+}
+
+.session-management-panel .session-table-scroll :is(th, td):nth-child(3),
+.session-management-panel .session-table-scroll :is(th, td):nth-child(4) {
+  width: 14%;
+}
+
+.session-management-panel .session-table-scroll :is(th, td):nth-child(5) {
+  width: 11%;
+}
+
+.session-management-panel .session-table-scroll :is(th, td):nth-child(6) {
+  width: 13%;
+}
+
+.session-management-panel .session-table-scroll :is(th, td):nth-child(7) {
+  width: 13%;
+}
+
+.session-date {
+  display: grid;
+  gap: 2px;
+  color: #596277;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.session-date span {
+  white-space: nowrap;
+}
+
+.session-date small {
+  color: #7a8295;
+  font-size: 11px;
+}
+
+.session-user-agent {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: #687185;
+  font-family: inherit;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-device {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+}
+
+.session-device-icon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  border: 1px solid #e5e8f0;
+  border-radius: 8px;
+  background: #f7f8fb;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.session-ip {
+  color: #596277;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.session-management-panel .session-table-scroll td:nth-child(5) {
+  white-space: nowrap;
+}
+
+.session-force-logout {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid #efd1d7;
+  border-radius: 8px;
+  background: #fff7f8;
+  color: #a83248;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.session-force-logout:hover:not(:disabled) {
+  border-color: #e6b7c0;
+  background: #ffedef;
+}
+
+.session-logout-confirm-button {
+  display: inline-flex;
+  min-width: 116px;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 9px 13px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.session-logout-confirm-button .scanner-button-spinner {
+  width: 13px;
+  height: 13px;
+  margin-right: 7px;
+  flex: none;
+}
+
+.session-force-logout:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.session-force-logout svg {
+  width: 16px;
+  height: 16px;
+}
+
+.session-no-action {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  vertical-align: middle;
+  place-items: center;
+  border: 1px solid #d5ebe2;
+  border-radius: 8px;
+  background: #f0f8f4;
+  color: #32856b;
+}
+
+.session-no-action svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.session-table-scroll th:last-child,
+.session-table-scroll td:last-child {
+  text-align: center;
+}
+
+[data-theme='dark'] .session-management-toolbar {
+  border-color: #303341;
+}
+
+[data-theme='dark'] .session-user-scope {
+  color: #a4acc0;
+}
+
+[data-theme='dark'] .session-user-scope button {
+  color: #c7b8ff;
+}
+
+[data-theme='dark'] .session-user-scope button:hover {
+  background: #302b49;
+}
+
+[data-theme='dark'] .session-date,
+[data-theme='dark'] .session-user-agent,
+[data-theme='dark'] .session-ip {
+  color: #b1b9cb;
+}
+
+[data-theme='dark'] .session-device-icon {
+  border-color: #3b3e50;
+  background: #252735;
+}
+
+[data-theme='dark'] .session-date small {
+  color: #929bb1;
+}
+
+[data-theme='dark'] .session-force-logout {
+  border-color: #65404a;
+  background: #392932;
+  color: #ffb5c0;
+}
+
+[data-theme='dark'] .session-force-logout:hover:not(:disabled) {
+  border-color: #80505b;
+  background: #472e38;
+}
+
+[data-theme='dark'] .session-no-action {
+  border-color: #315648;
+  background: #20372f;
+  color: #83d5b4;
+}
+
+@media (max-width: 600px) {
+  .session-management-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .session-search-input {
+    width: 100%;
+    min-width: 0;
+  }
+}

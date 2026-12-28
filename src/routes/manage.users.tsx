@@ -140,6 +140,9 @@ function Page() {
         onNextPage={nextPage}
         onPreviousPage={previousPage}
         onRefresh={() => router.invalidate()}
+        onManageSessions={(userId) =>
+          void navigate({ to: '/manage/sessions', search: { user_id: userId } })
+        }
         isFetching={isFetching}
       />
     </div>

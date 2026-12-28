@@ -16,6 +16,7 @@ import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ManageRbacRouteImport } from './routes/manage.rbac'
 import { Route as ManageScannersRouteImport } from './routes/manage.scanners'
+import { Route as ManageSessionsRouteImport } from './routes/manage.sessions'
 import { Route as ManageUsersRouteImport } from './routes/manage.users'
 
 const IndexRoute = IndexRouteImport.update({
@@ -53,6 +54,11 @@ const ManageScannersRoute = ManageScannersRouteImport.update({
   path: '/manage/scanners',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ManageSessionsRoute = ManageSessionsRouteImport.update({
+  id: '/manage/sessions',
+  path: '/manage/sessions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ManageUsersRoute = ManageUsersRouteImport.update({
   id: '/manage/users',
   path: '/manage/users',
@@ -67,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/manage/rbac': typeof ManageRbacRoute
   '/manage/scanners': typeof ManageScannersRoute
+  '/manage/sessions': typeof ManageSessionsRoute
   '/manage/users': typeof ManageUsersRoute
 }
 export interface FileRoutesByTo {
@@ -77,6 +84,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/manage/rbac': typeof ManageRbacRoute
   '/manage/scanners': typeof ManageScannersRoute
+  '/manage/sessions': typeof ManageSessionsRoute
   '/manage/users': typeof ManageUsersRoute
 }
 export interface FileRoutesById {
@@ -88,6 +96,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/manage/rbac': typeof ManageRbacRoute
   '/manage/scanners': typeof ManageScannersRoute
+  '/manage/sessions': typeof ManageSessionsRoute
   '/manage/users': typeof ManageUsersRoute
 }
 export interface FileRouteTypes {
@@ -100,6 +109,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/manage/rbac'
     | '/manage/scanners'
+    | '/manage/sessions'
     | '/manage/users'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/manage/rbac'
     | '/manage/scanners'
+    | '/manage/sessions'
     | '/manage/users'
   id:
     | '__root__'
@@ -120,6 +131,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/manage/rbac'
     | '/manage/scanners'
+    | '/manage/sessions'
     | '/manage/users'
   fileRoutesById: FileRoutesById
 }
@@ -131,6 +143,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   ManageRbacRoute: typeof ManageRbacRoute
   ManageScannersRoute: typeof ManageScannersRoute
+  ManageSessionsRoute: typeof ManageSessionsRoute
   ManageUsersRoute: typeof ManageUsersRoute
 }
 
@@ -185,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManageScannersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/manage/sessions': {
+      id: '/manage/sessions'
+      path: '/manage/sessions'
+      fullPath: '/manage/sessions'
+      preLoaderRoute: typeof ManageSessionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/manage/users': {
       id: '/manage/users'
       path: '/manage/users'
@@ -203,6 +223,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   ManageRbacRoute: ManageRbacRoute,
   ManageScannersRoute: ManageScannersRoute,
+  ManageSessionsRoute: ManageSessionsRoute,
   ManageUsersRoute: ManageUsersRoute,
 }
 export const routeTree = rootRouteImport
