@@ -2,6 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import {
   ClockIcon,
   ArrowRightOnRectangleIcon,
+  Cog6ToothIcon,
   UserCircleIcon,
 } from '@heroicons/react/24/outline'
 import { useEffect, useRef, useState } from 'react'
@@ -9,6 +10,8 @@ import toast from 'react-hot-toast'
 import { logout } from '../server/auth'
 import profilePicture from '../../pp.jpeg'
 import { usePermission } from './permission-provider'
+import { Can } from './permission-guards'
+import { SettingsDrawer } from './settings-drawer'
 
 export function ProfileMenu() {
   const navigate = useNavigate()
@@ -16,6 +19,7 @@ export function ProfileMenu() {
   const [open, setOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const [confirmingLogout, setConfirmingLogout] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const container = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
 
@@ -76,6 +80,19 @@ export function ProfileMenu() {
             <ClockIcon />
             Workspace activity
           </Link>
+          <Can I="settings.manage">
+            <button
+              type="button"
+              className="settings-menu-action"
+              onClick={() => {
+                setOpen(false)
+                setSettingsOpen(true)
+              }}
+            >
+              <Cog6ToothIcon />
+              Settings
+            </button>
+          </Can>
           <button
             className="logout-action"
             onClick={() => {
@@ -139,6 +156,9 @@ export function ProfileMenu() {
             </div>
           )}
         </div>
+      )}
+      {settingsOpen && (
+        <SettingsDrawer onClose={() => setSettingsOpen(false)} />
       )}
     </div>
   )

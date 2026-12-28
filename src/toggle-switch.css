@@ -1,0 +1,101 @@
+.toggle-switch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+
+.toggle-switch.has-state-label {
+  padding: 5px 8px;
+}
+
+.toggle-switch-track {
+  position: relative;
+  display: inline-flex;
+  width: 31px;
+  height: 18px;
+  flex: none;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: #dfe3eb;
+  transition: background 150ms ease;
+}
+
+.toggle-switch:hover:not(:disabled) .toggle-switch-track {
+  filter: brightness(0.96);
+}
+
+.toggle-switch.is-on .toggle-switch-track {
+  background: #6252c0;
+}
+
+.toggle-switch:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.toggle-switch:focus-visible {
+  outline: 2px solid #7464d6;
+  outline-offset: 3px;
+}
+
+.toggle-switch-thumb,
+.toggle-switch-spinner {
+  position: absolute;
+  left: 2px;
+  transition: left 150ms ease;
+}
+
+.toggle-switch-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #18203335;
+}
+
+.toggle-switch.is-on .toggle-switch-thumb {
+  left: 15px;
+}
+
+.toggle-switch-spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #ffffff;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: toggle-switch-spin 650ms linear infinite;
+}
+
+.toggle-switch.is-on .toggle-switch-spinner {
+  left: 16px;
+}
+
+[data-theme='dark'] .toggle-switch-track {
+  background: #3b3f50;
+}
+
+[data-theme='dark'] .toggle-switch.is-on .toggle-switch-track {
+  background: #7666cf;
+}
+
+@keyframes toggle-switch-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle-switch,
+  .toggle-switch-track,
+  .toggle-switch-thumb,
+  .toggle-switch-spinner {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+  }
+}

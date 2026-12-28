@@ -15,6 +15,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { z } from 'zod'
 import { useMinimumLoading } from './use-minimum-loading'
+import { ToggleSwitch } from './toggle-switch'
 import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
 import { EmptyStateArt } from './empty-state-art'
 import type { Feature, Permission, RbacData, Role } from '../types/rbac'
@@ -545,27 +546,15 @@ export function RbacManagement({ data }: { data: RbacData }) {
                         <small>No permissions in this feature.</small>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={feature.enabled}
-                      aria-label={`${feature.enabled ? 'Disable' : 'Enable'} ${feature.name}`}
-                      className={`rbac-feature-switch${feature.enabled ? ' enabled' : ''}`}
+                    <ToggleSwitch
+                      checked={feature.enabled}
+                      label={`${feature.enabled ? 'Disable' : 'Enable'} ${feature.name}`}
+                      className="rbac-feature-switch"
+                      stateLabel={feature.enabled ? 'Enabled' : 'Disabled'}
                       disabled={pendingFeatureId !== null}
-                      onClick={() => void toggleFeature(feature)}
-                    >
-                      <span className="rbac-switch-track">
-                        {pending && isRefreshingFeature ? (
-                          <span
-                            className="activity-refresh-spinner"
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <span />
-                        )}
-                      </span>
-                      <span>{feature.enabled ? 'Enabled' : 'Disabled'}</span>
-                    </button>
+                      loading={pending && isRefreshingFeature}
+                      onCheckedChange={() => void toggleFeature(feature)}
+                    />
                   </article>
                 )
               })}

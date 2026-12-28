@@ -12,6 +12,7 @@ export const permissionCatalog = [
   'scanners.read',
   'scanners.return',
   'scanners.update',
+  'settings.manage',
   'users.create',
   'users.delete',
   'users.hard_delete',

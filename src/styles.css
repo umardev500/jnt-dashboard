@@ -1967,36 +1967,6 @@ tbody tr:hover {
 .rbac-feature-switch:hover:not(:disabled) {
   background: #f5f3ff;
 }
-.rbac-switch-track {
-  display: inline-flex;
-  width: 31px;
-  height: 18px;
-  align-items: center;
-  padding: 2px;
-  border-radius: 20px;
-  background: #c8ccd7;
-  transition: background 150ms ease;
-}
-.rbac-switch-track > span:not(.activity-refresh-spinner) {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #fff;
-  transition: transform 150ms ease;
-}
-.rbac-feature-switch.enabled .rbac-switch-track {
-  background: #6252c0;
-}
-.rbac-feature-switch.enabled
-  .rbac-switch-track
-  > span:not(.activity-refresh-spinner) {
-  transform: translateX(13px);
-}
-.rbac-switch-track .activity-refresh-spinner {
-  width: 13px;
-  height: 13px;
-  color: #fff;
-}
 .rbac-feature-permissions,
 .rbac-permission-groups {
   display: flex;

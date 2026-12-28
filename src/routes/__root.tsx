@@ -16,6 +16,8 @@ import { getAuthProfile, hasLoginSession } from '../server/auth'
 import appCss from '../styles.css?url'
 import loginCss from '../login.css?url'
 import userFormCss from '../user-form.css?url'
+import settingsDrawerCss from '../settings-drawer.css?url'
+import toggleSwitchCss from '../toggle-switch.css?url'
 
 export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
@@ -51,6 +53,8 @@ export const Route = createRootRoute({
       { rel: 'stylesheet', href: appCss },
       { rel: 'stylesheet', href: loginCss },
       { rel: 'stylesheet', href: userFormCss },
+      { rel: 'stylesheet', href: settingsDrawerCss },
+      { rel: 'stylesheet', href: toggleSwitchCss },
     ],
   }),
   component: RootLayout,
