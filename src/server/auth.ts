@@ -1,5 +1,9 @@
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
-import { getCookie, setCookie } from '@tanstack/react-start/server'
+import {
+  getCookie,
+  getRequestHeader,
+  setCookie,
+} from '@tanstack/react-start/server'
 import { z } from 'zod'
 import type { AuthProfile, LoginInput, TokenResponse } from '../types/auth'
 import { buildHttpError, getApiBaseUrl } from './http'
@@ -60,13 +64,23 @@ export const login = createServerFn({ method: 'POST' })
   .validator((input: LoginInput) => loginInputSchema.parse(input))
   .handler(async ({ data }) => {
     const baseUrl = getApiBaseUrl()
+    const headers = new Headers({
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    })
+    const userAgent = getRequestHeader('user-agent')
+    const forwardedFor = getRequestHeader('x-forwarded-for')
+    const realIp = getRequestHeader('x-real-ip')
+
+    if (userAgent) headers.set('User-Agent', userAgent)
+
+    // Forward proxy-provided client IP headers; the API must trust only known proxies.
+    if (forwardedFor) headers.set('X-Forwarded-For', forwardedFor)
+    if (realIp) headers.set('X-Real-IP', realIp)
 
     const response = await fetch(new URL('/api/auth/login', baseUrl), {
       method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
+      headers,
       body: JSON.stringify(data),
     })
     if (!response.ok) {
