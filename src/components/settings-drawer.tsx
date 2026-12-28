@@ -114,14 +114,9 @@ export function SettingsDrawer({ onClose }: { onClose: () => void }) {
     >
       <header className="settings-drawer-header">
         <div className="settings-drawer-title">
-          <span className="settings-drawer-mark" aria-hidden="true">
-            <Cog6ToothIcon />
-          </span>
-          <div>
-            <span className="settings-drawer-eyebrow">Workspace</span>
-            <h2 id="settings-drawer-title">Settings</h2>
-            <p>Control sign-in and scanner workflows.</p>
-          </div>
+          <span className="settings-drawer-eyebrow">Workspace</span>
+          <h2 id="settings-drawer-title">Settings</h2>
+          <p>Control sign-in and scanner workflows.</p>
         </div>
         <button
           type="button"

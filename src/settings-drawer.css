@@ -101,13 +101,10 @@
 }
 
 .settings-drawer-title {
-  display: flex;
+  display: block;
   min-width: 0;
-  align-items: flex-start;
-  gap: 13px;
 }
 
-.settings-drawer-mark,
 .settings-category-icon {
   display: grid;
   flex: none;
@@ -115,25 +112,6 @@
   border: 1px solid #e1ddfa;
   background: #f1efff;
   color: #6252c0;
-}
-
-.settings-drawer-mark {
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
-}
-
-.settings-drawer-mark svg {
-  width: 22px;
-  height: 22px;
-}
-
-.settings-drawer-eyebrow {
-  color: #6656c8;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
 }
 
 .settings-drawer-header h2 {
@@ -156,6 +134,7 @@
   height: 34px;
   flex: none;
   place-items: center;
+  margin-top: 2px;
   border: 1px solid #e2e5ee;
   border-radius: 9px;
   background: #fff;
@@ -176,8 +155,9 @@
   display: grid;
   flex: 1;
   align-content: start;
-  gap: 17px;
-  padding: 18px 20px 22px;
+  gap: 20px;
+  padding: 20px;
+  background: #f4f6fb;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
@@ -204,6 +184,14 @@
 .settings-category-icon svg {
   width: 17px;
   height: 17px;
+}
+
+.settings-drawer-eyebrow {
+  color: #6656c8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
 }
 
 .settings-category-heading h3 {
@@ -350,6 +338,10 @@
   color: #e6e8f1;
 }
 
+[data-theme='dark'] .settings-drawer-body {
+  background: #181a24;
+}
+
 [data-theme='dark'] .settings-drawer::backdrop {
   background: #07081199;
 }
@@ -360,14 +352,9 @@
     radial-gradient(ellipse at 0% 0%, #30294c 0%, transparent 52%), #1c1f2a;
 }
 
-[data-theme='dark'] .settings-drawer-mark,
 [data-theme='dark'] .settings-category-icon {
   border-color: #494267;
   background: #30294c;
-  color: #c7b8ff;
-}
-
-[data-theme='dark'] .settings-drawer-eyebrow {
   color: #c7b8ff;
 }
 
@@ -376,6 +363,10 @@
 [data-theme='dark'] .settings-item-copy p,
 [data-theme='dark'] .settings-drawer-footer > span {
   color: #a4acc0;
+}
+
+[data-theme='dark'] .settings-drawer-eyebrow {
+  color: #c7b8ff;
 }
 
 [data-theme='dark'] .settings-drawer-close {
