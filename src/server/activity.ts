@@ -25,6 +25,34 @@ function normalizeActivity(
   return data
 }
 
+/** Resolves backend-relative photo paths against the configured API origin. */
+function resolveActivityPhotoUrl(
+  photoUrl: string | null | undefined,
+  baseUrl: string,
+): string | null | undefined {
+  if (!photoUrl) return photoUrl
+
+  return new URL(photoUrl, baseUrl).toString()
+}
+
+/** Makes transaction photo URLs usable by the browser, including relative paths. */
+function resolveActivityPhotoUrls(
+  response: ActivityApiResponse,
+  baseUrl: string,
+): ActivityApiResponse {
+  return {
+    ...response,
+    items: response.items.map((item) => ({
+      ...item,
+      checkout_photo_url: resolveActivityPhotoUrl(
+        item.checkout_photo_url,
+        baseUrl,
+      ),
+      return_photo_url: resolveActivityPhotoUrl(item.return_photo_url, baseUrl),
+    })),
+  }
+}
+
 /** Builds the scanner history URL using the API's snake_case query keys. */
 function buildScannerHistoryUrl(
   baseUrl: string,
@@ -137,5 +165,6 @@ export const getScannerHistory = createServerFn({ method: 'GET' })
       throw await buildHttpError('Failed to fetch scanner history', response)
     }
 
-    return (await response.json()) as ActivityApiResponse
+    const result = (await response.json()) as ActivityApiResponse
+    return resolveActivityPhotoUrls(result, baseUrl)
   })

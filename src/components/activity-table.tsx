@@ -9,10 +9,12 @@ import {
   useReactTable,
 } from '@tanstack/react-table'
 import type { PaginationState, SortingState } from '@tanstack/react-table'
-import { useState } from 'react'
+import { XMarkIcon } from '@heroicons/react/24/outline'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ActivityApiItem } from '../types/activity'
 import { TableIdentity } from './table-identity'
 import { EmptyStateArt } from './empty-state-art'
+import { useDialogBackdropDismiss } from './use-dialog-backdrop-dismiss'
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
@@ -99,29 +101,120 @@ const columns = [
   }),
 ]
 
-const historyColumns = [
-  column.accessor('asset_tag', {
-    header: 'Scanner',
-    cell: ({ row }) => (
-      <TableIdentity
-        kind="scanner"
-        title={row.original.asset_tag}
-        subtitle={`Scanner #${row.original.scanner_id}`}
-      />
-    ),
-  }),
-  columns[1],
-  column.accessor('checked_out_at', {
-    header: 'Checked out',
-    cell: ({ getValue }) => <HistoryDate value={getValue()} />,
-  }),
-  column.accessor((item) => item.returned_at ?? '', {
-    id: 'returned_at',
-    header: 'Returned',
-    cell: ({ getValue }) => <HistoryDate value={getValue()} />,
-  }),
-  columns[2],
-]
+type ActivityPhoto = {
+  label: string
+  url: string
+}
+
+function ActivityPhotos({
+  item,
+  onViewPhoto,
+}: {
+  item: ActivityApiItem
+  onViewPhoto: (photo: ActivityPhoto) => void
+}) {
+  const photos: ActivityPhoto[] = [
+    item.checkout_photo_url
+      ? { label: 'Checkout photo', url: item.checkout_photo_url }
+      : null,
+    item.return_photo_url
+      ? { label: 'Return photo', url: item.return_photo_url }
+      : null,
+  ].filter((photo): photo is ActivityPhoto => photo !== null)
+
+  if (photos.length === 0) {
+    return <span className="history-photo-empty">—</span>
+  }
+
+  return (
+    <div className="history-photo-list">
+      {photos.map((photo) => (
+        <button
+          type="button"
+          className="history-photo-thumb"
+          key={photo.label}
+          aria-label={`View ${photo.label.toLowerCase()}`}
+          title={`View ${photo.label.toLowerCase()}`}
+          onClick={() => onViewPhoto(photo)}
+        >
+          <img src={photo.url} alt="" loading="lazy" />
+          <span>{photo.label === 'Checkout photo' ? 'Out' : 'Return'}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function createHistoryColumns(onViewPhoto: (photo: ActivityPhoto) => void) {
+  return [
+    column.accessor('asset_tag', {
+      header: 'Scanner',
+      cell: ({ row }) => (
+        <TableIdentity
+          kind="scanner"
+          title={row.original.asset_tag}
+          subtitle={`Scanner #${row.original.scanner_id}`}
+        />
+      ),
+    }),
+    columns[1],
+    column.accessor('checked_out_at', {
+      header: 'Checked out',
+      cell: ({ getValue }) => <HistoryDate value={getValue()} />,
+    }),
+    column.accessor((item) => item.returned_at ?? '', {
+      id: 'returned_at',
+      header: 'Returned',
+      cell: ({ getValue }) => <HistoryDate value={getValue()} />,
+    }),
+    column.display({
+      id: 'photos',
+      header: 'Photos',
+      cell: ({ row }) => (
+        <ActivityPhotos item={row.original} onViewPhoto={onViewPhoto} />
+      ),
+    }),
+    columns[2],
+  ]
+}
+
+function ActivityPhotoLightbox({
+  photo,
+  onClose,
+}: {
+  photo: ActivityPhoto
+  onClose: () => void
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const backdropDismiss = useDialogBackdropDismiss()
+
+  useEffect(() => {
+    dialog.current?.showModal()
+  }, [])
+
+  return (
+    <dialog
+      {...backdropDismiss}
+      ref={dialog}
+      className="history-photo-dialog"
+      aria-label={photo.label}
+      onClose={onClose}
+    >
+      <figure className="history-photo-preview">
+        <button
+          type="button"
+          className="history-photo-close"
+          aria-label="Close photo"
+          onClick={() => dialog.current?.close()}
+        >
+          <XMarkIcon aria-hidden="true" />
+        </button>
+        <img src={photo.url} alt={photo.label} />
+        <figcaption>{photo.label}</figcaption>
+      </figure>
+    </dialog>
+  )
+}
 
 export function ActivityTable({
   items,
@@ -144,6 +237,11 @@ export function ActivityTable({
   canPreviousPage?: boolean
   currentPage?: number
 }) {
+  const [photoPreview, setPhotoPreview] = useState<ActivityPhoto | null>(null)
+  const historyColumns = useMemo(
+    () => createHistoryColumns(setPhotoPreview),
+    [],
+  )
   const [sorting, setSorting] = useState<SortingState>([])
   const [localPagination, setLocalPagination] = useState<PaginationState>({
     pageIndex: 0,
@@ -238,6 +336,12 @@ export function ActivityTable({
             }
           />
         </div>
+      )}
+      {photoPreview && (
+        <ActivityPhotoLightbox
+          photo={photoPreview}
+          onClose={() => setPhotoPreview(null)}
+        />
       )}
     </>
   )

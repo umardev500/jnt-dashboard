@@ -9,6 +9,8 @@ export interface ActivityApiItem {
   user: { id: number; name: string; username?: string }
   checked_out_at: string
   returned_at?: string | null
+  checkout_photo_url?: string | null
+  return_photo_url?: string | null
 }
 
 /** A cursor page of scanner activity records. */
@@ -26,5 +28,7 @@ export function toActivityItem(item: RecentActivityItem): ActivityApiItem {
     user: item.user,
     checked_out_at: item.checked_out_at,
     returned_at: item.returned_at,
+    checkout_photo_url: item.checkout_photo_url,
+    return_photo_url: item.return_photo_url,
   }
 }

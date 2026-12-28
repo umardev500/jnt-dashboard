@@ -105,6 +105,126 @@
 .history-date-empty {
   color: #788095;
 }
+.history-photo-list {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.history-photo-thumb {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 42px;
+  padding: 2px;
+  border: 1px solid #dfe3ed;
+  border-radius: 7px;
+  background: #fff;
+  color: #687185;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease,
+    transform 140ms ease;
+}
+.history-photo-thumb:hover {
+  transform: translateY(-1px);
+  border-color: #a99de4;
+  background: #f7f5ff;
+}
+.history-photo-thumb img {
+  display: block;
+  width: 34px;
+  height: 27px;
+  border-radius: 4px;
+  background-color: #f1f3f7;
+  object-fit: cover;
+}
+.history-photo-thumb span {
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.history-photo-empty {
+  color: #788095;
+}
+.history-photo-dialog {
+  position: fixed;
+  max-width: min(96vw, 1240px);
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+}
+.history-photo-dialog::backdrop {
+  background: #10131dde;
+  backdrop-filter: blur(3px);
+}
+.history-photo-preview {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  max-width: min(96vw, 1240px);
+  max-height: 92dvh;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #ffffff20;
+  border-radius: 12px;
+  background: #f1f3f7;
+  box-shadow: 0 24px 80px #0008;
+}
+.history-photo-preview > img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(96vw, 1240px);
+  max-height: calc(92dvh - 42px);
+  object-fit: contain;
+}
+.history-photo-preview figcaption {
+  width: 100%;
+  padding: 10px 14px;
+  background: #fff;
+  color: #303748;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+.history-photo-close {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #ffffff30;
+  border-radius: 9px;
+  background: #171a24d9;
+  color: #fff;
+}
+.history-photo-close:hover {
+  background: #302b49;
+}
+[data-theme='dark'] .history-photo-thumb img,
+[data-theme='dark'] .history-photo-preview {
+  background-color: #252735;
+}
+[data-theme='dark'] .history-photo-preview figcaption {
+  background: #1c1f2a;
+  color: #e6e8f1;
+}
+.history-photo-close svg {
+  width: 18px;
+  height: 18px;
+}
+.history-photo-thumb:focus-visible,
+.history-photo-close:focus-visible {
+  outline: 2px solid #a99de4;
+  outline-offset: 2px;
+}
 .activity-empty-state {
   display: grid;
   justify-items: center;

@@ -10,6 +10,8 @@ export interface RecentActivityItem {
   }
   checked_out_at: string
   returned_at?: string | null
+  checkout_photo_url?: string | null
+  return_photo_url?: string | null
 }
 
 /** Summary counts and recent activity shown on the dashboard. */
