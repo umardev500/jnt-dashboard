@@ -212,6 +212,15 @@
 [data-theme='dark'] .history-photo-preview {
   background-color: #252735;
 }
+[data-theme='dark'] .history-photo-thumb {
+  border-color: #414457;
+  background: #252735;
+  color: #c2c7d5;
+}
+[data-theme='dark'] .history-photo-thumb:hover {
+  border-color: #8172d5;
+  background: #302b49;
+}
 [data-theme='dark'] .history-photo-preview figcaption {
   background: #1c1f2a;
   color: #e6e8f1;
