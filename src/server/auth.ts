@@ -124,8 +124,26 @@ export const getAuthProfile = createServerFn({ method: 'GET' }).handler(
   },
 )
 
-/** Removes the authentication cookies for the current session. */
-export const logout = createServerFn({ method: 'POST' }).handler(() => {
+/** Ends the API session and clears local authentication cookies. */
+export const logout = createServerFn({ method: 'POST' }).handler(async () => {
+  const baseUrl = getApiBaseUrl()
+  const token = getCookie('jnt_access_token')
+  const headers = new Headers({ Accept: 'application/json' })
+
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`)
+  }
+
+  const response = await fetch(new URL('/api/auth/logout', baseUrl), {
+    method: 'POST',
+    headers,
+  })
+
+  // A 401 means the API session is already invalid, so local sign-out can finish.
+  if (!response.ok && response.status !== 401) {
+    throw await buildHttpError('Failed to log out', response)
+  }
+
   clearTokenCookies()
   return { success: true }
 })

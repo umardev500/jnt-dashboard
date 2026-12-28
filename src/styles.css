@@ -796,12 +796,44 @@ svg {
   border-radius: 9px;
   background: #f7f5ff;
   color: #5546b1;
+  font-family: inherit;
   font-size: 13px;
   font-weight: 600;
+  cursor: pointer;
+}
+.permission-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.permission-state-action:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.permission-state-logout {
+  border-color: #efd1d7;
+  background: #fff7f8;
+  color: #a83248;
+}
+.permission-state-logout:hover:not(:disabled) {
+  border-color: #e6b7c0;
+  background: #ffedef;
 }
 .permission-state-action svg {
   width: 16px;
   height: 16px;
+}
+.permission-state-logout-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+.permission-state-logout-error {
+  margin-top: 10px !important;
+  color: #b9384e !important;
 }
 [data-theme='dark'] .route-error-screen {
   background: #171a25;
@@ -836,6 +868,18 @@ svg {
   border-color: #4a416f;
   background: #302848;
   color: #d0c6ff;
+}
+[data-theme='dark'] .permission-state-logout-error {
+  color: #f29aa5 !important;
+}
+[data-theme='dark'] .permission-state-logout {
+  border-color: #65404a;
+  background: #392932;
+  color: #ffb5c0;
+}
+[data-theme='dark'] .permission-state-logout:hover:not(:disabled) {
+  border-color: #80505b;
+  background: #472e38;
 }
 @media (max-width: 600px) {
   .permission-state {
