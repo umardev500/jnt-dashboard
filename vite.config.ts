@@ -8,8 +8,14 @@ import tailwindcss from '@tailwindcss/vite'
 import { nitro } from 'nitro/vite'
 
 const config = defineConfig({
+  base: '/start/',
   resolve: { tsconfigPaths: true },
   plugins: [devtools(), nitro(), tailwindcss(), tanstackStart(), viteReact()],
+  server: {
+    host: true,
+    port: 3000,
+    allowedHosts: true,
+  },
 })
 
 export default config

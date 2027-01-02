@@ -21,6 +21,10 @@ import toggleSwitchCss from '../toggle-switch.css?url'
 
 export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
+    if (location.pathname === '/activate') {
+      return { authProfile: null, authProfileError: null }
+    }
+
     const hasSession = await hasLoginSession()
     if (location.pathname === '/login') {
       if (hasSession) throw redirect({ to: '/' })
@@ -64,13 +68,15 @@ export const Route = createRootRoute({
 
 function RootLayout() {
   const { authProfile, authProfileError } = Route.useRouteContext()
-  const isLogin = useRouterState({
-    select: (state) => state.location.pathname === '/login',
+  const isPublic = useRouterState({
+    select: (state) =>
+      state.location.pathname === '/login' ||
+      state.location.pathname === '/activate',
   })
 
   return (
     <>
-      {isLogin ? (
+      {isPublic ? (
         <Outlet />
       ) : (
         <PermissionProvider

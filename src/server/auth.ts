@@ -13,6 +13,11 @@ const loginInputSchema = z.object({
   password: z.string().min(1),
 })
 
+const activationInputSchema = z.object({
+  token: z.string().min(1),
+  password: z.string().min(1),
+})
+
 const tokenResponseSchema = z.object({
   access_token: z.string().min(1),
   refresh_token: z.string().min(1),
@@ -104,6 +109,37 @@ export const login = createServerFn({ method: 'POST' })
     setTokenCookies(token, maxAge)
 
     return { token_type: token.token_type, expires_at: token.expires_at }
+  })
+
+/** Activates an account using the one-time token from the public link. */
+export const activateAccount = createServerFn({ method: 'POST' })
+  .validator((input: z.infer<typeof activationInputSchema>) =>
+    activationInputSchema.parse(input),
+  )
+  .handler(async ({ data }) => {
+    const response = await fetch(
+      new URL('/api/auth/activate', getApiBaseUrl()),
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(data),
+      },
+    )
+
+    if (!response.ok) {
+      throw new Error(
+        response.status === 400 ||
+          response.status === 401 ||
+          response.status === 410
+          ? 'This link is invalid or expired, or the password was rejected.'
+          : 'Could not activate your account. Please try again.',
+      )
+    }
+
+    return { success: true }
   })
 
 /** Checks whether the request has a valid access or refresh session. */

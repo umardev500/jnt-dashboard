@@ -312,3 +312,61 @@
     border: 0;
   }
 }
+
+.activate-page {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  place-items: center;
+  padding: 72px 20px 32px;
+}
+
+.activate-theme {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+}
+
+.activate-card {
+  width: min(100%, 440px);
+  padding: clamp(22px, 5vw, 36px);
+  border: 1px solid var(--login-border);
+  border-radius: 18px;
+  background: var(--login-field);
+  box-shadow: 0 12px 40px #20283b0d;
+}
+
+.activate-card h1 {
+  margin: 8px 0;
+  font-size: clamp(28px, 5vw, 36px);
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+}
+
+.activate-error {
+  margin: 0;
+  color: #b42338;
+  font-size: 13px;
+}
+
+[data-theme='dark'] .activate-error {
+  color: #ff9aaa;
+}
+
+.activate-login-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: #5043b8;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.activate-login-link svg {
+  width: 18px;
+  height: 18px;
+}
